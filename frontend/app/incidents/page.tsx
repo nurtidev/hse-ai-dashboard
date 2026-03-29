@@ -61,25 +61,37 @@ export default function IncidentsPage() {
   const [classifyResult, setClassifyResult] = useState<ClassifyResult | null>(null);
   const [classifyLoading, setClassifyLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = (typeof window !== "undefined" ? { current: null } : { current: null }) as { current: any };
 
-  const startVoiceInput = () => {
+  const toggleVoiceInput = () => {
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      setIsRecording(false);
+      return;
+    }
+
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Ваш браузер не поддерживает голосовой ввод. Используйте Chrome.");
+      alert("Голосовой ввод поддерживается только в Chrome/Edge.");
       return;
     }
+
     const recognition = new SpeechRecognition();
     recognition.lang = "ru-RU";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognitionRef.current = recognition;
 
     setIsRecording(true);
     recognition.start();
 
     recognition.onresult = (e: any) => {
-      const transcript = e.results[0][0].transcript;
-      setClassifyText((prev) => (prev ? prev + " " + transcript : transcript));
+      let final = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      }
+      if (final) setClassifyText((prev) => (prev ? prev + " " + final : final));
     };
     recognition.onend = () => setIsRecording(false);
     recognition.onerror = () => setIsRecording(false);
@@ -348,9 +360,8 @@ export default function IncidentsPage() {
             className="w-full bg-slate-700 text-slate-100 text-sm rounded-lg px-4 py-3 pr-12 border border-slate-600 focus:outline-none focus:border-blue-500 resize-none"
           />
           <button
-            onClick={startVoiceInput}
-            disabled={isRecording}
-            title="Голосовой ввод"
+            onClick={toggleVoiceInput}
+            title={isRecording ? "Остановить запись" : "Голосовой ввод"}
             className={`absolute right-3 top-3 w-7 h-7 rounded-full flex items-center justify-center transition-all ${
               isRecording
                 ? "bg-red-500 animate-pulse shadow-lg shadow-red-500/40"
@@ -366,7 +377,7 @@ export default function IncidentsPage() {
         {isRecording && (
           <div className="flex items-center gap-2 mb-3 text-xs text-red-400">
             <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            Говорите... запись идёт
+            Говорите... нажмите микрофон ещё раз чтобы остановить
           </div>
         )}
         <button
