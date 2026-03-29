@@ -60,6 +60,30 @@ export default function IncidentsPage() {
   const [classifyText, setClassifyText] = useState("");
   const [classifyResult, setClassifyResult] = useState<ClassifyResult | null>(null);
   const [classifyLoading, setClassifyLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+
+  const startVoiceInput = () => {
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Ваш браузер не поддерживает голосовой ввод. Используйте Chrome.");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = "ru-RU";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    setIsRecording(true);
+    recognition.start();
+
+    recognition.onresult = (e: any) => {
+      const transcript = e.results[0][0].transcript;
+      setClassifyText((prev) => (prev ? prev + " " + transcript : transcript));
+    };
+    recognition.onend = () => setIsRecording(false);
+    recognition.onerror = () => setIsRecording(false);
+  };
 
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -315,13 +339,36 @@ export default function IncidentsPage() {
         <p className="text-slate-400 text-sm mb-4">
           Вставьте произвольное описание инцидента — Claude автоматически определит тип, тяжесть, тематику и предложит меру контроля.
         </p>
-        <textarea
-          value={classifyText}
-          onChange={(e) => setClassifyText(e.target.value)}
-          placeholder="Например: Работник упал с лестницы при монтаже трубопровода на высоте 4 метров. Средства защиты от падения отсутствовали."
-          rows={3}
-          className="w-full bg-slate-700 text-slate-100 text-sm rounded-lg px-4 py-3 border border-slate-600 focus:outline-none focus:border-blue-500 resize-none mb-3"
-        />
+        <div className="relative mb-3">
+          <textarea
+            value={classifyText}
+            onChange={(e) => setClassifyText(e.target.value)}
+            placeholder="Например: Работник упал с лестницы при монтаже трубопровода на высоте 4 метров. Средства защиты от падения отсутствовали."
+            rows={3}
+            className="w-full bg-slate-700 text-slate-100 text-sm rounded-lg px-4 py-3 pr-12 border border-slate-600 focus:outline-none focus:border-blue-500 resize-none"
+          />
+          <button
+            onClick={startVoiceInput}
+            disabled={isRecording}
+            title="Голосовой ввод"
+            className={`absolute right-3 top-3 w-7 h-7 rounded-full flex items-center justify-center transition-all ${
+              isRecording
+                ? "bg-red-500 animate-pulse shadow-lg shadow-red-500/40"
+                : "bg-slate-600 hover:bg-slate-500 text-slate-300"
+            }`}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z"/>
+              <path d="M19 10a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V19H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-2.08A7 7 0 0 0 19 10z"/>
+            </svg>
+          </button>
+        </div>
+        {isRecording && (
+          <div className="flex items-center gap-2 mb-3 text-xs text-red-400">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            Говорите... запись идёт
+          </div>
+        )}
         <button
           onClick={runClassify}
           disabled={classifyLoading || !classifyText.trim()}
