@@ -143,12 +143,23 @@ _SERIOUS_TYPES = {
 }
 
 
+_DEMO_IDS = {
+    "demo-001-bursvc", "demo-002-azimut",
+    "demo-003-stroy", "demo-004-trans", "demo-005-kmg",
+}
+
 @router.get("/for-investigation")
 def get_for_investigation():
-    """Возвращает список серьёзных инцидентов для режима 'Следователь'."""
+    """Возвращает список серьёзных инцидентов для режима 'Следователь'.
+    Демо-инциденты всегда идут первыми — у них гарантированно богатый таймлайн нарушений.
+    """
     df = data_loader.load_incidents(with_simulated=False)
     serious = df[df["type"].isin(_SERIOUS_TYPES)].copy()
-    serious = serious.sort_values("date", ascending=False).head(50)
+
+    # Демо-инциденты — в начало списка
+    demo = serious[serious["id"].isin(_DEMO_IDS)].sort_values("date", ascending=False)
+    rest = serious[~serious["id"].isin(_DEMO_IDS)].sort_values("date", ascending=False).head(45)
+    serious = pd.concat([demo, rest], ignore_index=True)
     result = []
     for _, row in serious.iterrows():
         desc = str(row.get("description", ""))
