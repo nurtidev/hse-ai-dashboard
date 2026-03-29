@@ -5,7 +5,7 @@ load_dotenv()
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import incidents, korgau, recommendations, kpi, chat, simulate, config, briefing
+from routers import incidents, korgau, recommendations, kpi, chat, simulate, config, briefing, telegram
 
 app = FastAPI(
     title="HSE AI Dashboard API",
@@ -31,6 +31,7 @@ app.include_router(chat.router)
 app.include_router(simulate.router)
 app.include_router(config.router)
 app.include_router(briefing.router)
+app.include_router(telegram.router)
 
 
 @app.get("/")

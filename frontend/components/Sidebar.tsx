@@ -14,6 +14,7 @@ const links = [
   { href: "/recommendations", label: "Рекомендации", icon: "✦" },
   { href: "/kpi", label: "Экон. эффект", icon: "₸" },
   { href: "/chat", label: "AI Аналитик", icon: "◈" },
+  { href: "/telegram", label: "Telegram-алерты", icon: "✈" },
 ];
 
 const DATASET_OPTIONS = [

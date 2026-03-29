@@ -5,20 +5,24 @@ POST /api/simulate/reset    — сбрасывает симулированны�
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, BackgroundTasks, Query
 
 import simulation_store
+import telegram_service
 
 router = APIRouter(prefix="/api/simulate", tags=["simulate"])
 
 
 @router.post("/incident")
-def simulate_incident(
+async def simulate_incident(
+    background_tasks: BackgroundTasks,
     org_id: str = Query(None, description="org_01 … org_07 (или случайная)"),
     incident_type: str = Query(None, description="Тип инцидента (или случайный)"),
 ):
     """Добавляет один случайный инцидент сегодняшней датой."""
     incident = simulation_store.add_random_incident(org_id, incident_type)
+    if telegram_service.is_configured():
+        background_tasks.add_task(telegram_service.send_incident_alert, incident)
     return {
         "added": incident,
         "total_simulated": simulation_store.count(),
