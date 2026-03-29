@@ -10,6 +10,11 @@ interface TelegramStatus {
   chat_id: string | null;
 }
 
+interface ScheduleInfo {
+  scheduled: boolean;
+  next_run?: string;
+}
+
 interface Alert {
   level: string;
   label: string;
@@ -29,6 +34,7 @@ const LEVEL_ICONS: Record<string, string> = {
 
 export default function TelegramPage() {
   const [status, setStatus] = useState<TelegramStatus | null>(null);
+  const [schedule, setSchedule] = useState<ScheduleInfo | null>(null);
   const [chatId, setChatId] = useState("");
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(false);
@@ -37,6 +43,7 @@ export default function TelegramPage() {
   useEffect(() => {
     fetchStatus();
     fetchAlerts();
+    fetch(`${API}/api/telegram/schedule`).then((r) => r.json()).then(setSchedule).catch(() => {});
   }, []);
 
   const fetchStatus = () =>
@@ -103,6 +110,17 @@ export default function TelegramPage() {
           : `Ошибка: ${d.error || "неизвестно"}`,
         !!d.ok
       );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendDigest = async () => {
+    setLoading(true);
+    try {
+      const r = await fetch(`${API}/api/telegram/send-digest`, { method: "POST" });
+      const d = await r.json();
+      showMessage(d.ok ? "Дайджест отправлен" : `Ошибка: ${d.message || "неизвестно"}`, !!d.ok);
     } finally {
       setLoading(false);
     }
@@ -222,8 +240,45 @@ export default function TelegramPage() {
               </div>
             </div>
           </button>
+          <button
+            onClick={handleSendDigest}
+            disabled={loading || !configured}
+            className="flex items-center gap-3 px-4 py-3 bg-slate-700 hover:bg-slate-600 disabled:opacity-40 rounded-lg text-sm text-slate-200 transition-colors text-left"
+          >
+            <span className="text-lg">📊</span>
+            <div>
+              <div className="font-medium">Отправить дайджест сейчас</div>
+              <div className="text-xs text-slate-400">
+                Утренний отчёт: алерты + тренд инцидентов
+                {schedule?.next_run && (
+                  <span className="ml-2 text-slate-500">
+                    · авто в 08:00
+                  </span>
+                )}
+              </div>
+            </div>
+          </button>
         </div>
       </div>
+
+      {/* Schedule status */}
+      {schedule && (
+        <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
+          <div className="text-sm font-semibold text-slate-300 mb-3">Расписание дайджеста</div>
+          <div className="flex items-center gap-3 text-sm">
+            <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${schedule.scheduled ? "bg-green-400 animate-pulse" : "bg-slate-600"}`} />
+            <span className="text-slate-300">Ежедневно в 08:00 (Алматы)</span>
+            <span className={schedule.scheduled ? "text-green-400" : "text-slate-500"}>
+              {schedule.scheduled ? "Активно" : "Не запущено"}
+            </span>
+          </div>
+          {schedule.next_run && (
+            <div className="mt-2 text-xs text-slate-500">
+              Следующая отправка: {new Date(schedule.next_run).toLocaleString("ru-RU")}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Active critical alerts preview */}
       {alerts.length > 0 && (

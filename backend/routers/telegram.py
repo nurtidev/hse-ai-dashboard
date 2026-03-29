@@ -11,6 +11,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 import telegram_service
+import scheduler as sched
 from ml.alerts import get_alerts
 
 router = APIRouter(prefix="/api/telegram", tags=["telegram"])
@@ -49,3 +50,23 @@ async def send_alerts_endpoint(only_critical: bool = True):
     alerts = get_alerts()
     result = await telegram_service.send_alerts(alerts, only_critical=only_critical)
     return result
+
+
+@router.post("/send-digest")
+def send_digest_now():
+    """Отправить дайджест немедленно (для тестирования расписания)."""
+    sched._send_daily_digest()
+    return {"ok": True, "message": "Дайджест отправлен"}
+
+
+@router.get("/schedule")
+def schedule_info():
+    """Информация о расписании дайджеста."""
+    job = sched.scheduler.get_job("daily_digest")
+    if not job:
+        return {"scheduled": False}
+    return {
+        "scheduled": True,
+        "next_run": str(job.next_run_time),
+        "trigger": str(job.trigger),
+    }
