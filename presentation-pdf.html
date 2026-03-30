@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSE AI Dashboard — КМГ Хакатон 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: #080e1a;
+    color: #f1f5f9;
+  }
+
+  /* Each slide is exactly 297mm x 167mm (16:9 A4-equivalent) */
+  .slide {
+    width: 297mm;
+    height: 167mm;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    page-break-inside: avoid;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media print {
+    body { background: #080e1a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .slide { page-break-after: always; }
+  }
+
+  /* ───────────────────────────── COLORS ───────────────────────────── */
+  :root {
+    --blue: #3b82f6;
+    --red: #ef4444;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --purple: #8b5cf6;
+    --orange: #f97316;
+    --bg1: #0f172a;
+    --bg2: #1e293b;
+    --border: rgba(255,255,255,0.08);
+    --muted: #64748b;
+    --text: #e2e8f0;
+  }
+
+  /* ───────────────────────────── SHARED ───────────────────────────── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 7px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 20px;
+    color: var(--blue); background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.25);
+  }
+  .tag.red   { color: var(--red);    background: rgba(239,68,68,0.12);   border-color: rgba(239,68,68,0.25); }
+  .tag.green { color: var(--green);  background: rgba(34,197,94,0.12);   border-color: rgba(34,197,94,0.25); }
+  .tag.yellow{ color: var(--yellow); background: rgba(245,158,11,0.12);  border-color: rgba(245,158,11,0.25); }
+  .tag.purple{ color: var(--purple); background: rgba(139,92,246,0.12);  border-color: rgba(139,92,246,0.25); }
+
+  .slide-label {
+    font-size: 7px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+
+  .accent-red    { color: var(--red); }
+  .accent-blue   { color: var(--blue); }
+  .accent-green  { color: var(--green); }
+  .accent-yellow { color: var(--yellow); }
+  .accent-purple { color: var(--purple); }
+
+  /* ───────────────────────── SLIDE 1: COVER ───────────────────────── */
+  .slide-cover {
+    background: linear-gradient(135deg, #060d1f 0%, #0d1635 40%, #130d2a 100%);
+  }
+  .cover-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .cover-glow {
+    position: absolute; width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%);
+    top: -60px; right: 60px; pointer-events: none;
+  }
+  .cover-glow2 {
+    position: absolute; width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+    bottom: -40px; left: 80px; pointer-events: none;
+  }
+  .cover-content {
+    position: relative; z-index: 2;
+    padding: 22mm 20mm;
+    display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+  }
+  .cover-eyebrow {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cover-dot { width: 8px; height: 8px; background: var(--blue); border-radius: 50%; }
+  .cover-brand { font-size: 8px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .cover-title {
+    font-size: 32px; font-weight: 900; line-height: 1.08; letter-spacing: -0.03em;
+    color: #f8fafc;
+  }
+  .cover-title span { color: var(--blue); }
+  .cover-sub {
+    font-size: 11px; color: #94a3b8; font-weight: 400; margin-top: 8px; line-height: 1.5;
+  }
+  .cover-stats {
+    display: flex; gap: 20px;
+  }
+  .cover-stat { }
+  .cover-stat-val { font-size: 18px; font-weight: 800; color: #f1f5f9; line-height: 1; }
+  .cover-stat-label { font-size: 7px; color: var(--muted); margin-top: 3px; letter-spacing: 0.06em; }
+  .cover-stat-divider { width: 1px; background: var(--border); }
+  .cover-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cover-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+
+  /* ────────────────────────── SLIDE 2: HOOK ───────────────────────── */
+  .slide-hook-bg {
+    background: linear-gradient(135deg, #0f172a 0%, #1a0f2e 100%);
+  }
+  .hook-content { padding: 14mm 18mm; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+  .hook-title { font-size: 22px; font-weight: 900; line-height: 1.12; letter-spacing: -0.02em; }
+  .hook-body { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 0; align-items: center; flex: 1; margin-top: 10px; }
+  .signal-block { }
+  .signal-label { font-size: 7.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .signal-period { font-size: 13px; font-weight: 800; margin-bottom: 8px; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 45px; }
+  .bar { border-radius: 2px 2px 0 0; }
+  .arrow-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .arrow-main { font-size: 18px; color: #334155; }
+  .arrow-label { font-size: 6.5px; color: var(--muted); text-align: center; font-weight: 600; letter-spacing: 0.08em; }
+  .signal-desc {
+    font-size: 7.5px; color: #94a3b8; line-height: 1.6; margin-top: 8px;
+    background: rgba(255,255,255,0.04); border-radius: 6px; padding: 8px 10px;
+    border-left: 2px solid;
+  }
+  .insight-footer {
+    background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 8px; padding: 9px 14px;
+    font-size: 8px; color: #fde68a; line-height: 1.5; font-style: italic;
+  }
+
+  /* ─────────────────────── SLIDE 3: PROBLEM ──────────────────────── */
+  .slide-problem-bg { background: #0f172a; }
+  .problem-content { padding: 14mm 18mm; height: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .problem-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; }
+  .problem-card {
+    background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.15);
+    border-radius: 10px; padding: 14px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .problem-icon { font-size: 18px; }
+  .problem-card-title { font-size: 9px; font-weight: 700; color: #f1f5f9; }
+  .problem-card-text { font-size: 7.5px; color: #94a3b8; line-height: 1.55; }
+  .data-line {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .data-chip {
+    font-size: 6.5px; padding: 2px 7px; border-radius: 10px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: #94a3b8;
+  }
+
+  /* ─────────────────────── SLIDE 4: SOLUTION ─────────────────────── */
+  .slide-solution-bg { background: linear-gradient(135deg, #0f172a 0%, #0a1628 100%); }
+  .solution-content { padding: 12mm 18mm; height: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .solution-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: 1; }
+  .solution-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.2s;
+  }
+  .solution-card.highlight { border-color: rgba(59,130,246,0.35); background: rgba(59,130,246,0.06); }
+  .solution-card.highlight2 { border-color: rgba(139,92,246,0.35); background: rgba(139,92,246,0.06); }
+  .sol-icon { font-size: 16px; }
+  .sol-title { font-size: 8px; font-weight: 700; color: #f1f5f9; line-height: 1.3; }
+  .sol-desc { font-size: 6.5px; color: #64748b; line-height: 1.5; }
+  .sol-badge {
+    font-size: 6px; font-weight: 600; padding: 2px 6px; border-radius: 8px;
+    background: rgba(59,130,246,0.15); color: var(--blue); align-self: flex-start;
+  }
+  .sol-badge.purple { background: rgba(139,92,246,0.15); color: var(--purple); }
+  .sol-badge.green { background: rgba(34,197,94,0.15); color: var(--green); }
+
+  /* ─────────────────────── SLIDE 5: INVESTIGATE ──────────────────── */
+  .slide-investigate-bg { background: linear-gradient(135deg, #0f172a 0%, #130d2a 100%); }
+  .investigate-content { padding: 12mm 18mm; height: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .investigate-body { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; flex: 1; }
+  .investigate-left { display: flex; flex-direction: column; gap: 8px; }
+  .investigate-desc { font-size: 8px; color: #94a3b8; line-height: 1.6; }
+  .quote-box {
+    background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.25);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 7.5px; color: #c4b5fd; line-height: 1.6; font-style: italic;
+  }
+  .stats-row { display: flex; gap: 8px; }
+  .stat-mini {
+    flex: 1; background: rgba(255,255,255,0.04); border-radius: 8px; padding: 8px 10px;
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .stat-mini-val { font-size: 14px; font-weight: 800; line-height: 1; }
+  .stat-mini-label { font-size: 6px; color: var(--muted); margin-top: 2px; }
+
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; position: relative; }
+  .tl-item:not(:last-child)::before {
+    content: ''; position: absolute; left: 12px; top: 24px; bottom: -5px; width: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+  .tl-dot {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; border: 1px solid;
+  }
+  .tl-dot.red { background: rgba(239,68,68,0.15); color: var(--red); border-color: rgba(239,68,68,0.4); }
+  .tl-dot.yellow { background: rgba(245,158,11,0.15); color: var(--yellow); border-color: rgba(245,158,11,0.4); }
+  .tl-dot.blue { background: rgba(59,130,246,0.15); color: var(--blue); border-color: rgba(59,130,246,0.4); }
+  .tl-dot.explosion { background: rgba(239,68,68,0.2); color: var(--red); border-color: var(--red); font-size: 10px; }
+  .tl-content { padding-top: 4px; }
+  .tl-date { font-size: 6.5px; color: var(--muted); }
+  .tl-event { font-size: 7.5px; color: #e2e8f0; margin-top: 1px; font-weight: 500; }
+  .tl-tag { font-size: 6px; color: var(--red); margin-top: 2px; font-weight: 600; }
+  .tl-tag.yellow { color: var(--yellow); }
+  .tl-tag.incident { color: var(--red); font-size: 7px; }
+
+  /* ─────────────────────── SLIDE 6: METRICS ──────────────────────── */
+  .slide-metrics-bg { background: #0f172a; }
+  .metrics-content { padding: 12mm 18mm; height: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .metric-card {
+    border-radius: 10px; padding: 14px 16px; border: 1px solid;
+    position: relative; overflow: hidden;
+  }
+  .metric-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .metric-card.blue   { background: rgba(59,130,246,0.07); border-color: rgba(59,130,246,0.2); }
+  .metric-card.blue::before { background: linear-gradient(90deg, var(--blue), transparent); }
+  .metric-card.red    { background: rgba(239,68,68,0.07);  border-color: rgba(239,68,68,0.2); }
+  .metric-card.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+  .metric-card.green  { background: rgba(34,197,94,0.07);  border-color: rgba(34,197,94,0.2); }
+  .metric-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .metric-card.yellow { background: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.2); }
+  .metric-card.yellow::before { background: linear-gradient(90deg, var(--yellow), transparent); }
+  .metric-card.purple { background: rgba(139,92,246,0.07); border-color: rgba(139,92,246,0.2); }
+  .metric-card.purple::before { background: linear-gradient(90deg, var(--purple), transparent); }
+  .metric-card.orange { background: rgba(249,115,22,0.07); border-color: rgba(249,115,22,0.2); }
+  .metric-card.orange::before { background: linear-gradient(90deg, var(--orange), transparent); }
+  .metric-label { font-size: 7px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .metric-value { font-size: 22px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+  .metric-sub { font-size: 6.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .metric-bar { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 8px; }
+  .metric-bar-fill { height: 100%; border-radius: 2px; }
+
+  /* ─────────────────────── SLIDE 7: CTA ──────────────────────────── */
+  .slide-cta-bg { background: linear-gradient(135deg, #0d1635 0%, #060d1f 50%, #130d2a 100%); }
+  .cta-glow {
+    position: absolute; width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 65%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-content {
+    position: relative; z-index: 2;
+    padding: 16mm 22mm; height: 100%;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cta-title { font-size: 26px; font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; text-align: center; }
+  .cta-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .cta-pill {
+    font-size: 7.5px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: #cbd5e1;
+  }
+  .deploy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .deploy-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px; padding: 14px 14px; text-align: center;
+  }
+  .deploy-icon { font-size: 20px; margin-bottom: 8px; }
+  .deploy-title { font-size: 8px; font-weight: 700; color: #f1f5f9; margin-bottom: 4px; }
+  .deploy-desc { font-size: 6.5px; color: var(--muted); line-height: 1.5; }
+  .cta-footer { text-align: center; }
+  .cta-question { font-size: 14px; font-weight: 800; color: #f1f5f9; }
+  .cta-question span { color: var(--yellow); }
+  .cta-team { font-size: 7px; color: var(--muted); margin-top: 6px; letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ SLIDE 1: COVER ══════════════════════ -->
+<div class="slide slide-cover">
+  <div class="cover-grid"></div>
+  <div class="cover-glow"></div>
+  <div class="cover-glow2"></div>
+  <div class="cover-content">
+    <div class="cover-eyebrow">
+      <div class="cover-dot"></div>
+      <div class="cover-brand">КМГ · Хакатон HSE 2026 · Demo Day</div>
+    </div>
+
+    <div>
+      <div class="cover-title">
+        HSE <span>AI</span><br>Dashboard
+      </div>
+      <div class="cover-sub">
+        Предиктивная платформа безопасности на основе реальных данных КМГ-Кумколь.<br>
+        Инциденты · Коргау · ML-прогноз · Claude Sonnet
+      </div>
+    </div>
+
+    <div class="cover-bottom">
+      <div class="cover-stats">
+        <div class="cover-stat">
+          <div class="cover-stat-val accent-red">825</div>
+          <div class="cover-stat-label">инцидентов в базе</div>
+        </div>
+        <div class="cover-stat-divider"></div>
+        <div class="cover-stat">
+          <div class="cover-stat-val accent-blue">11 114</div>
+          <div class="cover-stat-label">наблюдений Коргау</div>
+        </div>
+        <div class="cover-stat-divider"></div>
+        <div class="cover-stat">
+          <div class="cover-stat-val accent-yellow">200M ₸</div>
+          <div class="cover-stat-label">экономия в год</div>
+        </div>
+        <div class="cover-stat-divider"></div>
+        <div class="cover-stat">
+          <div class="cover-stat-val accent-green">R² 0.80</div>
+          <div class="cover-stat-label">точность прогноза</div>
+        </div>
+      </div>
+      <div class="cover-tags">
+        <span class="tag">FastAPI</span>
+        <span class="tag">Next.js</span>
+        <span class="tag yellow">Claude Sonnet</span>
+        <span class="tag green">Railway</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SLIDE 2: HOOK ══════════════════════ -->
+<div class="slide slide-hook-bg">
+  <div class="hook-content">
+    <div>
+      <div class="slide-label">Ключевой инсайт из реальных данных</div>
+      <div class="hook-title">
+        В феврале 2025 система <span class="accent-yellow">видела сигнал</span>.<br>
+        В июне — <span class="accent-red">21 инцидент</span>.
+      </div>
+    </div>
+
+    <div class="hook-body">
+      <!-- Left: Korgau violations -->
+      <div class="signal-block">
+        <div class="signal-label">📈 Нарушения Коргау</div>
+        <div class="signal-period accent-yellow">Февраль — Март 2025</div>
+        <div class="bars">
+          <div class="bar" style="height:22%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:28%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:35%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:48%;width:22px;background:#334155;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:72%;width:22px;background:rgba(245,158,11,0.7);border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:88%;width:22px;background:rgba(245,158,11,0.9);border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:58%;width:22px;background:#334155;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:40%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+        </div>
+        <div class="signal-desc" style="border-color: rgba(245,158,11,0.4);">
+          Коргау фиксирует рост нарушений: работа без СИЗ, неисправное оборудование. <strong style="color:#fde68a;">Система видит это — но без ML никто не замечает связь.</strong>
+        </div>
+      </div>
+
+      <!-- Arrow -->
+      <div class="arrow-col">
+        <div class="arrow-main">→</div>
+        <div class="arrow-label">+4<br>месяца</div>
+      </div>
+
+      <!-- Right: Incidents -->
+      <div class="signal-block">
+        <div class="signal-label">💥 Инциденты</div>
+        <div class="signal-period accent-red">Июнь — Июль 2025</div>
+        <div class="bars">
+          <div class="bar" style="height:25%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:30%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:35%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:42%;width:22px;background:#334155;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:55%;width:22px;background:#334155;border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:95%;width:22px;background:rgba(239,68,68,0.85);border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:78%;width:22px;background:rgba(239,68,68,0.65);border-radius:2px 2px 0 0;"></div>
+          <div class="bar" style="height:45%;width:22px;background:#1e293b;border-radius:2px 2px 0 0;"></div>
+        </div>
+        <div class="signal-desc" style="border-color: rgba(239,68,68,0.4);">
+          21 инцидент за 2 месяца — максимум за весь период наблюдений. <strong style="color:#fca5a5;">Предупреждение было. Его не услышали.</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-footer">
+      "У всех команд одни и те же данные. Разница — в том, что мы хотим показать: не как красиво их отображать, а как они <strong>могли спасти людей</strong>. Корреляция Коргау → инциденты = <strong>0.407</strong>, лаг = <strong>4 месяца</strong>. Это actionable сигнал."
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SLIDE 3: PROBLEM ══════════════════════ -->
+<div class="slide slide-problem-bg">
+  <div class="problem-content">
+    <div>
+      <div class="slide-label">Проблема</div>
+      <div style="font-size:20px; font-weight:900; line-height:1.15; letter-spacing:-0.02em;">
+        HSE-данные есть. <span class="accent-red">Связи между ними — нет.</span>
+      </div>
+    </div>
+
+    <div class="problem-cards">
+      <div class="problem-card">
+        <div class="problem-icon">📂</div>
+        <div class="problem-card-title">Данные в разных силосах</div>
+        <div class="problem-card-text">
+          Инциденты и Коргау-наблюдения хранятся изолированно. Никто не соединяет их автоматически и не ищет паттерны между ними.
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🔇</div>
+        <div class="problem-card-title">Сигналы теряются в шуме</div>
+        <div class="problem-card-text">
+          Поведенческие нарушения предсказывают аварии за 2–4 месяца. Без ML-анализа это просто строки в Excel — никто не видит паттерн.
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">⏰</div>
+        <div class="problem-card-title">Реакция после факта</div>
+        <div class="problem-card-text">
+          Руководитель узнаёт о критической ситуации уже после инцидента — не за 90 дней до него, когда ещё можно вмешаться.
+        </div>
+      </div>
+    </div>
+
+    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius:8px; padding:10px 14px;">
+      <div style="font-size:7px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.08em;">Данные которые мы использовали</div>
+      <div class="data-line">
+        <span class="data-chip">🗂 825 инцидентов · 2023–2026</span>
+        <span class="data-chip">📋 11 114 наблюдений Коргау</span>
+        <span class="data-chip">🏭 28 организаций ДЗО</span>
+        <span class="data-chip">📅 3+ года истории</span>
+        <span class="data-chip">✅ Реальные данные КМГ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SLIDE 4: SOLUTION ══════════════════════ -->
+<div class="slide slide-solution-bg">
+  <div class="solution-content">
+    <div>
+      <div class="slide-label">Решение</div>
+      <div style="font-size:20px; font-weight:900; line-height:1.15; letter-spacing:-0.02em;">
+        <span class="accent-blue">HSE AI Dashboard</span> — предиктивная платформа безопасности
+      </div>
+    </div>
+
+    <div class="solution-grid">
+      <div class="solution-card highlight">
+        <div class="sol-icon">📈</div>
+        <div class="sol-title">Прогноз инцидентов</div>
+        <div class="sol-desc">Holt-Winters ETS на 3/6/12 месяцев с доверительными интервалами</div>
+        <div class="sol-badge">R² = 0.801</div>
+      </div>
+      <div class="solution-card">
+        <div class="sol-icon">🚨</div>
+        <div class="sol-title">Объяснимые алерты</div>
+        <div class="sol-desc">4 уровня (CRITICAL→LOW) с доказательной базой из реальных наблюдений</div>
+        <div class="sol-badge green">54 активных</div>
+      </div>
+      <div class="solution-card highlight2">
+        <div class="sol-icon">🔍</div>
+        <div class="sol-title">Следователь инцидентов</div>
+        <div class="sol-desc">Timeline нарушений за 90 дней до ЧП + AI-объяснение от Claude</div>
+        <div class="sol-badge purple">Ключевая фича</div>
+      </div>
+      <div class="solution-card">
+        <div class="sol-icon">🤖</div>
+        <div class="sol-title">AI-аналитик</div>
+        <div class="sol-desc">Чат с Claude Sonnet на основе реальных данных системы</div>
+        <div class="sol-badge">Claude Sonnet</div>
+      </div>
+      <div class="solution-card">
+        <div class="sol-icon">💼</div>
+        <div class="sol-title">Брифинг директору</div>
+        <div class="sol-desc">Еженедельный отчёт генерируется автоматически одной кнопкой</div>
+        <div class="sol-badge green">Авто</div>
+      </div>
+      <div class="solution-card">
+        <div class="sol-icon">🏢</div>
+        <div class="sol-title">Паспорт организации</div>
+        <div class="sol-desc">Риск-индекс, тренд 3 мес., топ нарушений и прогноз по каждому ДЗО</div>
+        <div class="sol-badge">28 орг.</div>
+      </div>
+      <div class="solution-card">
+        <div class="sol-icon">💡</div>
+        <div class="sol-title">5 AI-рекомендаций</div>
+        <div class="sol-desc">Конкретные советы с привязкой к паттернам из реальных данных</div>
+        <div class="sol-badge green">Кэш 1ч</div>
+      </div>
+      <div class="solution-card">
+        <div class="sol-icon">⚡</div>
+        <div class="sol-title">Live-симуляция</div>
+        <div class="sol-desc">Добавить ЧП в реальном времени и увидеть реакцию системы на демо</div>
+        <div class="sol-badge purple">Demo</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SLIDE 5: INVESTIGATE ══════════════════════ -->
+<div class="slide slide-investigate-bg">
+  <div class="investigate-content">
+    <div>
+      <div class="slide-label">Ключевая фича — Следователь инцидентов</div>
+      <div style="font-size:20px; font-weight:900; line-height:1.15; letter-spacing:-0.02em;">
+        Что система <span class="accent-purple">видела до</span> несчастного случая?
+      </div>
+    </div>
+
+    <div class="investigate-body">
+      <div class="investigate-left">
+        <div class="investigate-desc">
+          Выбираем реальный НС из данных КМГ. Система автоматически находит все нарушения Коргау этой организации за 90 дней — и Claude объясняет, что можно было сделать заранее.
+        </div>
+
+        <div class="quote-box">
+          "56 нарушений за 90 дней. 6 — не устранены на момент ЧП. Паттерн <strong>СИЗ + электробезопасность</strong> повторялся 11 раз. Сигнал был виден за 3 месяца — достаточно для внепланового аудита."
+          <div style="margin-top:6px; font-size:6.5px; color:#7c3aed; font-style:normal;">— Claude Sonnet, анализ инцидента СтройПодряд</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-mini">
+            <div class="stat-mini-val accent-red">56</div>
+            <div class="stat-mini-label">нарушений за 90 дней</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-val accent-yellow">6</div>
+            <div class="stat-mini-label">не устранено на момент НС</div>
+          </div>
+          <div class="stat-mini">
+            <div class="stat-mini-val accent-purple">×11</div>
+            <div class="stat-mini-label">повтор нарушений СИЗ</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:7px; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">
+          🗓 НС — СтройПодряд — 27.12.2025
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot red">!</div>
+            <div class="tl-content">
+              <div class="tl-date">04.10.2025 · за 84 дня</div>
+              <div class="tl-event">Работа без СИЗ — первое</div>
+              <div class="tl-tag">✗ Не устранено</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot red">!</div>
+            <div class="tl-content">
+              <div class="tl-date">28.10.2025 · за 60 дней</div>
+              <div class="tl-event">Неисправное оборудование</div>
+              <div class="tl-tag">✗ Не устранено</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot yellow">⚠</div>
+            <div class="tl-content">
+              <div class="tl-date">15.11.2025 · за 42 дня</div>
+              <div class="tl-event">Электробезопасность — нарушение</div>
+              <div class="tl-tag yellow">⚠ Устранено с задержкой</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot yellow">⚠</div>
+            <div class="tl-content">
+              <div class="tl-date">08.12.2025 · за 19 дней</div>
+              <div class="tl-event">СИЗ — повторное нарушение #7</div>
+              <div class="tl-tag yellow">⚠ Паттерн зафиксирован</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot explosion">💥</div>
+            <div class="tl-content">
+              <div class="tl-date">27.12.2025</div>
+              <div class="tl-event" style="color:var(--red); font-weight:700; font-size:8.5px;">НС — Несчастный случай</div>
+              <div class="tl-tag incident">Можно было предотвратить</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SLIDE 6: METRICS ══════════════════════ -->
+<div class="slide slide-metrics-bg">
+  <div class="metrics-content">
+    <div>
+      <div class="slide-label">Измеримые результаты</div>
+      <div style="font-size:20px; font-weight:900; line-height:1.15; letter-spacing:-0.02em;">
+        Цифры, которые <span class="accent-green">говорят сами за себя</span>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card green">
+        <div class="metric-label">Точность прогноза</div>
+        <div class="metric-value accent-green">R² 0.801</div>
+        <div class="metric-sub">Holt-Winters ETS · MAE = 8.6 · Backtest 3 мес.</div>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:80%;background:var(--green);"></div></div>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-label">Предотвращаемых инцидентов / год</div>
+        <div class="metric-value accent-red">109</div>
+        <div class="metric-sub">в т.ч. 7.6 тяжёлых НС · 1.2 травмы/месяц</div>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:68%;background:var(--red);"></div></div>
+      </div>
+      <div class="metric-card yellow">
+        <div class="metric-label">Экономия в год</div>
+        <div class="metric-value accent-yellow">200M ₸</div>
+        <div class="metric-sub">~417 000 USD · Методология ОЭСР</div>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:85%;background:var(--yellow);"></div></div>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-label">Активных алертов сейчас</div>
+        <div class="metric-value accent-red">54</div>
+        <div class="metric-sub">4 уровня · CRITICAL / HIGH / MEDIUM / LOW</div>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:54%;background:var(--red);"></div></div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Корреляция Коргау → НС</div>
+        <div class="metric-value accent-blue">0.407</div>
+        <div class="metric-sub">Умеренная, статистически значимая · лаг 4 мес.</div>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:41%;background:var(--blue);"></div></div>
+      </div>
+      <div class="metric-card purple">
+        <div class="metric-label">Срок окупаемости системы</div>
+        <div class="metric-value accent-purple">&lt; 1 мес.</div>
+        <div class="metric-sub">ROI в первый же месяц при 1 предотвращённом НС</div>
+        <div class="metric-bar"><div class="metric-bar-fill" style="width:95%;background:var(--purple);"></div></div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <span class="tag">825 инцидентов в обучении</span>
+      <span class="tag green">Holt-Winters ETS + Linear fallback</span>
+      <span class="tag yellow">28 организаций в мониторинге</span>
+      <span class="tag red">Прогноз: 469 инц. в 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SLIDE 7: CTA ══════════════════════ -->
+<div class="slide slide-cta-bg">
+  <div class="cta-glow"></div>
+  <div class="cta-content">
+    <div class="cta-pills">
+      <span class="cta-pill">FastAPI + Python 3.9</span>
+      <span class="cta-pill">Next.js App Router</span>
+      <span class="cta-pill">Claude Sonnet 4.6</span>
+      <span class="cta-pill">Railway Deploy</span>
+      <span class="cta-pill">Holt-Winters ETS</span>
+    </div>
+
+    <div style="text-align:center;">
+      <div class="cta-title">
+        Готово к <span style="color:var(--blue);">внедрению</span><br>
+        <span style="font-size:0.7em; color:#94a3b8; font-weight:400;">уже завтра</span>
+      </div>
+    </div>
+
+    <div class="deploy-grid">
+      <div class="deploy-card">
+        <div class="deploy-icon">⚡</div>
+        <div class="deploy-title">1 день на деплой</div>
+        <div class="deploy-desc">FastAPI + Next.js на Railway. Никакой интеграции с legacy-системами — только CSV.</div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-icon">📁</div>
+        <div class="deploy-title">Только ваши данные</div>
+        <div class="deploy-desc">Выгрузка из существующих систем в CSV. Формат уже готов и протестирован.</div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-icon">💰</div>
+        <div class="deploy-title">&lt; $3 / месяц на AI</div>
+        <div class="deploy-desc">Claude Sonnet при 100 запросах/день. AI — не статья расходов, а инструмент.</div>
+      </div>
+    </div>
+
+    <div class="cta-footer">
+      <div class="cta-question">
+        Хотите видеть сигнал <span>до инцидента</span>?
+      </div>
+      <div class="cta-team">КМГ · HSE AI Dashboard · Хакатон 2026</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
