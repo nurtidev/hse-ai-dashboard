@@ -60,7 +60,7 @@ def _build_briefing_context() -> dict:
 
     return {
         "report_date": ref_date.strftime("%d.%m.%Y"),
-        "period": f"{week_ago.strftime('%d.%m')} — {ref_date.strftime('%d.%m.%Y')}",
+        "period": f"{week_ago.strftime('%d.%m')}–{ref_date.strftime('%d.%m.%Y')}",
         "incidents_this_week": len(this_week),
         "incidents_prev_week": len(prev_week),
         "incidents_delta": delta,
@@ -92,7 +92,7 @@ def _generate_with_claude(ctx: dict, lang: str = "ru") -> str:
 - Зафиксировано за неделю: {ctx['violations_this_week']} (прошлая неделя: {ctx['violations_prev_week']}, изменение: {viol_delta_str})
 - Категории: {fmt_counts(ctx['violation_categories']) if ctx['violation_categories'] else 'за период нет'}
 
-АКТИВНЫЕ АЛЕРТЫ:
+АКТИВНЫЕ СИГНАЛЫ (приоритет — организация — суть):
 - Критических: {len(ctx['critical_alerts'])}{': ' + '; '.join(a['org'] + ' — ' + a['msg'] for a in ctx['critical_alerts']) if ctx['critical_alerts'] else ''}
 - Высоких: {len(ctx['high_alerts'])}{': ' + '; '.join(a['org'] + ' — ' + a['msg'] for a in ctx['high_alerts']) if ctx['high_alerts'] else ''}
 

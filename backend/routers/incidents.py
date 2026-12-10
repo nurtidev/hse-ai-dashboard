@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from ml.predictor import predict
 from ml.risk_scorer import top_risk_zones
 import data_loader
-from ai_text import MODEL_FAST, STYLE_RULES, lang_rule, type_label
+from ai_text import MODEL_FAST, MODEL_SMART, STYLE_RULES, lang_rule, type_label
 from anthropic_client import get_client
 
 router = APIRouter(prefix="/api/incidents", tags=["incidents"])
@@ -331,6 +331,8 @@ def _generate_investigation_analysis(
         for e in top_events
     )
 
+    h = (("Алдын ала белгілер", "Назардан тыс қалғаны", "Не істеу керек") if lang == "kk"
+         else ("Сигналы", "Что упустили", "Что сделать"))
     prompt = f"""Ты — эксперт по расследованию происшествий в промышленности.
 
 Происшествие: {type_label(inc['type'])}, организация «{inc['org_name']}»
@@ -344,18 +346,20 @@ def _generate_investigation_analysis(
 Последние нарушения перед инцидентом:
 {events_text}
 
-Напиши краткий анализ (3-4 предложения). {lang_rule(lang)}
-1. Какие сигналы предупреждали об инциденте
-2. Какие из них были проигнорированы
-3. Какой вывод для будущей превенции
+Напиши краткий разбор. {lang_rule(lang)}
+Ровно три пункта Markdown-списком («- »), каждый — одно-два предложения, начни пункт с жирного заголовка:
+- **{h[0]}:** какие нарушения на аудитах предупреждали о происшествии;
+- **{h[1]}:** какие из них не устранили или устраняли слишком долго;
+- **{h[2]}:** одна конкретная мера профилактики.
+Заголовки пунктов пиши ровно так, как указано выше.
 
 {STYLE_RULES}
 
-Тон: экспертный, конкретный. Только текст, без заголовков и списков."""
+Тон: экспертный, конкретный. Без вступления и заключения, без заголовков."""
 
     try:
         message = get_client().messages.create(
-            model=MODEL_FAST,
+            model=MODEL_SMART,
             max_tokens=512,
             messages=[{"role": "user", "content": prompt}],
         )
