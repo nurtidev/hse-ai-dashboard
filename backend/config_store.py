@@ -41,11 +41,22 @@ def _load() -> None:
         if saved.get("dataset") in VALID_DATASETS:
             _state["dataset"] = saved["dataset"]
         _state["profile"].update({k: v for k, v in (saved.get("profile") or {}).items() if k in DEFAULT_PROFILE})
+        if isinstance(saved.get("telegram_chat_id"), str):
+            _state["telegram_chat_id"] = saved["telegram_chat_id"]
 
 
 def _save() -> None:
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     SETTINGS_FILE.write_text(json.dumps(_state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def get_telegram_chat_id() -> str | None:
+    return _state.get("telegram_chat_id") or None
+
+
+def set_telegram_chat_id(chat_id: str) -> None:
+    _state["telegram_chat_id"] = chat_id
+    _save()
 
 
 def get_dataset() -> str:

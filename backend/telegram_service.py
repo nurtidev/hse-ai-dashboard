@@ -8,8 +8,7 @@ from __future__ import annotations
 import os
 import httpx
 
-# Runtime-configurable chat_id (overrides env)
-_runtime_chat_id: str | None = None
+import config_store
 
 
 def _get_token() -> str | None:
@@ -17,12 +16,12 @@ def _get_token() -> str | None:
 
 
 def get_chat_id() -> str | None:
-    return _runtime_chat_id or os.environ.get("TELEGRAM_CHAT_ID")
+    return config_store.get_telegram_chat_id() or os.environ.get("TELEGRAM_CHAT_ID")
 
 
 def set_chat_id(chat_id: str) -> None:
-    global _runtime_chat_id
-    _runtime_chat_id = chat_id
+    """Chat ID сохраняется в settings.json и переживает перезапуск."""
+    config_store.set_telegram_chat_id(chat_id)
 
 
 def is_configured() -> bool:

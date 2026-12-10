@@ -55,6 +55,8 @@ async def send_alerts_endpoint(only_critical: bool = True):
 @router.post("/send-digest")
 def send_digest_now():
     """Отправить дайджест немедленно (для тестирования расписания)."""
+    if not telegram_service.is_configured():
+        return {"ok": False, "error": "not_configured", "message": "Бот не подключён"}
     sched._send_daily_digest()
     return {"ok": True, "message": "Дайджест отправлен"}
 

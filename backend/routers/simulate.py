@@ -42,3 +42,9 @@ def get_status():
         "total_simulated": simulation_store.count(),
         "incidents": simulation_store.get_extra(),
     }
+
+
+@router.get("/types")
+def get_types():
+    """Виды происшествий, которые умеет моделировать симуляция (значения как в данных)."""
+    return {"types": list(simulation_store.INCIDENT_TYPES)}

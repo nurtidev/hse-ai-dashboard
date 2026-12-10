@@ -80,6 +80,7 @@ def leading_indicator(max_lag: int = Query(6, ge=1, le=12)):
         return {"available": False, "reason": "Недостаточно вариации в данных"}
     lag, r = best
     strength = "сильная" if r >= 0.5 else "умеренная" if r >= 0.3 else "слабая"
+    strength_code = "strong" if r >= 0.5 else "moderate" if r >= 0.3 else "weak"
 
     # Эпизод: двухмесячный рост нарушений к предыдущим двум месяцам → происшествия через lag.
     v2 = v.rolling(2).sum()
@@ -96,12 +97,16 @@ def leading_indicator(max_lag: int = Query(6, ge=1, le=12)):
             "violations_growth_pct": round(float(growth[peak]) * 100),
             "incidents_period": _period_label(months[inc_from], months[inc_to]),
             "incidents_delta": int(round(i.iloc[inc_from:inc_to + 1].sum() - base * (inc_to - inc_from + 1))),
+            # Те же периоды кодами YYYY-MM — интерфейс сам подписывает их на нужном языке
+            "violations_from": str(months[pos - 1]), "violations_to": str(months[pos]),
+            "incidents_from": str(months[inc_from]), "incidents_to": str(months[inc_to]),
         }
     return {
         "available": True,
         "lag_months": lag,
         "correlation": round(r, 2),
         "strength": strength,
+        "strength_code": strength_code,
         "months_analyzed": len(months),
         "episode": episode,
     }

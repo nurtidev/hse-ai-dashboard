@@ -40,6 +40,7 @@ SERIOUS_TYPES = {"НС (несчастный случай)"}
 
 SCENARIOS = [("conservative", "Консервативный", 10), ("base", "Базовый", 20), ("optimistic", "Оптимистичный", 30)]
 
+ASSUMPTION_KEYS = ["base", "scenario", "cost", "indirect", "excluded"]
 ASSUMPTIONS = [
     "База — фактические происшествия за последние 12 месяцев из данных предприятия.",
     "Снижение частоты задаётся сценарием; это допущение, а не гарантия.",
@@ -84,7 +85,9 @@ def _calc(by_type: dict[str, int], reduction: float) -> dict:
 @router.get("/")
 def get_kpi(reduction_pct: int = Query(20, ge=1, le=60, description="Сценарий снижения частоты, %")):
     df = data_loader.load_incidents(with_simulated=False)
-    end = df["date"].max()
+    aud = data_loader.load_korgau()
+    # То же окно, что у рейтинга организаций: 12 мес. до последней даты в любых данных
+    end = max(df["date"].max(), aud["date"].max()) if len(aud) else df["date"].max()
     start = end - pd.DateOffset(months=12)
     last12 = df[df["date"] > start]
     by_type = last12.groupby("type").size().to_dict()
@@ -113,4 +116,5 @@ def get_kpi(reduction_pct: int = Query(20, ge=1, le=60, description="Сцена�
             for k, label, pct in SCENARIOS
         ],
         "assumptions": ASSUMPTIONS,
+        "assumption_keys": ASSUMPTION_KEYS,
     }
