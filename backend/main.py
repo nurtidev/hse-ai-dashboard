@@ -6,7 +6,7 @@ load_dotenv()
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import incidents, korgau, recommendations, kpi, chat, simulate, config, briefing, telegram
+from routers import incidents, korgau, recommendations, kpi, chat, simulate, config, briefing, telegram, data_import
 import scheduler
 
 @asynccontextmanager
@@ -18,7 +18,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="HSE AI Dashboard API",
-    description="AI-аналитический модуль для системы охраны труда КМГ-Кумколь",
+    description="AI-аналитика охраны труда и промышленной безопасности: прогноз происшествий, поведенческие аудиты, рекомендации",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -42,6 +42,7 @@ app.include_router(simulate.router)
 app.include_router(config.router)
 app.include_router(briefing.router)
 app.include_router(telegram.router)
+app.include_router(data_import.router)
 
 
 @app.get("/")

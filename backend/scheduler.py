@@ -11,6 +11,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 import telegram_service
 from ml.alerts import get_alerts
+import config_store
 import data_loader
 
 scheduler = BackgroundScheduler(timezone="Asia/Almaty")
@@ -57,7 +58,7 @@ def _send_daily_digest() -> None:
             f"🟠 Высоких алертов: <b>{len(high)}</b>\n\n"
             f"📋 Инцидентов за 30 дней: <b>{len(last_30)}</b>{trend_str}\n"
             f"{priority_line}\n"
-            f"<i>Открыть дашборд → HSE AI Dashboard · КМГ-Кумколь</i>"
+            f"<i>Открыть дашборд → HSE AI · {config_store.company_name()}</i>"
         )
 
         asyncio.run(telegram_service.send_message(text))

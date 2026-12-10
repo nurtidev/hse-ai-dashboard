@@ -38,8 +38,10 @@ Entry point: `backend/main.py` — registers CORS + all routers.
 **Request flow:** HTTP → `routers/` → `data_loader.py` (reads CSV based on `config_store.get_dataset()`) → `ml/` modules → response.
 
 Key modules:
-- `data_loader.py` — centralized CSV loading; respects dataset mode (`combined`/`real`/`synthetic`) and merges live simulated incidents from `simulation_store.py`
-- `config_store.py` — global dataset mode manager (default: `combined`)
+- `data_loader.py` — centralized CSV loading; dataset `demo` (`data/demo/`) or `uploaded` (`data/uploaded/`, gitignored); merges live simulated incidents from `simulation_store.py`
+- `config_store.py` — dataset (`demo`/`uploaded`) + company profile, persisted in `data/uploaded/settings.json`
+- `routers/data_import.py` — customer upload of Excel/CSV (`/api/data/upload/{incidents|audits}`), flexible header matching, value normalization, `.xlsx` templates
+- `anthropic_client.py` — `get_client()`: Anthropic API if `ANTHROPIC_API_KEY` is set, otherwise local Claude Code CLI (`claude -p`); force with `LLM_BACKEND=api|cli`
 - `ml/predictor.py` — Holt-Winters ETS forecasting; auto-trims incomplete trailing months (threshold: < 40% of global monthly median); falls back to linear trend if data is insufficient
 - `ml/alerts.py` — 4-level alert system (CRITICAL/HIGH/MEDIUM/LOW) based on violation frequency and trends
 - `ml/risk_scorer.py` — risk index 0-100: 60% severity-weighted incidents + 40% Korgau violations
@@ -61,18 +63,17 @@ Pages map directly to API domains:
 - `recommendations/page.tsx` → `/api/recommendations/`
 - `chat/page.tsx` → `POST /api/chat/`
 
-`components/Sidebar.tsx` contains the dataset switcher (calls `POST /api/config/dataset`).
+`components/Sidebar.tsx` shows company name and data source, links to `app/data/page.tsx` (upload, profile, demo/uploaded switch). Overview insight comes from `/api/korgau/leading-indicator` (computed, not hardcoded).
 
 Charts use **Recharts**. Styling uses **Tailwind CSS 4**.
 
 ### Data
 
 CSV files in `backend/data/`:
-- `incidents.csv` — 832 rows (combined synthetic + real, 2023–2026)
-- `korgau_cards.csv` — 11,115 behavioral audit observations
-- `*_real.csv` / `*_synth.csv` — split subsets for dataset switching
-- `convert_xlsx.py` — converts raw xlsx from `файлы хакатон/` to CSV
-- `generate.py` — synthetic data generator
+- `demo/incidents.csv`, `demo/audits.csv` — the demo dataset shown by default. Built by `python data/make_demo.py --end YYYY-MM-DD` from `*_synth.csv`: neutral org names, dates shifted to end yesterday, a 3-month leading signal (audit violations → incidents) added. Never build demo data from `*_real.csv`.
+- `*_real.csv`, `файлы хакатон/` — hackathon organizers' data; not used by the app.
+- `uploaded/` — customer uploads (gitignored).
+- UI never says «Коргау» (that's one customer's system name): use «Поведенческие аудиты». API paths `/api/korgau/*` stay for compatibility.
 
 ### Deployment
 

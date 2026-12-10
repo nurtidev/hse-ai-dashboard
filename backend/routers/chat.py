@@ -9,14 +9,15 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from ml.risk_scorer import org_ratings, top_risk_zones
+import config_store
 import data_loader
 from anthropic_client import get_client
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 
-SYSTEM_PROMPT = """Ты — AI-аналитик по охране труда и промышленной безопасности системы HSE компании КМГ-Кумколь (нефтегазовая отрасль, Казахстан).
+SYSTEM_PROMPT = """Ты — AI-аналитик по охране труда и промышленной безопасности системы HSE предприятия «{company}» (отрасль: {industry}, Казахстан).
 
-Тебе предоставлены актуальные данные из HSE-системы: статистика инцидентов, результаты поведенческих аудитов (Карта Коргау), рейтинги организаций и зоны риска.
+Тебе предоставлены актуальные данные из HSE-системы: статистика инцидентов, результаты поведенческих аудитов (карты наблюдений), рейтинги организаций и зоны риска.
 
 Правила:
 - Отвечай строго на основе предоставленных данных. Если данных недостаточно — скажи об этом.
@@ -79,7 +80,7 @@ def _build_data_context() -> str:
         for z in risk_zones
     )
 
-    return f"""=== ДАННЫЕ HSE-СИСТЕМЫ КМГ-КУМКОЛЬ ===
+    return f"""=== ДАННЫЕ HSE-СИСТЕМЫ ===
 
 ПЕРИОД ДАННЫХ: {date_min} — {date_max}
 
@@ -90,7 +91,7 @@ def _build_data_context() -> str:
 Топ причин: {by_cause}
 Динамика по месяцам (последние 12 мес): {monthly_str}
 
-ПОВЕДЕНЧЕСКИЕ АУДИТЫ КАРТЫ КОРГАУ:
+ПОВЕДЕНЧЕСКИЕ АУДИТЫ (КАРТЫ НАБЛЮДЕНИЙ):
 Всего наблюдений: {len(korgau)} (нарушений: {len(violations)}, хороших практик: {len(good)})
 Нарушения по категориям: {viol_by_cat}
 Нарушения по организациям: {dict(list(viol_by_org.items()))}
@@ -117,7 +118,8 @@ class ChatRequest(BaseModel):
 @router.post("/")
 def chat(req: ChatRequest):
     data_context = _build_data_context()
-    system = SYSTEM_PROMPT.format(data_context=data_context)
+    profile = config_store.get_profile()
+    system = SYSTEM_PROMPT.format(data_context=data_context, company=profile["company_name"], industry=profile["industry"])
 
     messages = [{"role": m.role, "content": m.content} for m in req.history]
     messages.append({"role": "user", "content": req.message})

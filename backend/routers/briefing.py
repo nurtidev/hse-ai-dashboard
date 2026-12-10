@@ -11,6 +11,7 @@ from fastapi import APIRouter, HTTPException
 
 from ml.alerts import get_alerts
 from ml.risk_scorer import org_ratings
+import config_store
 import data_loader
 from anthropic_client import get_client
 
@@ -77,7 +78,7 @@ def _generate_with_claude(ctx: dict) -> str:
     delta_str = f"+{ctx['incidents_delta']}" if ctx['incidents_delta'] > 0 else str(ctx['incidents_delta'])
     viol_delta_str = f"+{ctx['violations_delta']}" if ctx['violations_delta'] > 0 else str(ctx['violations_delta'])
 
-    prompt = f"""Ты — AI-аналитик системы охраны труда КМГ-Кумколь.
+    prompt = f"""Ты — AI-аналитик системы охраны труда предприятия «{config_store.company_name()}».
 Составь краткий еженедельный брифинг для директора по HSE на русском языке.
 
 Данные за период {ctx['period']}:
@@ -86,7 +87,7 @@ def _generate_with_claude(ctx: dict) -> str:
 - Зафиксировано за неделю: {ctx['incidents_this_week']} (прошлая неделя: {ctx['incidents_prev_week']}, изменение: {delta_str})
 - Типы: {ctx['incident_types'] if ctx['incident_types'] else 'нет данных за период'}
 
-НАРУШЕНИЯ КОРГАУ:
+НАРУШЕНИЯ ПО ПОВЕДЕНЧЕСКИМ АУДИТАМ:
 - Зафиксировано за неделю: {ctx['violations_this_week']} (прошлая неделя: {ctx['violations_prev_week']}, изменение: {viol_delta_str})
 - Категории: {ctx['violation_categories'] if ctx['violation_categories'] else 'нет данных за период'}
 

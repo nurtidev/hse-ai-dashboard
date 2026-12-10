@@ -38,6 +38,21 @@ interface Alert {
   recommended_action: string;
 }
 
+interface LeadingIndicator {
+  available: boolean;
+  reason?: string;
+  lag_months?: number;
+  correlation?: number;
+  strength?: string;
+  months_analyzed?: number;
+  episode?: {
+    violations_period: string;
+    violations_growth_pct: number;
+    incidents_period: string;
+    incidents_delta: number;
+  } | null;
+}
+
 interface MonthlyStat {
   month: string;
   count: number;
@@ -49,20 +64,6 @@ interface SimulatedIncident {
   location: string;
 }
 
-const ORGS = [
-  { id: "org_02", name: "БурСервис" },
-  { id: "org_17", name: 'ТОО "Весенний Букет"' },
-  { id: "org_05", name: "АзимутДриллинг" },
-  { id: "org_03", name: "НефтеМонтаж" },
-  { id: "org_01", name: "КМГ-Кумколь (основное)" },
-  { id: "org_04", name: "КазТехСтрой" },
-  { id: "org_06", name: "СтройПодряд" },
-  { id: "org_07", name: "ТрансНефть" },
-  { id: "org_09", name: 'ТОО "Алтын Раушан"' },
-  { id: "org_67", name: 'ТОО "Сакура KZ"' },
-  { id: "org_27", name: 'ТОО "Гүл Әлемі"' },
-  { id: "org_44", name: 'ТОО "Лазурная Лилия"' },
-];
 
 const TYPES = [
   "НС (несчастный случай)",
@@ -151,6 +152,9 @@ export default function OverviewPage() {
   const [kpi, setKpi] = useState<KpiSummary | null>(null);
   const [stats, setStats] = useState<{ total: number; monthly_series: MonthlyStat[] } | null>(null);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [orgs, setOrgs] = useState<{ org_id: string; org_name: string }[]>([]);
+  const [lead, setLead] = useState<LeadingIndicator | null>(null);
+  const [company, setCompany] = useState("");
   const [alertsFlash, setAlertsFlash] = useState(false);
   const alertsRef = useRef<HTMLDivElement>(null);
 
@@ -192,10 +196,16 @@ export default function OverviewPage() {
       fetch(`${API}/api/kpi/`).then((r) => r.json()),
       fetch(`${API}/api/incidents/stats`).then((r) => r.json()),
       fetch(`${API}/api/korgau/alerts`).then((r) => r.json()),
-    ]).then(([kpiData, statsData, alertsData]) => {
+      fetch(`${API}/api/data/organizations`).then((r) => r.json()),
+      fetch(`${API}/api/korgau/leading-indicator`).then((r) => r.json()),
+      fetch(`${API}/api/config/profile`).then((r) => r.json()),
+    ]).then(([kpiData, statsData, alertsData, orgData, leadData, profile]) => {
       setKpi(kpiData.summary);
       setStats(statsData);
       setAlerts(alertsData.alerts ?? []);
+      setOrgs(orgData.organizations ?? []);
+      setLead(leadData);
+      setCompany(profile.company_name ?? "");
     });
   }, []);
 
@@ -247,7 +257,7 @@ export default function OverviewPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-100">Обзор</h1>
-          <p className="text-slate-400 text-sm mt-1">Сводная аналитика HSE-системы КМГ-Кумколь</p>
+          <p className="text-slate-400 text-sm mt-1">Сводная аналитика охраны труда{company ? ` · ${company}` : ""}</p>
         </div>
         <button
           onClick={handleOpenBriefing}
@@ -333,7 +343,7 @@ export default function OverviewPage() {
               className="bg-slate-700 text-slate-100 text-sm rounded-lg px-3 py-2 border border-slate-600 focus:outline-none focus:border-orange-500"
             >
               <option value="">Случайная</option>
-              {ORGS.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+              {orgs.map((o) => <option key={o.org_id} value={o.org_id}>{o.org_name}</option>)}
             </select>
           </div>
           <div>
@@ -410,38 +420,51 @@ export default function OverviewPage() {
         />
       </div>
 
-      {/* Ключевой инсайт */}
-      <div className="bg-gradient-to-r from-amber-900/30 to-orange-900/20 border border-amber-700/40 rounded-xl p-5">
-        <div className="flex items-start gap-4">
-          <div className="text-2xl mt-0.5">🔍</div>
-          <div className="flex-1">
-            <div className="text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
-              Ключевой инсайт — доказано на реальных данных
-            </div>
-            <div className="text-slate-100 font-semibold text-sm leading-relaxed">
-              Рост нарушений Коргау в{" "}
-              <span className="text-amber-300">феврале–марте 2025</span>{" "}
-              предшествовал пику инцидентов в{" "}
-              <span className="text-red-400">июне–июле 2025</span>{" "}
-              <span className="text-slate-400">(+21 инцидент)</span>
-            </div>
-            <div className="flex items-center gap-6 mt-2">
-              <div className="text-xs text-slate-400">
-                Коргау — <span className="text-amber-400 font-medium">leading indicator</span>
+      {/* Опережающий индикатор: считается на текущих данных */}
+      {lead?.available && lead.episode && (lead.correlation ?? 0) >= 0.3 ? (
+        <div className="bg-gradient-to-r from-amber-900/30 to-orange-900/20 border border-amber-700/40 rounded-xl p-5">
+          <div className="flex items-start gap-4">
+            <div className="text-2xl mt-0.5">🔍</div>
+            <div className="flex-1">
+              <div className="text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
+                Опережающий индикатор — найден в ваших данных
               </div>
-              <div className="text-xs text-slate-400">
-                Инциденты — <span className="text-red-400 font-medium">lagging indicator</span>
+              <div className="text-slate-100 font-semibold text-sm leading-relaxed">
+                Рост нарушений в поведенческих аудитах в{" "}
+                <span className="text-amber-300">{lead.episode.violations_period}</span>{" "}
+                <span className="text-slate-400">(+{lead.episode.violations_growth_pct}%)</span>{" "}
+                предшествовал росту происшествий в{" "}
+                <span className="text-red-400">{lead.episode.incidents_period}</span>
+                {lead.episode.incidents_delta > 0 && (
+                  <span className="text-slate-400"> (+{lead.episode.incidents_delta} к обычному уровню)</span>
+                )}
               </div>
-              <div className="text-xs text-slate-400">
-                Опережение: <span className="text-slate-200 font-medium">~4 месяца</span>
-              </div>
-              <div className="text-xs text-slate-400">
-                Корреляция: <span className="text-slate-200 font-medium">0.41</span>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 mt-2">
+                <div className="text-xs text-slate-400">
+                  Нарушения — <span className="text-amber-400 font-medium">опережающий показатель</span>
+                </div>
+                <div className="text-xs text-slate-400">
+                  Происшествия — <span className="text-red-400 font-medium">запаздывающий</span>
+                </div>
+                <div className="text-xs text-slate-400">
+                  Опережение: <span className="text-slate-200 font-medium">~{lead.lag_months} мес.</span>
+                </div>
+                <div className="text-xs text-slate-400">
+                  Связь: <span className="text-slate-200 font-medium">{lead.strength}, r = {lead.correlation}</span>
+                </div>
+                <div className="text-xs text-slate-500">по {lead.months_analyzed} мес. истории</div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      ) : lead ? (
+        <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4 text-sm text-slate-400">
+          <span className="text-slate-300 font-medium">Опережающий индикатор: </span>
+          {lead.available
+            ? `устойчивой связи «нарушения → происшествия» пока не видно (r = ${lead.correlation}). Обычно она проявляется на истории от 1–2 лет с регулярными аудитами.`
+            : lead.reason}
+        </div>
+      ) : null}
 
       {/* График динамики */}
       <div className="bg-slate-800 rounded-xl p-5">

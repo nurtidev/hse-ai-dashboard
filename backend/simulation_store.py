@@ -22,21 +22,10 @@ INCIDENT_TYPES = [
     "Пожар/Возгорание",
 ]
 
-# Топ организаций по частоте инцидентов (синтетика + реальные данные)
-ORGS = [
-    {"org_id": "org_02", "org_name": "БурСервис"},
-    {"org_id": "org_17", "org_name": 'ТОО "Весенний Букет"'},
-    {"org_id": "org_05", "org_name": "АзимутДриллинг"},
-    {"org_id": "org_03", "org_name": "НефтеМонтаж"},
-    {"org_id": "org_01", "org_name": "КМГ-Кумколь (основное)"},
-    {"org_id": "org_04", "org_name": "КазТехСтрой"},
-    {"org_id": "org_06", "org_name": "СтройПодряд"},
-    {"org_id": "org_07", "org_name": "ТрансНефть"},
-    {"org_id": "org_09", "org_name": 'ТОО "Алтын Раушан"'},
-    {"org_id": "org_67", "org_name": 'ТОО "Сакура KZ"'},
-    {"org_id": "org_27", "org_name": 'ТОО "Гүл Әлемі"'},
-    {"org_id": "org_44", "org_name": 'ТОО "Лазурная Лилия"'},
-]
+def _orgs() -> list[dict]:
+    """Организации текущего набора данных (демо или загруженного предприятия)."""
+    import data_loader  # локальный импорт: data_loader сам импортирует этот модуль
+    return data_loader.organizations()
 
 LOCATIONS = [
     "Буровая №1", "Буровая №2", "Буровая №3",
@@ -62,7 +51,8 @@ def add_random_incident(
     org_id: str | None = None,
     incident_type: str | None = None,
 ) -> dict:
-    org = next((o for o in ORGS if o["org_id"] == org_id), None) or random.choice(ORGS)
+    orgs = _orgs()
+    org = next((o for o in orgs if o["org_id"] == org_id), None) or random.choice(orgs)
     itype = incident_type if incident_type in INCIDENT_TYPES else random.choice(INCIDENT_TYPES)
 
     incident = {
@@ -73,7 +63,7 @@ def add_random_incident(
         "org_id": org["org_id"],
         "org_name": org["org_name"],
         "location": random.choice(LOCATIONS),
-        "description": f"[DEMO] {itype} на объекте {org['org_name']}",
+        "description": f"[Симуляция] {itype} на объекте {org['org_name']}",
         "cause": random.choice(CAUSES),
         "status": "Расследуется",
     }

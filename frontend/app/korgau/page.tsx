@@ -186,8 +186,8 @@ export default function KorgauPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-100">Карта Коргау</h1>
-        <p className="text-slate-400 text-sm mt-1">Поведенческие аудиты безопасности и нарушения</p>
+        <h1 className="text-2xl font-bold text-slate-100">Поведенческие аудиты</h1>
+        <p className="text-slate-400 text-sm mt-1">Карты наблюдений: нарушения, безопасные практики и алерты по организациям</p>
       </div>
 
       {/* Сводные KPI */}
@@ -210,9 +210,9 @@ export default function KorgauPage() {
           <div className="text-2xl font-bold mt-1">{stats?.total_good_practices ?? "—"}</div>
         </div>
         <div className="bg-slate-800 rounded-xl p-5 border-l-4 border-yellow-500">
-          <div className="text-slate-400 text-sm">Предложений</div>
-          <div className="text-2xl font-bold mt-1">{stats?.total_proposals ?? "—"}</div>
-          <div className="text-xs text-slate-500 mt-1">инициативы работников</div>
+          <div className="text-slate-400 text-sm">Просрочено устранений</div>
+          <div className="text-2xl font-bold mt-1">{stats?.resolution_status?.["Просрочено"] ?? 0}</div>
+          <div className="text-xs text-slate-500 mt-1">нарушения, не устранённые в срок</div>
         </div>
       </div>
 

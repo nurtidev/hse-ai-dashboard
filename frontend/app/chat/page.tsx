@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useCompany } from "@/components/useCompany";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -57,6 +58,7 @@ function TypingIndicator() {
 }
 
 export default function ChatPage() {
+  const company = useCompany();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -127,7 +129,7 @@ export default function ChatPage() {
               </div>
               <div className="text-slate-300 font-medium">Привет! Я аналитик HSE-системы.</div>
               <div className="text-slate-500 text-sm mt-1">
-                Могу ответить на любой вопрос по данным КМГ-Кумколь
+                Могу ответить на любой вопрос по данным{company ? ` «${company}»` : " системы"}
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-2xl">

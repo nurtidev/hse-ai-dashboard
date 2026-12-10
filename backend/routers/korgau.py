@@ -31,6 +31,82 @@ def correlation():
     return correlation_analysis()
 
 
+# Предложный падеж: «рост нарушений в феврале–марте 2025».
+MONTHS_RU_LOC = ["январе", "феврале", "марте", "апреле", "мае", "июне", "июле", "августе",
+                 "сентябре", "октябре", "ноябре", "декабре"]
+
+
+def _period_label(a: pd.Period, b: pd.Period) -> str:
+    """«феврале–марте 2025» или «декабре 2025 – январе 2026»."""
+    ma, mb = MONTHS_RU_LOC[a.month - 1], MONTHS_RU_LOC[b.month - 1]
+    if a == b:
+        return f"{ma} {a.year}"
+    if a.year == b.year:
+        return f"{ma}–{mb} {a.year}"
+    return f"{ma} {a.year} – {mb} {b.year}"
+
+
+@router.get("/leading-indicator")
+def leading_indicator(max_lag: int = Query(6, ge=1, le=12)):
+    """
+    Опережающий индикатор: на сколько месяцев рост нарушений в аудитах опережает рост
+    происшествий на текущих данных. Считается помесячно по полным месяцам: корреляция
+    нарушений в месяц t с происшествиями в месяц t+lag, lag = 1..max_lag.
+    Плюс самый заметный эпизод: где нарушения выросли сильнее всего и что было через lag.
+    """
+    inc = data_loader.load_incidents(with_simulated=False)
+    aud = _load()
+    viol = aud[aud["obs_type"] == "Нарушение"] if len(aud) else aud
+    if inc.empty or viol.empty:
+        return {"available": False, "reason": "Нужны и происшествия, и поведенческие аудиты"}
+
+    last_full = (pd.Timestamp.today().to_period("M") - 1)
+    i = inc["date"].dt.to_period("M").value_counts()
+    v = viol["date"].dt.to_period("M").value_counts()
+    start = max(i.index.min(), v.index.min())
+    end = min(i.index.max(), v.index.max(), last_full)
+    months = pd.period_range(start, end, freq="M")
+    if len(months) < max_lag + 6:
+        return {"available": False, "reason": f"Мало истории: {len(months)} мес., нужно от {max_lag + 6}"}
+    i = i.reindex(months, fill_value=0).astype(float)
+    v = v.reindex(months, fill_value=0).astype(float)
+
+    best = None
+    for lag in range(1, max_lag + 1):
+        r = v.iloc[:-lag].reset_index(drop=True).corr(i.iloc[lag:].reset_index(drop=True))
+        if pd.notna(r) and (best is None or r > best[1]):
+            best = (lag, float(r))
+    if best is None:
+        return {"available": False, "reason": "Недостаточно вариации в данных"}
+    lag, r = best
+    strength = "сильная" if r >= 0.5 else "умеренная" if r >= 0.3 else "слабая"
+
+    # Эпизод: двухмесячный рост нарушений к предыдущим двум месяцам → происшествия через lag.
+    v2 = v.rolling(2).sum()
+    growth = (v2 - v2.shift(2)) / v2.shift(2).replace(0, pd.NA)
+    growth = growth.iloc[: len(growth) - lag]
+    episode = None
+    if growth.notna().any():
+        peak = growth.astype(float).idxmax()
+        pos = months.get_loc(peak)
+        inc_from, inc_to = pos - 1 + lag, min(pos + lag, len(months) - 1)
+        base = i.iloc[max(0, inc_from - 2):inc_from].mean() if inc_from > 0 else i.mean()
+        episode = {
+            "violations_period": _period_label(months[pos - 1], months[pos]),
+            "violations_growth_pct": round(float(growth[peak]) * 100),
+            "incidents_period": _period_label(months[inc_from], months[inc_to]),
+            "incidents_delta": int(round(i.iloc[inc_from:inc_to + 1].sum() - base * (inc_to - inc_from + 1))),
+        }
+    return {
+        "available": True,
+        "lag_months": lag,
+        "correlation": round(r, 2),
+        "strength": strength,
+        "months_analyzed": len(months),
+        "episode": episode,
+    }
+
+
 @router.get("/passport/{org_id}")
 def org_passport(org_id: str):
     """Организационный паспорт риска: сводка для инспектора HSE."""

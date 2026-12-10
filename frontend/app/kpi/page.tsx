@@ -95,7 +95,7 @@ export default function KpiPage() {
         { label: "Косвенные потери (простой, репутация)", value: bd.indirect_losses_prevented, color: "text-orange-400" },
         { label: "Предотвращённые штрафы регулятора", value: bd.fines_avoided, color: "text-yellow-400" },
         { label: "Снижение затрат на расследования", value: bd.investigation_savings, color: "text-blue-400" },
-        { label: "Эффективность аудита (Карта Коргау)", value: bd.audit_efficiency, color: "text-purple-400" },
+        { label: "Эффективность поведенческих аудитов", value: bd.audit_efficiency, color: "text-purple-400" },
       ]
     : [];
 

@@ -323,7 +323,7 @@ export default function InvestigatePage() {
             </h2>
             {violations.length === 0 ? (
               <div className="text-slate-500 text-sm">
-                Нарушений Коргау в данной организации за этот период не найдено.
+                Нарушений по поведенческим аудитам в данной организации за этот период не найдено.
               </div>
             ) : (
               <div className="relative">

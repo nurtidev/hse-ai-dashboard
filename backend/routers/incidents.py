@@ -268,7 +268,7 @@ def _generate_investigation_analysis(
     repeat_cats: dict, timeline_events: list,
 ) -> str:
     if preceding_count == 0:
-        return "В базе данных Коргау не найдено нарушений в данной организации за 90 дней до инцидента."
+        return "В поведенческих аудитах не найдено нарушений в данной организации за 90 дней до инцидента."
 
     top_events = timeline_events[-5:] if len(timeline_events) >= 5 else timeline_events
     events_text = "\n".join(
@@ -282,7 +282,7 @@ def _generate_investigation_analysis(
 Дата: {inc['date'].strftime('%d.%m.%Y')}
 Место: {inc.get('location', 'не указано')}
 
-За 90 дней до инцидента в этой организации зафиксировано {preceding_count} нарушений по Коргау.
+За 90 дней до инцидента в этой организации зафиксировано {preceding_count} нарушений по поведенческим аудитам.
 Не устранено из них: {unresolved}
 Повторяющиеся категории: {repeat_cats}
 

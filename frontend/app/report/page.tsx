@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useCompany } from "@/components/useCompany";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -42,6 +43,7 @@ const LEVEL_COLORS: Record<string, string> = {
 };
 
 export default function ReportPage() {
+  const company = useCompany();
   const [kpi, setKpi] = useState<KpiSummary | null>(null);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [ratings, setRatings] = useState<Rating[]>([]);
@@ -133,7 +135,7 @@ export default function ReportPage() {
           <div className="flex items-start justify-between">
             <div>
               <div className="text-2xl font-bold text-slate-900">HSE AI Dashboard</div>
-              <div className="text-slate-500 text-sm mt-1">КМГ-Кумколь · Охрана труда и промышленная безопасность</div>
+              <div className="text-slate-500 text-sm mt-1">{company} · Охрана труда и промышленная безопасность</div>
             </div>
             <div className="text-right">
               <div className="text-sm font-semibold text-slate-700">Сводный отчёт</div>
@@ -258,7 +260,7 @@ export default function ReportPage() {
 
         {/* Footer */}
         <div className="border-t border-slate-200 pt-4 flex items-center justify-between text-xs text-slate-400">
-          <span>Сгенерировано HSE AI Dashboard · КМГ-Кумколь · {today}</span>
+          <span>Сгенерировано HSE AI · {company} · {today}</span>
           <span>Конфиденциально — только для внутреннего использования</span>
         </div>
       </div>

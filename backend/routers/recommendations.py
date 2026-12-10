@@ -42,7 +42,7 @@ def _build_context() -> str:
 - Топ причин: {top_causes}
 - Топ локаций: {top_locations}
 
-Нарушения по Карте Коргау ({len(recent_viol)} шт.):
+Нарушения по поведенческим аудитам ({len(recent_viol)} шт.):
 - Топ категорий нарушений: {top_viol_cats}
 
 Топ-3 зоны риска:
@@ -91,7 +91,7 @@ def _fetch_from_claude(context: str) -> list:
 @router.get("/")
 def get_recommendations(refresh: bool = Query(False, description="Принудительно обновить (игнорировать кэш)")):
     now = time.time()
-    current_dataset = config_store.get_dataset()
+    current_dataset = config_store.data_key()
     cache_valid = (
         _cache["data"] is not None
         and (now - _cache["ts"]) < CACHE_TTL

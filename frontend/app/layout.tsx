@@ -4,7 +4,7 @@ import Sidebar from "@/components/Sidebar";
 
 export const metadata: Metadata = {
   title: "HSE AI Dashboard",
-  description: "AI-аналитика системы охраны труда КМГ-Кумколь",
+  description: "AI-аналитика охраны труда и промышленной безопасности",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
