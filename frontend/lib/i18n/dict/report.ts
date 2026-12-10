@@ -34,7 +34,7 @@ export default defineDict({
     "stats.today": "Требует внимания сегодня",
     "stats.todayHint": "срочность «Сегодня»",
     "stats.forecast": "Ожидаем за 12 месяцев",
-    "stats.forecastHint": "происшествий, если ничего не менять",
+    "stats.forecastHint": "число происшествий, если ничего не менять",
 
     "orgs.title": "Организации по уровню опасности",
     "orgs.note":

@@ -58,8 +58,8 @@ export function OrgsCard({ data }: { data: Summary }) {
                     className="grid grid-cols-[minmax(0,1fr)_auto_14px] items-center gap-3 px-5 py-2.5 outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-foreground">{o.org_name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
+                      <span className="block text-sm font-medium text-foreground">{o.org_name}</span>
+                      <span className="block text-xs text-muted-foreground">
                         {t("orgs.perYear", { incidents: tc("common.count.incidents", { count: o.total_incidents }) })}
                         {" · "}
                         {trend === 0 ? t("orgs.trendSame") : t("orgs.trend", { pct: f.percent(trend, { signed: true }) })}
