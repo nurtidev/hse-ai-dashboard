@@ -63,6 +63,8 @@ export type SummaryResponse = {
   accidents_12m: number;
   violations_12m: number;
   overdue_12m: number;
+  /** Прогноз на ближайшие 3 месяца — тот же, что на «Сводке». null — данных мало. */
+  forecast_3m: { expected: number; low: number; high: number; period?: { from: string; to: string } } | null;
   todo: TodoItem[];
   measures: { open: number; overdue: number };
 };

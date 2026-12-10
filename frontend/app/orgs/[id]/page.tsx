@@ -45,7 +45,8 @@ export default function OrgPage() {
   };
 
   const name = data?.rating.org_name;
-  usePageContext({ page: "org", org_id: orgId, title: name });
+  // Не найдена — в крошках «Организации / Организация не найдена», а не вечный скелетон.
+  usePageContext({ page: "org", org_id: orgId, title: error?.status === 404 ? t("notFound.title") : name });
 
   if (error?.status === 404) {
     return (

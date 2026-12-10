@@ -163,6 +163,7 @@ export function AskAIProvider({ children }: { children: ReactNode }) {
             role: "assistant",
             content: res.reply ?? "",
             suggested_measure: res.suggested_measure ?? null,
+            sources: Array.isArray(res.sources) ? res.sources.filter((s) => s && s.href && s.label) : [],
           },
         ],
       }));

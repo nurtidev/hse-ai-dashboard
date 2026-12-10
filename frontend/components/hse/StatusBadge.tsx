@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export type Status = "resolved" | "open" | "inProgress" | "overdue";
 
 const STYLE: Record<Status, string> = {
-  // зелёный — только «устранено»
+  // зелёный — только «исправлено»
   resolved: "bg-status-resolved-muted text-status-resolved-foreground",
   open: "bg-secondary text-secondary-foreground",
   inProgress: "bg-brand-muted text-brand-strong",
@@ -34,7 +34,7 @@ export type StatusBadgeProps = {
   className?: string;
 };
 
-/** Статус мероприятия/нарушения: Устранено, Открыто, В работе, Просрочено. */
+/** Статус замечания: Исправлено, Не исправлено, В работе, Просрочено (подпись из common.status.*). */
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   const t = useT();
   return (
@@ -48,4 +48,24 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
       {label ?? t(`common.status.${status}`)}
     </span>
   );
+}
+
+/**
+ * Статус замечания на проверке — одинаково во всех экранах:
+ * «Исправлено» / «Не исправлено» / «Не исправлено в срок» (KK: Түзетілді / Түзетілмеген / Мерзімінде түзетілмеген).
+ * «В работе» из данных для замечания — тоже «Не исправлено».
+ */
+export function RemarkStatusBadge({
+  resolved,
+  status,
+  className,
+}: {
+  resolved?: boolean | null;
+  status?: string | null;
+  className?: string;
+}) {
+  const t = useT();
+  const api = statusFromApi(resolved === true ? true : (status ?? null));
+  if (api === "overdue") return <StatusBadge status="overdue" label={t("plain.term.overdue")} className={className} />;
+  return <StatusBadge status={api === "resolved" ? "resolved" : "open"} className={className} />;
 }

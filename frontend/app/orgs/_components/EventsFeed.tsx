@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, ClipboardList, TriangleAlert } from "lucide-react";
 
-import { EmptyState, SectionCard, StatusBadge, statusFromApi, type Status } from "@/components/hse";
+import { EmptyState, RemarkStatusBadge, SectionCard, StatusBadge } from "@/components/hse";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useFormat } from "@/lib/format";
@@ -125,15 +125,7 @@ function DateCell({ date, strong }: { date: string; strong?: boolean }) {
 }
 
 function RemarkRow({ e }: { e: OrgEvent }) {
-  const t = useT("orgs");
   const tc = useT();
-  const api = statusFromApi(e.resolved === true ? true : (e.status ?? null));
-  const status: { kind: Status; label: string } =
-    api === "resolved"
-      ? { kind: "resolved", label: t("events.status.fixed") }
-      : api === "overdue"
-        ? { kind: "overdue", label: tc("plain.term.overdue") }
-        : { kind: "open", label: t("events.status.notFixed") };
   return (
     <div className="flex items-start gap-3 px-5 py-2.5 text-[13px]">
       <DateCell date={e.date} />
@@ -146,7 +138,7 @@ function RemarkRow({ e }: { e: OrgEvent }) {
         </span>
         {e.description}
       </div>
-      <StatusBadge status={status.kind} label={status.label} className="shrink-0" />
+      <RemarkStatusBadge resolved={e.resolved} status={e.status} className="shrink-0" />
     </div>
   );
 }

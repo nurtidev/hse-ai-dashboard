@@ -69,6 +69,13 @@ export default defineDict({
       other: "Срок: через {count} дня",
     },
     "measure.source": "Ответ ИИ",
+
+    "sources.title": "На основе:",
+    "sources.kind.org": "Организация",
+    "sources.kind.incident": "Происшествие",
+    "sources.kind.remark": "Замечания",
+    "sources.kind.measure": "Меры",
+    "sources.kind.summary": "Сводка",
   },
   kk: {
     title: "ЖИ-ден сұрау",
@@ -129,5 +136,12 @@ export default defineDict({
     "measure.owner": "Жауапты: {owner}",
     "measure.due": { other: "Мерзімі: {count} күннен кейін" },
     "measure.source": "ЖИ жауабы",
+
+    "sources.title": "Негізінде:",
+    "sources.kind.org": "Ұйым",
+    "sources.kind.incident": "Оқиға",
+    "sources.kind.remark": "Ескертулер",
+    "sources.kind.measure": "Шаралар",
+    "sources.kind.summary": "Шолу",
   },
 });

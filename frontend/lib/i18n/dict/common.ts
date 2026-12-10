@@ -160,8 +160,9 @@ export default defineDict({
     "risk.unknown": "Не определён",
 
     // Статусы
-    "status.resolved": "Устранено",
-    "status.open": "Открыто",
+    // Статусы замечаний (StatusBadge): «Исправлено» / «Не исправлено» везде одинаково
+    "status.resolved": "Исправлено",
+    "status.open": "Не исправлено",
     "status.inProgress": "В работе",
     "status.overdue": "Просрочено",
 
@@ -314,8 +315,8 @@ export default defineDict({
     "risk.low": "Төмен",
     "risk.unknown": "Анықталмаған",
 
-    "status.resolved": "Жойылды",
-    "status.open": "Ашық",
+    "status.resolved": "Түзетілді",
+    "status.open": "Түзетілмеген",
     "status.inProgress": "Жұмыста",
     "status.overdue": "Мерзімі өткен",
 

@@ -15,6 +15,7 @@ import { useFormat } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
+import { AiJournal } from "./_components/AiJournal";
 import { SimulationCard } from "./_components/SimulationCard";
 import { UploadCard } from "./_components/UploadCard";
 
@@ -63,6 +64,8 @@ export default function DataPage() {
           </div>
 
           <p className="max-w-3xl text-xs leading-relaxed text-subtle-foreground">{t("footnote")}</p>
+
+          <AiJournal />
         </>
       )}
     </>

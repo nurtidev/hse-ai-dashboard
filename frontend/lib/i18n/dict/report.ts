@@ -33,8 +33,9 @@ export default defineDict({
     "stats.overdueHint": "замечания, не исправленные к сроку",
     "stats.today": "Требует внимания сегодня",
     "stats.todayHint": "срочность «Сегодня»",
-    "stats.forecast": "Ожидаем за 12 месяцев",
-    "stats.forecastHint": "число происшествий, если ничего не менять",
+    "stats.forecast": "Ожидаем в ближайшие 3 месяца",
+    "stats.forecastHint": "происшествий, скорее всего от {low} до {high}",
+    "stats.forecastNone": "мало данных для прогноза",
 
     "orgs.title": "Организации по уровню опасности",
     "orgs.note":
@@ -124,8 +125,9 @@ export default defineDict({
     "stats.overdueHint": "мерзімінде түзетілмеген ескертулер",
     "stats.today": "Бүгін назар аударуды қажет етеді",
     "stats.todayHint": "шұғылдығы «Бүгін»",
-    "stats.forecast": "12 айда күтілетіні",
-    "stats.forecastHint": "ештеңе өзгертпесе, оқиғалар",
+    "stats.forecast": "Алдағы 3 айда күтілетіні",
+    "stats.forecastHint": "оқиға, көбіне {low}–{high} аралығында",
+    "stats.forecastNone": "болжам үшін деректер аз",
 
     "orgs.title": "Ұйымдар қауіп деңгейі бойынша",
     "orgs.note":

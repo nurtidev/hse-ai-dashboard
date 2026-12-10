@@ -73,8 +73,6 @@ export default defineDict({
     "events.filter": "Какие события показать",
     "events.filter.all": "Всё",
     "events.serious": "Серьёзное",
-    "events.status.fixed": "Исправлено",
-    "events.status.notFixed": "Не исправлено",
     "events.status.closed": "Разбор завершён",
     "events.status.investigating": "Идёт разбор",
     "events.more": {
@@ -159,8 +157,6 @@ export default defineDict({
     "events.filter": "Қандай жазбаларды көрсету",
     "events.filter.all": "Барлығы",
     "events.serious": "Ауыр",
-    "events.status.fixed": "Түзетілді",
-    "events.status.notFixed": "Түзетілмеген",
     "events.status.closed": "Талдау аяқталды",
     "events.status.investigating": "Талдау жүріп жатыр",
     "events.more": { other: "Тағы {count} жазбаны көрсету" },

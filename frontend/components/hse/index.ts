@@ -2,7 +2,7 @@ export { PageHeader, type PageHeaderProps } from "./PageHeader";
 export { SectionCard, type SectionCardProps } from "./SectionCard";
 export { KpiStat, type KpiStatProps, type KpiDelta } from "./KpiStat";
 export { RiskBadge, type RiskBadgeProps } from "./RiskBadge";
-export { StatusBadge, statusFromApi, type StatusBadgeProps, type Status } from "./StatusBadge";
+export { RemarkStatusBadge, StatusBadge, statusFromApi, type StatusBadgeProps, type Status } from "./StatusBadge";
 export { ChartCard, LegendItem, type ChartCardProps } from "./ChartCard";
 export {
   EmptyState,

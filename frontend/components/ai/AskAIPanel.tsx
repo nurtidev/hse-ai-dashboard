@@ -1,7 +1,22 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { ArrowRight, CircleAlert, Copy, ListChecks, RotateCw, SquarePen, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Building2,
+  CircleAlert,
+  ClipboardList,
+  Copy,
+  LayoutDashboard,
+  ListChecks,
+  RotateCw,
+  SquarePen,
+  Sparkles,
+  TriangleAlert,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Markdown } from "@/components/hse/Markdown";
@@ -12,7 +27,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useT, type TFunction, type TKey } from "@/lib/i18n";
 
-import { useAskAIInternal, type ChatMessage, type PageContext, type PageKey } from "./context";
+import {
+  useAskAIInternal,
+  type ChatMessage,
+  type ChatSource,
+  type ChatSourceKind,
+  type PageContext,
+  type PageKey,
+} from "./context";
 import { suggestionKeys } from "./suggestions";
 
 const PAGE_LABEL: Record<PageKey, TKey> = {
@@ -23,6 +45,23 @@ const PAGE_LABEL: Record<PageKey, TKey> = {
   incident: "common.nav.incidents",
   measures: "common.nav.measures",
   reports: "common.nav.reports",
+};
+
+/** Иконки источников — те же, что у разделов в сайдбаре; замечание — как в ленте событий организации. */
+const SOURCE_ICON: Record<ChatSourceKind, LucideIcon> = {
+  org: Building2,
+  incident: TriangleAlert,
+  remark: ClipboardList,
+  measure: ListChecks,
+  summary: LayoutDashboard,
+};
+
+const SOURCE_KIND_LABEL: Record<ChatSourceKind, TKey> = {
+  org: "ai.sources.kind.org",
+  incident: "ai.sources.kind.incident",
+  remark: "ai.sources.kind.remark",
+  measure: "ai.sources.kind.measure",
+  summary: "ai.sources.kind.summary",
 };
 
 /** Название контекста для чипа: организация / происшествие или раздел. */
@@ -167,7 +206,7 @@ export function AskAIPanel() {
 
           <div aria-live="polite" className="flex flex-col gap-4">
             {chat.messages.map((m) => (
-              <MessageView key={m.id} message={m} context={context} />
+              <MessageView key={m.id} message={m} context={context} onNavigate={ai.close} />
             ))}
             {chat.pending ? (
               <div className="flex flex-col gap-2" aria-busy="true">
@@ -225,7 +264,48 @@ export function AskAIPanel() {
   );
 }
 
-function MessageView({ message, context }: { message: ChatMessage; context: PageContext | null }) {
+/** «На основе:» + чипы-ссылки на данные, которые смотрел ИИ. Клик — переход и закрытие панели. */
+function SourcesRow({ sources, onNavigate }: { sources: ChatSource[]; onNavigate: () => void }) {
+  const t = useT("ai");
+  const tc = useT();
+  if (!sources.length) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="text-xs text-muted-foreground">{t("sources.title")}</span>
+      <ul className="contents">
+        {sources.map((src, i) => {
+          const Icon = SOURCE_ICON[src.kind] ?? LayoutDashboard;
+          // Префикс вида («Организация: …») — только у конкретной записи; у списков (/orgs, /) подпись и так ясна.
+          const kindKey = src.id ? SOURCE_KIND_LABEL[src.kind] : undefined;
+          return (
+            <li key={`${src.href}-${i}`} className="min-w-0 max-w-full">
+              <Link
+                href={src.href}
+                onClick={onNavigate}
+                title={kindKey ? `${tc(kindKey)}: ${src.label}` : src.label}
+                className="inline-flex h-6 max-w-full items-center gap-1 rounded-full border border-input bg-card px-2 text-xs text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Icon aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
+                {kindKey ? <span className="sr-only">{tc(kindKey)}: </span> : null}
+                <span className="truncate">{src.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function MessageView({
+  message,
+  context,
+  onNavigate,
+}: {
+  message: ChatMessage;
+  context: PageContext | null;
+  onNavigate: () => void;
+}) {
   const t = useT("ai");
   if (message.role === "user") {
     return (
@@ -250,6 +330,7 @@ function MessageView({ message, context }: { message: ChatMessage; context: Page
     <div className="flex flex-col gap-2.5">
       <span className="sr-only">{t("role.assistant")}: </span>
       <Markdown className="text-sm leading-relaxed">{message.content}</Markdown>
+      {message.sources?.length ? <SourcesRow sources={message.sources} onNavigate={onNavigate} /> : null}
       {sm && sm.title ? (
         <div className="flex flex-col gap-2 rounded-lg border bg-card px-3 py-3">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">

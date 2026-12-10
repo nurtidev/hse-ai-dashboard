@@ -47,7 +47,9 @@ function Breadcrumbs() {
   const item = findNav(pathname);
 
   const section = item ? t(item.label) : t("shell.appName");
-  const isDetail = ctx?.page === "org" || ctx?.page === "incident";
+  // Без названия (происшествие не найдено, ещё не загружено) крошка «Раздел / Раздел» не нужна —
+  // показываем обычную «Предприятие / Раздел». Организация: пока грузится — скелетон на месте названия.
+  const isDetail = (ctx?.page === "org" || ctx?.page === "incident") && Boolean(ctx?.title);
   const nestedOrg = pathname.startsWith("/orgs/");
 
   return (
@@ -67,7 +69,7 @@ function Breadcrumbs() {
               /
             </li>
             <li className="min-w-0 truncate font-medium text-foreground" aria-current="page">
-              {ctx?.title ? ctx.title : nestedOrg ? <Skeleton className="h-4 w-32" /> : section}
+              {ctx?.title ? ctx.title : <Skeleton className="h-4 w-32" />}
             </li>
           </>
         ) : (

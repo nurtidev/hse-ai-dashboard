@@ -67,6 +67,8 @@ export function ReportTab() {
   const today = new Date();
   const s = kpi.data?.summary;
   const period = sum?.period ?? kpi.data?.period;
+  const fc = sum?.forecast_3m ?? null;
+  const forecastText = p.forecastSentence(fc);
 
   return (
     <div className="flex flex-col gap-5 print:gap-0">
@@ -146,12 +148,20 @@ export function ReportTab() {
                 />
                 <DocStat
                   label={t("stats.forecast")}
-                  value={s ? f.number(s.predicted_incidents_next_year) : kpi.error ? "—" : null}
-                  hint={t("stats.forecastHint")}
+                  value={sum ? (fc ? f.number(Math.round(fc.expected)) : "—") : null}
+                  hint={
+                    sum
+                      ? fc
+                        ? t("stats.forecastHint", { low: f.number(Math.round(fc.low)), high: f.number(Math.round(fc.high)) })
+                        : t("stats.forecastNone")
+                      : null
+                  }
                   className="col-span-2 sm:col-span-1 print:col-span-1"
                 />
               </div>
             )}
+            {/* Та же фраза, что на «Сводке» (forecast_3m из /api/summary) */}
+            {forecastText ? <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{forecastText}.</p> : null}
           </DocSection>
 
           {/* Организации по уровню опасности */}

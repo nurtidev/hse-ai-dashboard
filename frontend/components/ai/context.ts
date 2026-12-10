@@ -26,14 +26,33 @@ export type SuggestedMeasure = {
   due_days: number;
 };
 
+/** Источник данных под ответом ИИ: ссылка в интерфейс (sources[] из POST /api/chat/). */
+export type ChatSourceKind = "org" | "incident" | "remark" | "measure" | "summary";
+
+export type ChatSource = {
+  kind: ChatSourceKind;
+  id?: string | null;
+  /** Уже на языке запроса. */
+  label: string;
+  /** Путь интерфейса: /orgs/<id>, /incidents?id=<id>, /measures, /, /orgs. */
+  href: string;
+};
+
 export type ChatMessage = {
   id: number;
   role: "user" | "assistant";
   content: string;
   suggested_measure?: SuggestedMeasure | null;
+  sources?: ChatSource[];
 };
 
-export type ChatReply = { reply: string; suggested_measure?: SuggestedMeasure | null };
+/** tools_used пользователю не показываем — только журнал ИИ на /data. */
+export type ChatReply = {
+  reply: string;
+  suggested_measure?: SuggestedMeasure | null;
+  sources?: ChatSource[] | null;
+  tools_used?: string[] | null;
+};
 
 export type AskAIApi = {
   open(opts?: { question?: string }): void;

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 
-import { EmptyState, SectionCard, StatusBadge, statusFromApi } from "@/components/hse";
+import { EmptyState, RemarkStatusBadge, SectionCard } from "@/components/hse";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/lib/format";
 import { useT } from "@/lib/i18n";
@@ -165,7 +165,7 @@ export function RemarksList({ data, time, status }: { data: Investigation; time?
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[13px] font-semibold">{r.category}</span>
-                <StatusBadge status={r.status ? statusFromApi(r.status) : r.resolved ? "resolved" : "open"} />
+                <RemarkStatusBadge resolved={r.resolved} status={r.status} />
                 {r.repeat >= 2 ? (
                   <span className="inline-flex h-5 items-center rounded-full border px-2 text-[11px] font-medium text-foreground tabular-nums">
                     {t("before.repeat", { n: r.repeat })}

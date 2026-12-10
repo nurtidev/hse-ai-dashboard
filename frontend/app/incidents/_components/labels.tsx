@@ -35,7 +35,7 @@ const STATUS_STYLE = {
   closed: "border text-muted-foreground",
 } as const;
 
-/** Статус происшествия: нейтральные цвета (зелёный в системе только у «Устранено»). */
+/** Статус происшествия: нейтральные цвета (зелёный в системе только у «Исправлено»). */
 export function IncidentStatusBadge({ value, className }: { value: string; className?: string }) {
   const t = useT("incidents");
   const key = incidentStatusKey(value);
