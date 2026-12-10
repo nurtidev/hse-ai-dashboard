@@ -7,11 +7,7 @@ import common from "./dict/common";
 import shell from "./dict/shell";
 import overview from "./dict/overview";
 import incidents from "./dict/incidents";
-import audits from "./dict/audits";
-import investigate from "./dict/investigate";
-import recommendations from "./dict/recommendations";
 import kpi from "./dict/kpi";
-import chat from "./dict/chat";
 import report from "./dict/report";
 import telegram from "./dict/telegram";
 import data from "./dict/data";
@@ -25,11 +21,7 @@ export const dictionaries = {
   shell,
   overview,
   incidents,
-  audits,
-  investigate,
-  recommendations,
   kpi,
-  chat,
   report,
   telegram,
   data,

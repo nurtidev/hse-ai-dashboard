@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
+import insights
 import telegram_service
 from ml.alerts import get_alerts
 import config_store
@@ -48,15 +49,14 @@ def _send_daily_digest() -> None:
         if top_alerts:
             a = top_alerts[0]
             icon = "🔴" if a["level"] == "CRITICAL" else "🟠"
-            priority_line = f"\n{icon} <b>{a['org_name']}</b>\n   {a['message']}\n"
+            priority_line = f"\n{icon} <b>{a['org_name']}</b>\n   {(lambda s: s[:1].upper() + s[1:])(insights.signal_sentence(a))}\n"
 
         date_str = datetime.now().strftime("%d.%m.%Y")
 
         text = (
             f"📊 <b>HSE Дайджест — {date_str}</b>\n\n"
-            f"🔴 Критических алертов: <b>{len(critical)}</b>\n"
-            f"🟠 Высоких алертов: <b>{len(high)}</b>\n\n"
-            f"📋 Инцидентов за 30 дней: <b>{len(last_30)}</b>{trend_str}\n"
+            f"Требует внимания сегодня: <b>{len(critical) + len(high)}</b>\n\n"
+            f"Происшествий за 30 дней: <b>{len(last_30)}</b>{trend_str}\n"
             f"{priority_line}\n"
             f"<i>Открыть дашборд → HSE AI · {config_store.company_name()}</i>"
         )

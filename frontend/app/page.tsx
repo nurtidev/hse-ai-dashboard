@@ -1,198 +1,164 @@
 "use client";
 
-import { ForecastChart, forecastRows, kpiGridClass, KpiRowSkeleton, KpiStat, PageHeader } from "@/components/hse";
-import { useDataSource } from "@/components/shell/DataSourceProvider";
+import { useEffect } from "react";
+import Link from "next/link";
+import { Database, Send } from "lucide-react";
+
+import { usePageContext } from "@/components/ai";
+import { EmptyState, ErrorState, PageHeader } from "@/components/hse";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useApi, withQuery } from "@/lib/api";
 import { useFormat } from "@/lib/format";
-import { incidentTypeKey } from "@/lib/incident-types";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
+import type { LeadingIndicator } from "@/lib/leading";
+import { onMeasuresChanged } from "@/lib/measures";
 
-import { AlertsCard } from "./_components/AlertsCard";
-import { AttentionStrip } from "./_components/AttentionStrip";
-import { BriefingButton } from "./_components/BriefingDialog";
-import { useAsOf, windowDates } from "./_components/dates";
-import { LeadingIndicatorCard } from "./_components/LeadingIndicatorCard";
-import { RatingCard } from "./_components/RatingCard";
-import type {
-  AlertsResponse,
-  AuditStats,
-  IncidentStats,
-  LeadingIndicator,
-  PredictResponse,
-  RatingsResponse,
-} from "./_components/types";
+import { EarlySignalCard } from "./_components/EarlySignalCard";
+import { MeasuresCard, OrgsCard, RecentIncidentsCard } from "./_components/SideCards";
+import { incompleteMonthOf, lastCompleteMonths, type MonthCount, type Summary } from "./_components/summary";
+import { SummaryLead } from "./_components/SummaryLead";
+import { TodoCard } from "./_components/TodoCard";
+import { YearStrip, YearStripSkeleton } from "./_components/YearStrip";
 
-const FORECAST_MONTHS = 6;
+type Monthly = { monthly_series: MonthCount[] };
 
-const accidentsOf = (s: IncidentStats | undefined) =>
-  s ? Object.entries(s.by_type).reduce((n, [type, c]) => (incidentTypeKey(type) === "accident" ? n + c : n), 0) : undefined;
-
-const pctChange = (cur: number | undefined, prev: number | undefined) =>
-  cur === undefined || prev === undefined || prev === 0 ? undefined : ((cur - prev) / prev) * 100;
-
-export default function OverviewPage() {
+export default function SummaryPage() {
   const t = useT("overview");
+  const tc = useT();
   const f = useFormat();
-  const { companyName, industry } = useDataSource();
-  const asOf = useAsOf();
+  const { locale } = useLocale();
+  usePageContext({ page: "summary" });
 
-  // Окна по 12 мес., заканчивающиеся последней датой в данных (как у рейтинга риска).
-  const cur = asOf ? windowDates(asOf.date, 12) : null;
-  const prev = asOf ? windowDates(asOf.date, 12, 1) : null;
-  const winPath = (path: string, w: { from: string; to: string } | null) =>
-    w ? withQuery(path, { date_from: w.from, date_to: w.to }) : null;
-
-  const incCur = useApi<IncidentStats>(winPath("/api/incidents/stats", cur));
-  const incPrev = useApi<IncidentStats>(winPath("/api/incidents/stats", prev));
-  const aud12 = useApi<AuditStats>(winPath("/api/korgau/stats", cur));
-  const incAll = useApi<IncidentStats>("/api/incidents/stats");
-  const audAll = useApi<AuditStats>("/api/korgau/stats");
-  const pred3 = useApi<PredictResponse>("/api/incidents/predict?horizon=3");
-  const predChart = useApi<PredictResponse>(`/api/incidents/predict?horizon=${FORECAST_MONTHS}`);
+  const summary = useApi<Summary>(withQuery("/api/summary", { lang: locale }));
   const leading = useApi<LeadingIndicator>("/api/korgau/leading-indicator");
-  const ratings = useApi<RatingsResponse>("/api/korgau/ratings");
-  const alerts = useApi<AlertsResponse>("/api/korgau/alerts");
+  const incStats = useApi<Monthly>("/api/incidents/stats");
+  const audStats = useApi<Monthly>("/api/korgau/stats");
 
-  /* ---------- KPI ---------- */
-  const incidents12 = incCur.data?.total;
-  const incidentsPrev = incPrev.data?.total;
-  const accidents12 = accidentsOf(incCur.data);
-  const accidentsPrev = accidentsOf(incPrev.data);
+  // После создания меры обновить «Мера назначена» и счётчики.
+  const refetchSummary = summary.refetch;
+  useEffect(() => onMeasuresChanged(refetchSummary), [refetchSummary]);
 
-  const forecastPts = (pred3.data?.series ?? []).filter((p) => p.is_forecast);
-  const forecastPeriod = forecastPts.length
-    ? `${f.month(forecastPts[0].date)} – ${f.month(forecastPts[forecastPts.length - 1].date)}`
-    : "";
+  const data = summary.data;
+  const incomplete = incompleteMonthOf(data?.data_end);
+  const sparkline = lastCompleteMonths(incStats.data?.monthly_series, incomplete, 12).map((m) => m.count);
+  const isEmpty = data !== undefined && data.incidents_12m === 0 && data.violations_12m === 0 && data.orgs.length === 0;
 
-  const resolution = aud12.data?.resolution_status ?? {};
-  const overdue = resolution["Просрочено"] ?? 0;
-  const open = overdue + (resolution["В работе"] ?? 0) + (resolution["Открыто"] ?? 0);
+  const header = (
+    <PageHeader
+      title={data?.data_end ? t("heading", { date: f.dateLong(data.data_end) }) : t("title")}
+      description={
+        summary.loading ? (
+          // Внутри <p> заголовка — только span: Skeleton рендерит div.
+          <span className="flex flex-col gap-1.5 pt-1" aria-busy="true">
+            <span className="block h-4 w-[28rem] max-w-full animate-pulse rounded-md bg-muted" />
+            <span className="block h-4 w-80 max-w-full animate-pulse rounded-md bg-muted" />
+          </span>
+        ) : data && !isEmpty ? (
+          <span className="text-[15px] text-foreground/80">
+            <SummaryLead data={data} />
+          </span>
+        ) : undefined
+      }
+      actions={
+        <>
+          {data?.data_end ? <span className="text-xs text-muted-foreground">{t("asOf", { date: f.date(data.data_end) })}</span> : null}
+          <Button asChild variant="outline" className="print:hidden">
+            <Link href="/reports?tab=mailing">
+              <Send aria-hidden="true" />
+              {t("send")}
+            </Link>
+          </Button>
+        </>
+      }
+    />
+  );
 
-  const sparkline = (incAll.data?.monthly_series ?? [])
-    .filter((m) => !asOf?.incompleteMonth || m.month < asOf.incompleteMonth)
-    .slice(-12)
-    .map((m) => m.count);
+  if (summary.error && !data) {
+    return (
+      <>
+        {header}
+        <div className="rounded-lg border bg-card shadow-xs">
+          <ErrorState error={summary.error} onRetry={summary.refetch} />
+        </div>
+      </>
+    );
+  }
 
-  const kpiLoading = asOf === undefined || incCur.loading || incPrev.loading || aud12.loading || pred3.loading;
-
-  const eyebrow = [companyName, industry, asOf ? t("asOf", { date: f.date(asOf.date) }) : null]
-    .filter(Boolean)
-    .join(" · ");
-
-  const refetchAttention = () => {
-    alerts.refetch();
-    ratings.refetch();
-  };
+  if (isEmpty) {
+    return (
+      <>
+        {header}
+        <div className="rounded-lg border bg-card shadow-xs">
+          <EmptyState
+            icon={Database}
+            title={t("empty.title")}
+            description={t("empty.description")}
+            action={
+              <Button asChild>
+                <Link href="/data">{tc("common.nav.data")}</Link>
+              </Button>
+            }
+          />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
-      <PageHeader eyebrow={eyebrow || undefined} title={t("title")} actions={<BriefingButton />} />
+      {header}
 
-      <AttentionStrip
-        alerts={alerts.data?.alerts}
-        ratings={ratings.data?.ratings}
-        loading={alerts.loading || ratings.loading}
-        error={alerts.error ?? ratings.error}
-        onRetry={refetchAttention}
-      />
+      {data ? <YearStrip data={data} sparkline={sparkline} /> : <YearStripSkeleton />}
 
-      {kpiLoading ? (
-        <KpiRowSkeleton count={4} />
-      ) : (
-        <section aria-label={t("title")} className={kpiGridClass(4)}>
-          <KpiStat
-            label={t("kpi.incidents12m")}
-            value={incidents12 ?? "—"}
-            delta={
-              pctChange(incidents12, incidentsPrev) !== undefined
-                ? { value: pctChange(incidents12, incidentsPrev) as number, kind: "percent", good: "down", label: t("kpi.vsPrev12m") }
-                : undefined
-            }
-            sparkline={sparkline.length > 1 ? sparkline : undefined}
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          {data ? <TodoCard data={data} /> : <CardSkeleton rows={3} />}
+          <EarlySignalCard
+            leading={leading.data}
+            incidents={incStats.data?.monthly_series}
+            violations={audStats.data?.monthly_series}
+            incompleteMonth={incomplete}
+            orgs={data?.orgs ?? []}
+            loading={leading.loading || incStats.loading || audStats.loading || !data}
+            error={leading.error ?? incStats.error ?? audStats.error}
+            onRetry={() => {
+              leading.refetch();
+              incStats.refetch();
+              audStats.refetch();
+            }}
           />
-          <KpiStat
-            label={t("kpi.accidents12m")}
-            value={accidents12 ?? "—"}
-            delta={
-              accidents12 !== undefined && accidentsPrev !== undefined
-                ? { value: accidents12 - accidentsPrev, kind: "number", good: "down" }
-                : undefined
-            }
-            hint={accidentsPrev !== undefined ? t("kpi.prevValue", { value: f.number(accidentsPrev) }) : undefined}
-          />
-          <KpiStat
-            label={t("kpi.forecast3m")}
-            value={pred3.data ? Math.round(pred3.data.summary.total_predicted) : "—"}
-            hint={
-              pred3.data
-                ? t("kpi.forecastHint", {
-                    lower: f.number(Math.round(pred3.data.summary.total_lower)),
-                    upper: f.number(Math.round(pred3.data.summary.total_upper)),
-                    period: forecastPeriod,
-                  })
-                : undefined
-            }
-          />
-          <KpiStat
-            label={t("kpi.overdue")}
-            value={aud12.data ? overdue : "—"}
-            unit={aud12.data ? t("kpi.ofOpen", { total: f.number(open) }) : undefined}
-            hint={t("kpi.overdueHint")}
-          />
-        </section>
-      )}
-
-      <LeadingIndicatorCard
-        data={leading.data}
-        incidents={incAll.data?.monthly_series}
-        violations={audAll.data?.monthly_series}
-        incompleteMonth={asOf?.incompleteMonth}
-        loading={leading.loading || incAll.loading || audAll.loading}
-        error={leading.error ?? incAll.error ?? audAll.error}
-        onRetry={() => {
-          leading.refetch();
-          incAll.refetch();
-          audAll.refetch();
-        }}
-      />
-
-      <div className="grid items-start gap-3 xl:grid-cols-5">
-        <AlertsCard
-          className="xl:col-span-2"
-          alerts={alerts.data?.alerts}
-          loading={alerts.loading}
-          error={alerts.error}
-          onRetry={alerts.refetch}
-        />
-        <RatingCard
-          className="xl:col-span-3"
-          ratings={ratings.data?.ratings}
-          loading={ratings.loading}
-          error={ratings.error}
-          onRetry={ratings.refetch}
-        />
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          {data ? (
+            <>
+              <OrgsCard data={data} />
+              <MeasuresCard data={data} />
+              <RecentIncidentsCard data={data} />
+            </>
+          ) : (
+            <>
+              <CardSkeleton rows={5} />
+              <CardSkeleton rows={2} />
+              <CardSkeleton rows={3} />
+            </>
+          )}
+        </div>
       </div>
-
-      <ForecastChart
-        title={t("forecast.title")}
-        description={t("forecast.description", { months: FORECAST_MONTHS })}
-        rows={forecastRows(predChart.data?.series, { historyMonths: 24, incompleteMonth: asOf?.incompleteMonth })}
-        incompleteMonth={asOf?.incompleteMonth}
-        loading={predChart.loading}
-        error={predChart.error}
-        onRetry={predChart.refetch}
-        ariaLabel={t("forecast.aria")}
-        footer={
-          predChart.data?.model_metrics ? (
-            <span>
-              {t("forecast.accuracy", {
-                mae: f.number(predChart.data.model_metrics.mae, { decimals: 1 }),
-                months: f.number(predChart.data.model_metrics.backtest_months),
-              })}
-            </span>
-          ) : undefined
-        }
-      />
     </>
+  );
+}
+
+function CardSkeleton({ rows }: { rows: number }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4 rounded-lg border bg-card px-5 py-4 shadow-xs">
+      <Skeleton className="h-4 w-40" />
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex flex-col gap-2">
+          <Skeleton className="h-3.5 w-3/4" />
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+      ))}
+    </div>
   );
 }

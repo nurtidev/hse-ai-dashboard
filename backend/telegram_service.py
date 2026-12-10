@@ -58,22 +58,26 @@ async def send_alerts(alerts: list[dict], only_critical: bool = False) -> dict:
     if not is_configured():
         return {"ok": False, "error": "Not configured"}
 
-    filtered = [a for a in alerts if a["level"] in ("CRITICAL", "HIGH")] if only_critical else alerts
+    import insights
+
+    filtered = [a for a in alerts if a.get("rule") != "improvement"]
+    if only_critical:
+        filtered = [a for a in filtered if insights.urgency(a) == "today"]
 
     if not filtered:
-        return {"ok": True, "sent": 0, "message": "Нет алертов для отправки"}
+        return {"ok": True, "sent": 0, "message": "Сейчас ничего не требует внимания"}
 
-    lines = ["<b>🚨 HSE AI Dashboard — Активные алерты</b>\n"]
+    urgency_label = {"today": "🔴 Сегодня", "week": "🟠 На этой неделе", "watch": "⚪ Держать на контроле"}
+    lines = ["<b>HSE AI — что требует внимания</b>\n"]
     for alert in filtered[:10]:
-        icon = LEVEL_ICONS.get(alert["level"], "⚪")
         lines.append(
-            f"{icon} <b>{alert['label']}</b> | {alert['org_name']}\n"
-            f"   {alert['message']}\n"
-            f"   📋 <i>{alert['recommended_action']}</i>\n"
+            f"{urgency_label.get(insights.urgency(alert), '⚪')} | <b>{alert['org_name']}</b>\n"
+            f"   {(lambda s: s[:1].upper() + s[1:])(insights.signal_sentence(alert))}\n"
+            f"   Предлагаем: <i>{insights.plain_action(alert)}</i>\n"
         )
 
     if len(filtered) > 10:
-        lines.append(f"\n... и ещё {len(filtered) - 10} алертов")
+        lines.append(f"\n… и ещё {len(filtered) - 10}")
 
     result = await send_message("\n".join(lines))
     return {"ok": result.get("ok", False), "sent": min(len(filtered), 10)}

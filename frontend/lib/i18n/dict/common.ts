@@ -70,37 +70,37 @@ export default defineDict({
     "priority.chip.medium": "Средний",
     "priority.chip.low": "Низкий",
 
-    // Сигналы аудитов: текст по правилу (lib/alerts.ts)
+    // Сигналы проверок: текст по правилу (lib/alerts.ts)
     "alert.msg.spike": "{violations} за 30 дней — в {ratio} раза больше обычного ({norm} в месяц)",
-    "alert.msg.spikeNew": "{violations} за 30 дней, хотя в прошлом году нарушений не было",
+    "alert.msg.spikeNew": "{violations} за 30 дней, хотя в прошлом году замечаний не было",
     "alert.msg.repeat": {
-      one: "Нарушения «{category}» повторились {count} раз за {days} дней",
-      few: "Нарушения «{category}» повторились {count} раза за {days} дней",
-      many: "Нарушения «{category}» повторились {count} раз за {days} дней",
-      other: "Нарушения «{category}» повторились {count} раза за {days} дней",
+      one: "Замечания «{category}» повторились {count} раз за {days} дней",
+      few: "Замечания «{category}» повторились {count} раза за {days} дней",
+      many: "Замечания «{category}» повторились {count} раз за {days} дней",
+      other: "Замечания «{category}» повторились {count} раза за {days} дней",
     },
-    "alert.msg.growth": "Рост нарушений на {pct} к тому же периоду прошлого года",
-    "alert.msg.improvement": "Снижение нарушений на {pct} к тому же периоду прошлого года",
+    "alert.msg.growth": "Замечаний больше на {pct} к тому же периоду прошлого года",
+    "alert.msg.improvement": "Замечаний меньше на {pct} к тому же периоду прошлого года",
     "alert.action.spike": "Назначить внеплановую проверку организации в течение 3 рабочих дней",
     "alert.action.repeat": "Провести целевой инструктаж по теме «{category}» до конца недели и проконтролировать устранение",
-    "alert.action.growth": "Усилить плановый аудит: чаще проводить проверки в ближайшие 30 дней",
+    "alert.action.growth": "Чаще проводить проверки в ближайшие 30 дней",
     "alert.action.improvement": "Задокументировать лучшие практики и поделиться с другими организациями",
     "alert.action": "Рекомендуемое действие",
-    "alert.orgRisk": "Уровень риска организации",
+    "alert.orgRisk": "Уровень опасности организации",
     "alert.unresolved": "Не устранено: {count} из {total}",
 
     // Опережающий индикатор (lib/leading.ts)
-    "leading.title": "Опережающий индикатор",
+    "leading.title": "Ранний сигнал",
     "leading.strength.strong": "сильная",
     "leading.strength.moderate": "умеренная",
     "leading.strength.weak": "слабая",
     "leading.episode":
-      "Пример из ваших данных: за {vperiod} нарушения выросли на {pct}, а за {iperiod} происшествий было на {delta} больше обычного.",
+      "Пример из ваших данных: за {vperiod} замечаний стало больше на {pct}, а за {iperiod} происшествий было на {delta} больше обычного.",
     "leading.episodeNoDelta":
-      "Пример из ваших данных: за {vperiod} нарушения выросли на {pct}, а за {iperiod} выросли и происшествия.",
+      "Пример из ваших данных: за {vperiod} замечаний стало больше на {pct}, а за {iperiod} выросли и происшествия.",
 
     // Индекс риска
-    "risk.median": "Медиана — 50",
+    "risk.median": "Типичная организация — 50",
 
     // Единицы и счётные формы
     "unit.percent": "%",
@@ -114,10 +114,10 @@ export default defineDict({
       other: "{count} происшествия",
     },
     "count.violations": {
-      one: "{count} нарушение",
-      few: "{count} нарушения",
-      many: "{count} нарушений",
-      other: "{count} нарушения",
+      one: "{count} замечание",
+      few: "{count} замечания",
+      many: "{count} замечаний",
+      other: "{count} замечания",
     },
     "count.organizations": {
       one: "{count} организация",
@@ -146,7 +146,7 @@ export default defineDict({
     "incidentType.traffic": "ДТП",
     "incidentType.environment": "Экологическое нарушение",
     "incidentType.hazard": "Опасная ситуация",
-    "incidentType.nearMiss": "Потенциально опасное происшествие",
+    "incidentType.nearMiss": "Чуть не случилось",
     "incidentType.microtrauma": "Микротравма",
     "incidentType.health": "Ухудшение здоровья",
     "incidentType.other": "Другое",
@@ -268,7 +268,7 @@ export default defineDict({
     "alert.msg.improvement": "Бұзушылықтар өткен жылдың сол кезеңімен салыстырғанда {pct}-ға азайды",
     "alert.action.spike": "3 жұмыс күні ішінде ұйымға жоспардан тыс тексеру тағайындау",
     "alert.action.repeat": "Апта соңына дейін «{category}» тақырыбы бойынша нысаналы нұсқама өткізіп, жойылуын бақылау",
-    "alert.action.growth": "Жоспарлы аудитті күшейту: алдағы 30 күнде тексерулерді жиілету",
+    "alert.action.growth": "Алдағы 30 күнде тексерулерді жиілету",
     "alert.action.improvement": "Үздік тәжірибелерді құжаттап, басқа ұйымдармен бөлісу",
     "alert.action": "Ұсынылатын әрекет",
     "alert.orgRisk": "Ұйымның тәуекел деңгейі",
@@ -283,7 +283,7 @@ export default defineDict({
     "leading.episodeNoDelta":
       "Сіздің деректеріңізден мысал: {vperiod} аралығында бұзушылықтар {pct}-ға өсті, содан кейін {iperiod} аралығында оқиғалар көбейді.",
 
-    "risk.median": "Медиана — 50",
+    "risk.median": "Типичная организация — 50",
 
     "unit.percent": "%",
     "unit.tenge": "₸",
@@ -301,13 +301,13 @@ export default defineDict({
     "incidentType.traffic": "Жол-көлік оқиғасы",
     "incidentType.environment": "Экологиялық бұзушылық",
     "incidentType.hazard": "Қауіпті жағдай",
-    "incidentType.nearMiss": "Ықтимал қауіпті оқиға",
+    "incidentType.nearMiss": "Сәл болмай қалды",
     "incidentType.microtrauma": "Микрожарақат",
     "incidentType.health": "Денсаулықтың нашарлауы",
     "incidentType.other": "Басқа",
 
     "risk.level": "Тәуекел деңгейі",
-    "risk.index": "Тәуекел индексі",
+    "risk.index": "Қауіп деңгейі",
     "risk.critical": "Сыни",
     "risk.high": "Жоғары",
     "risk.medium": "Орташа",

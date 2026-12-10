@@ -21,7 +21,7 @@ export function PageHeader({ title, description, eyebrow, actions, className }: 
         {eyebrow ? <div className="text-xs text-muted-foreground">{eyebrow}</div> : null}
         <h1 className="text-2xl leading-tight font-semibold tracking-tight text-foreground">{title}</h1>
         {description ? (
-          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+          <div className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{description}</div>
         ) : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}

@@ -3,7 +3,7 @@ Telegram alerts integration.
 GET  /api/telegram/status        — статус конфигурации
 POST /api/telegram/configure     — установить chat_id
 POST /api/telegram/test          — отправить тест
-POST /api/telegram/send-alerts   — отправить текущие алерты
+POST /api/telegram/send-alerts   — отправить «Что требует внимания»
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def configure(req: ConfigRequest):
 async def test_message():
     result = await telegram_service.send_message(
         "✅ <b>HSE AI Dashboard</b>\n\nТест соединения успешен! "
-        "Telegram-алерты настроены и готовы к работе."
+        "Рассылка HSE AI настроена и готова к работе."
     )
     return result
 

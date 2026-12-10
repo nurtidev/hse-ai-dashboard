@@ -302,7 +302,7 @@ def _demo_seed() -> list[dict]:
         tail = f": {', '.join(f'«{c}»' for c in cats)}" if cats else ""
         label = "Уровень опасности: «Опасно»" if hot["level"] == "critical" else "Уровень опасности: «Требует внимания»"
         items.append(_seed_item(f"Внеплановая проверка всех участков {hot['org_name']}{tail}",
-                                hot["org_id"], hot["org_name"], "manual", None, label,
+                                hot["org_id"], hot["org_name"], "signal", None, label,
                                 "Инженер по ОТ", 7, "new", 2))
         used_orgs.add(hot["org_id"])
 
@@ -326,7 +326,7 @@ def _demo_seed() -> list[dict]:
     if by_overdue:
         r = by_overdue[0]
         items.append(_seed_item(f"Закрыть замечания, не исправленные в срок, на объектах {r['org_name']}",
-                                r["org_id"], r["org_name"], "manual", None, "Не исправлено в срок",
+                                r["org_id"], r["org_name"], "signal", None, "Не исправлено в срок",
                                 "Руководитель подрядчика", 5, "in_progress", 6))
         used_orgs.add(r["org_id"])
 
@@ -350,7 +350,7 @@ def _demo_seed() -> list[dict]:
         top = rest.groupby(["org_id", "org_name", "category"]).size().sort_values(ascending=False)
         org_id, org_name, cat = top.index[0]
         items.append(_seed_item(f"Обучение и проверка знаний по теме «{cat}» для персонала {org_name}",
-                                org_id, org_name, "manual", None, "Частые замечания на проверках",
+                                org_id, org_name, "signal", None, "Частые замечания на проверках",
                                 "Руководитель подрядчика", -12, "done", 40, done_days=14,
                                 result="Обучение проведено, проверка знаний сдана, протоколы переданы инженеру по ОТ."))
     return items
