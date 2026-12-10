@@ -7,12 +7,13 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 import pandas as pd
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from ml.alerts import get_alerts
 from ml.risk_scorer import org_ratings
 import config_store
 import data_loader
+from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule
 from anthropic_client import get_client
 
 router = APIRouter(prefix="/api/briefing", tags=["briefing"])
@@ -74,54 +75,56 @@ def _build_briefing_context() -> dict:
     }
 
 
-def _generate_with_claude(ctx: dict) -> str:
+def _generate_with_claude(ctx: dict, lang: str = "ru") -> str:
     delta_str = f"+{ctx['incidents_delta']}" if ctx['incidents_delta'] > 0 else str(ctx['incidents_delta'])
     viol_delta_str = f"+{ctx['violations_delta']}" if ctx['violations_delta'] > 0 else str(ctx['violations_delta'])
 
-    prompt = f"""Ты — AI-аналитик системы охраны труда предприятия «{config_store.company_name()}».
-Составь краткий еженедельный брифинг для директора по HSE на русском языке.
+    prompt = f"""Ты — ИИ-аналитик системы охраны труда предприятия «{config_store.company_name()}».
+Составь краткий еженедельный брифинг для директора по охране труда и промышленной безопасности. {lang_rule(lang)}
 
 Данные за период {ctx['period']}:
 
 ИНЦИДЕНТЫ:
 - Зафиксировано за неделю: {ctx['incidents_this_week']} (прошлая неделя: {ctx['incidents_prev_week']}, изменение: {delta_str})
-- Типы: {ctx['incident_types'] if ctx['incident_types'] else 'нет данных за период'}
+- Типы: {fmt_counts(ctx['incident_types'], lang, is_type=True) if ctx['incident_types'] else 'за период нет'}
 
 НАРУШЕНИЯ ПО ПОВЕДЕНЧЕСКИМ АУДИТАМ:
 - Зафиксировано за неделю: {ctx['violations_this_week']} (прошлая неделя: {ctx['violations_prev_week']}, изменение: {viol_delta_str})
-- Категории: {ctx['violation_categories'] if ctx['violation_categories'] else 'нет данных за период'}
+- Категории: {fmt_counts(ctx['violation_categories']) if ctx['violation_categories'] else 'за период нет'}
 
 АКТИВНЫЕ АЛЕРТЫ:
-- Критических: {len(ctx['critical_alerts'])} — {[a['org'] for a in ctx['critical_alerts']]}
-- Высоких: {len(ctx['high_alerts'])}
+- Критических: {len(ctx['critical_alerts'])}{': ' + '; '.join(a['org'] + ' — ' + a['msg'] for a in ctx['critical_alerts']) if ctx['critical_alerts'] else ''}
+- Высоких: {len(ctx['high_alerts'])}{': ' + '; '.join(a['org'] + ' — ' + a['msg'] for a in ctx['high_alerts']) if ctx['high_alerts'] else ''}
 
 ТОП-3 ОРГАНИЗАЦИИ ПО РИСКУ:
-{chr(10).join(f"  {i+1}. {o['org']} — индекс {o['risk']} ({o['level']})" for i, o in enumerate(ctx['top_risk_orgs']))}
+{chr(10).join(f"  {i+1}. {o['org']} — индекс риска {o['risk']} из 100 ({o['level'].lower()})" for i, o in enumerate(ctx['top_risk_orgs']))}
 
 Требования к брифингу:
-1. Начни с "Уважаемый директор по HSE,"
-2. Абзац 1: краткое резюме недели (2-3 предложения с конкретными цифрами)
-3. Абзац 2: критические и высокие риски — конкретные организации, что происходит
-4. Абзац 3: рекомендуемые действия на следующую неделю (2-3 пункта с организациями)
-5. Завершающая строка с подписью "AI-аналитик HSE Dashboard"
+1. Без обращения и приветствия — сразу к сути.
+2. Абзац 1: итог недели (2-3 предложения с конкретными цифрами).
+3. Абзац 2: главные риски — конкретные организации и что происходит.
+4. Затем 2-3 действия на следующую неделю списком (Markdown «- »), у каждого — организация и срок.
+5. Без подписи, без заголовков.
 
-Тон: деловой, конкретный, без воды. Максимум 200 слов."""
+{STYLE_RULES}
+
+Тон: деловой, конкретный, без воды. Максимум 180 слов."""
 
     try:
         message = get_client().messages.create(
-            model="claude-sonnet-4-6",
+            model=MODEL_SMART,
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}],
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Ошибка Claude API: {e}")
+        raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
     return message.content[0].text.strip()
 
 
 @router.post("/generate")
-def generate_briefing():
+def generate_briefing(lang: str = Query("ru")):
     ctx = _build_briefing_context()
-    text = _generate_with_claude(ctx)
+    text = _generate_with_claude(ctx, lang)
     return {
         "briefing": text,
         "period": ctx["period"],

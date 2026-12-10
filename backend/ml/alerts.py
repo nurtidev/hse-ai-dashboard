@@ -1,6 +1,8 @@
 """
-Система алертов по Карте Коргау.
-Уровни: CRITICAL / HIGH / MEDIUM / LOW
+Алерты по поведенческим аудитам (картам наблюдений).
+Уровень алерта — срочность сигнала: CRITICAL / HIGH / MEDIUM / LOW.
+Это не то же самое, что уровень риска организации (ml.risk_scorer): он отдаётся рядом
+в поле org_risk_level, чтобы интерфейс показывал оба и не противоречил рейтингу.
 """
 from __future__ import annotations
 
@@ -24,6 +26,15 @@ ALERT_LABELS = {
 }
 
 
+def plural(n: int, one: str, few: str, many: str) -> str:
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
 def _load() -> pd.DataFrame:
     df = data_loader.load_korgau()
     return df[df["obs_type"] == "Нарушение"].copy()
@@ -36,7 +47,8 @@ def _format_evidence(rows: pd.DataFrame, limit: int = 5) -> list[dict]:
         result.append({
             "date": r["date"].strftime("%d.%m.%Y"),
             "category": r["category"],
-            "resolved": bool(r["resolved"]),
+            "resolved": r["resolved"] == "Устранено",
+            "status": r["resolved"],
         })
     return result
 
@@ -53,19 +65,24 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
 
     alerts = []
 
-    # --- Правило 1: CRITICAL — нарушений за 30 дней > порог × 2 ---
+    # --- Правило 1: CRITICAL — нарушений за 30 дней вдвое больше собственной нормы организации ---
     window_30 = df[df["date"] >= reference_date - timedelta(days=30)]
+    base_from = reference_date - timedelta(days=30 + 365)
+    baseline_df = df[(df["date"] >= base_from) & (df["date"] < reference_date - timedelta(days=30))]
+    baseline = baseline_df.groupby("org_id").size() / 12  # среднемесячно за прошлый год
     counts_30 = window_30.groupby("org_id").agg(
         org_name=("org_name", "first"),
         count=("id", "count"),
     ).reset_index()
-    threshold = df.groupby("org_id")["id"].count().mean() / 12  # среднемесячное
-    for _, row in counts_30[counts_30["count"] >= threshold * 2].iterrows():
+    for _, row in counts_30.iterrows():
+        norm = float(baseline.get(row["org_id"], 0))
+        if row["count"] < 5 or row["count"] < norm * 2:
+            continue
         org_violations = (
             window_30[window_30["org_id"] == row["org_id"]]
             .sort_values("date", ascending=False)
         )
-        unresolved = int((org_violations["resolved"] == False).sum())
+        unresolved = int((org_violations["resolved"] != "Устранено").sum())
         evidence = _format_evidence(org_violations)
         alerts.append({
             "level": "CRITICAL",
@@ -73,7 +90,9 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
             "color": ALERT_COLORS["CRITICAL"],
             "org_id": row["org_id"],
             "org_name": row["org_name"],
-            "message": f"Число нарушений за 30 дней ({row['count']}) превысило порог в 2 раза",
+            "message": (f"{row['count']} {plural(row['count'], 'нарушение', 'нарушения', 'нарушений')} за 30 дней — "
+                        f"в {row['count'] / norm:.1f} раза больше обычного ({norm:.1f} в месяц)" if norm else
+                        f"{row['count']} нарушений за 30 дней при отсутствии нарушений в прошлом году"),
             "count": int(row["count"]),
             "unresolved_count": unresolved,
             "evidence": evidence,
@@ -97,7 +116,7 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
                 ]
                 .sort_values("date", ascending=False)
             )
-            unresolved = int((cat_violations["resolved"] == False).sum())
+            unresolved = int((cat_violations["resolved"] != "Устранено").sum())
             evidence = _format_evidence(cat_violations)
             alerts.append({
                 "level": "HIGH",
@@ -105,7 +124,7 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
                 "color": ALERT_COLORS["HIGH"],
                 "org_id": row["org_id"],
                 "org_name": row["org_name"],
-                "message": f"Нарушения «{row['category']}» повторились {row['count']} раз за 30 дней",
+                "message": f"Нарушения «{row['category']}» повторились {row['count']} {plural(row['count'], 'раз', 'раза', 'раз')} за 30 дней",
                 "count": int(row["count"]),
                 "unresolved_count": unresolved,
                 "evidence": evidence,
@@ -125,7 +144,7 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
     for org_id in current.index:
         if org_id in previous.index and previous[org_id] > 0:
             growth = (current[org_id] - previous[org_id]) / previous[org_id]
-            if growth > 0.15:
+            if growth > 0.15 and current[org_id] >= 5:
                 org_name = df[df["org_id"] == org_id]["org_name"].iloc[0]
                 if not any(a["org_id"] == org_id for a in alerts):
                     alerts.append({
@@ -145,7 +164,7 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
     for org_id in previous.index:
         if org_id in current.index and previous[org_id] > 0:
             growth = (current[org_id] - previous[org_id]) / previous[org_id]
-            if growth < -0.20:
+            if growth < -0.20 and previous[org_id] >= 5:
                 org_name = df[df["org_id"] == org_id]["org_name"].iloc[0]
                 if not any(a["org_id"] == org_id for a in alerts):
                     alerts.append({
@@ -164,4 +183,13 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
     # Сортировка по уровню критичности
     order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
     alerts.sort(key=lambda a: order[a["level"]])
+
+    from ml.risk_scorer import org_ratings  # локальный импорт: risk_scorer грузит те же данные
+    levels = {r["org_id"]: (r["level"], r["risk_level"], r["risk_index"]) for r in org_ratings()}
+    for a in alerts:
+        a["level_code"] = a["level"].lower()
+        code, label, idx = levels.get(a["org_id"], (None, None, None))
+        a["org_risk_level"] = code
+        a["org_risk_label"] = label
+        a["org_risk_index"] = idx
     return alerts

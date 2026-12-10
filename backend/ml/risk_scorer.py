@@ -1,6 +1,6 @@
 """
 Risk Scoring — расчёт индекса риска для каждой организации и локации.
-Учитывает: частоту инцидентов, тяжесть, динамику, нарушения из Карты Коргау.
+Учитывает: тяжесть происшествий, нарушения на поведенческих аудитах, просрочки устранения, динамику.
 """
 from __future__ import annotations
 
@@ -51,57 +51,108 @@ def top_risk_zones(n: int = 5) -> list[dict]:
     return scores.to_dict(orient="records")
 
 
+# Уровни риска: код для интерфейса и подпись по-русски
+RISK_LEVELS = [  # (нижняя граница индекса, код, подпись)
+    (80, "critical", "Критический"),
+    (60, "high", "Высокий"),
+    (40, "medium", "Средний"),
+    (0, "low", "Низкий"),
+]
+
+# Веса факторов индекса риска (сумма = 1)
+RISK_FACTORS = [
+    ("severity", "Тяжесть происшествий за 12 мес.", 0.45),
+    ("violations", "Нарушения на аудитах за 12 мес.", 0.25),
+    ("overdue", "Доля просроченных устранений", 0.15),
+    ("trend", "Рост нарушений за последние 3 мес.", 0.15),
+]
+
+
+def risk_level(index: float) -> tuple[str, str]:
+    """Индекс 0–100 → (код уровня, подпись)."""
+    for floor, code, label in RISK_LEVELS:
+        if index >= floor:
+            return code, label
+    return "low", "Низкий"
+
+
+def _ratio_to_median(series: pd.Series) -> pd.Series:
+    med = series.median()
+    if not med or med <= 0:
+        med = series.mean() or 1.0
+    return series / med
+
+
 def org_ratings() -> list[dict]:
-    """Рейтинг организаций по уровню безопасности (0–100, выше = хуже)."""
+    """
+    Рейтинг организаций по индексу риска (0–100, выше = хуже), окно — последние 12 месяцев.
+
+    Каждый фактор сравнивается с медианой по предприятию: организация «как все» получает 50,
+    вдвое хуже медианы по всем факторам — 100. Так индекс различает организации и не
+    зашкаливает у всех сразу, как при нормировке на худшую.
+    """
     inc, korgau = _load()
+    end = max(inc["date"].max(), korgau["date"].max()) if len(korgau) else inc["date"].max()
+    c12 = end - pd.DateOffset(months=12)
+    c3 = end - pd.DateOffset(months=3)
+    c6 = end - pd.DateOffset(months=6)
 
-    # Метрики инцидентов
-    inc["severity"] = inc["type"].map(SEVERITY_WEIGHTS).fillna(1)
-    inc_score = (
-        inc.groupby("org_id")
-        .agg(
-            org_name=("org_name", "first"),
-            total_incidents=("id", "count"),
-            severity_sum=("severity", "sum"),
-        )
-        .reset_index()
+    orgs = (
+        pd.concat([inc[["org_id", "org_name"]], korgau[["org_id", "org_name"]]])
+        .dropna().drop_duplicates("org_id").set_index("org_id")["org_name"]
     )
+    orgs = orgs[orgs.astype(str).str.len() >= 2]
 
-    # Метрики нарушений
-    violations = korgau[korgau["obs_type"] == "Нарушение"]
-    viol_score = (
-        violations.groupby("org_id")
-        .agg(total_violations=("id", "count"))
-        .reset_index()
-    )
+    recent = inc[inc["date"] > c12].copy()
+    recent["severity"] = recent["type"].map(SEVERITY_WEIGHTS).fillna(1)
+    viol = korgau[korgau["obs_type"] == "Нарушение"]
+    v12 = viol[viol["date"] > c12]
 
-    merged = inc_score.merge(viol_score, on="org_id", how="left").fillna(0)
+    df = pd.DataFrame(index=orgs.index)
+    df["org_name"] = orgs
+    df["incidents"] = recent.groupby("org_id").size()
+    df["severity_sum"] = recent.groupby("org_id")["severity"].sum()
+    df["violations"] = v12.groupby("org_id").size()
+    df["overdue_count"] = v12[v12["resolved"] == "Просрочено"].groupby("org_id").size()
+    df["v_last3"] = viol[viol["date"] > c3].groupby("org_id").size()
+    df["v_prev3"] = viol[(viol["date"] > c6) & (viol["date"] <= c3)].groupby("org_id").size()
+    df = df.fillna({"incidents": 0, "severity_sum": 0, "violations": 0,
+                    "overdue_count": 0, "v_last3": 0, "v_prev3": 0})
+    df["overdue_share"] = (df["overdue_count"] / df["violations"].where(df["violations"] > 0)).fillna(0)
+    df["trend"] = (df["v_last3"] + 1) / (df["v_prev3"] + 1)
 
-    # Нормализованный индекс риска
-    for col in ["severity_sum", "total_violations"]:
-        max_val = merged[col].max()
-        merged[f"{col}_norm"] = merged[col] / max_val if max_val > 0 else 0
+    raw = {"severity": "severity_sum", "violations": "violations",
+           "overdue": "overdue_share", "trend": "trend"}
+    ratios = {k: _ratio_to_median(df[col]) for k, col in raw.items()}
+    weighted = sum(ratios[k] * w for k, _, w in RISK_FACTORS)
+    df["risk_index"] = (weighted * 50).clip(0, 100).round(1)
 
-    merged["risk_index"] = (
-        0.6 * merged["severity_sum_norm"] + 0.4 * merged["total_violations_norm"]
-    ) * 100
-
-    merged["risk_level"] = pd.cut(
-        merged["risk_index"],
-        bins=[0, 25, 50, 75, 100],
-        labels=["Низкий", "Средний", "Высокий", "Критический"],
-        include_lowest=True,
-    )
-
-    result = merged[[
-        "org_id", "org_name", "total_incidents",
-        "total_violations", "risk_index", "risk_level",
-    ]].sort_values("risk_index", ascending=False)
-
-    result["risk_index"] = result["risk_index"].round(1)
-    # Фильтруем мусорные записи (org_name пустой или нечисловой короткий)
-    result = result[result["org_name"].astype(str).str.len() >= 2]
-    return result.to_dict(orient="records")
+    result = []
+    for org_id, r in df.sort_values("risk_index", ascending=False).iterrows():
+        code, label = risk_level(float(r["risk_index"]))
+        factors = []
+        for k, title, w in RISK_FACTORS:
+            ratio = float(ratios[k][org_id])
+            factors.append({
+                "key": k, "label": title, "weight": w,
+                "ratio_to_median": round(ratio, 2),
+                "contribution": round(ratio * w * 50, 1),
+            })
+        result.append({
+            "org_id": org_id,
+            "org_name": r["org_name"],
+            "total_incidents": int(r["incidents"]),
+            "total_violations": int(r["violations"]),
+            "overdue_count": int(r["overdue_count"]),
+            "overdue_share": round(float(r["overdue_share"]), 3),
+            "violations_trend_pct": round((float(r["trend"]) - 1) * 100),
+            "risk_index": float(r["risk_index"]),
+            "risk_level": label,
+            "level": code,
+            "factors": factors,
+            "window": "12m",
+        })
+    return result
 
 
 def correlation_analysis() -> dict:

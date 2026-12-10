@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from ml.predictor import predict
 from ml.risk_scorer import top_risk_zones
 import data_loader
+from ai_text import MODEL_FAST, STYLE_RULES, lang_rule, type_label
 from anthropic_client import get_client
 
 router = APIRouter(prefix="/api/incidents", tags=["incidents"])
@@ -42,12 +43,12 @@ def classify_incident(req: ClassifyRequest):
 
     try:
         response = get_client().messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=MODEL_FAST,
             max_tokens=512,
             messages=[{"role": "user", "content": _CLASSIFY_PROMPT.format(text=req.text)}],
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Ошибка Claude API: {e}")
+        raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
 
     raw = response.content[0].text.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
@@ -145,7 +146,7 @@ _SERIOUS_TYPES = {
 
 _DEMO_IDS = {
     "demo-001-bursvc", "demo-002-azimut",
-    "demo-003-stroy", "demo-004-trans", "demo-005-kmg",
+    "demo-003-stroy", "demo-004-trans", "demo-005-main",
 }
 
 @router.get("/for-investigation")
@@ -176,7 +177,7 @@ def get_for_investigation():
 
 
 @router.get("/investigate/{incident_id}")
-def investigate_incident(incident_id: str):
+def investigate_incident(incident_id: str, lang: str = Query("ru")):
     """
     Ретроспективный анализ инцидента:
     - Детали инцидента
@@ -241,6 +242,7 @@ def investigate_incident(incident_id: str):
         unresolved=unresolved_count,
         repeat_cats=repeat_cats,
         timeline_events=timeline_events[:-1],  # без самого инцидента
+        lang=lang,
     )
 
     return {
@@ -265,10 +267,12 @@ def investigate_incident(incident_id: str):
 
 def _generate_investigation_analysis(
     inc, preceding_count: int, unresolved: int,
-    repeat_cats: dict, timeline_events: list,
+    repeat_cats: dict, timeline_events: list, lang: str = "ru",
 ) -> str:
     if preceding_count == 0:
-        return "В поведенческих аудитах не найдено нарушений в данной организации за 90 дней до инцидента."
+        if lang == "kk":
+            return "Оқиғаға дейінгі 90 күнде бұл ұйымда мінез-құлық аудиттерінде бұзушылықтар тіркелмеген."
+        return "За 90 дней до происшествия в этой организации на поведенческих аудитах нарушений не зафиксировано."
 
     top_events = timeline_events[-5:] if len(timeline_events) >= 5 else timeline_events
     events_text = "\n".join(
@@ -276,32 +280,34 @@ def _generate_investigation_analysis(
         for e in top_events
     )
 
-    prompt = f"""Ты — эксперт по расследованию инцидентов в нефтегазовой отрасли.
+    prompt = f"""Ты — эксперт по расследованию происшествий в промышленности.
 
-Инцидент: {inc['type']} в {inc['org_name']}
+Происшествие: {type_label(inc['type'])}, организация «{inc['org_name']}»
 Дата: {inc['date'].strftime('%d.%m.%Y')}
 Место: {inc.get('location', 'не указано')}
 
 За 90 дней до инцидента в этой организации зафиксировано {preceding_count} нарушений по поведенческим аудитам.
 Не устранено из них: {unresolved}
-Повторяющиеся категории: {repeat_cats}
+Повторяющиеся категории: {", ".join(f"{k} — {v}" for k, v in repeat_cats.items())}
 
 Последние нарушения перед инцидентом:
 {events_text}
 
-Напиши краткий анализ (3-4 предложения) на русском языке:
+Напиши краткий анализ (3-4 предложения). {lang_rule(lang)}
 1. Какие сигналы предупреждали об инциденте
 2. Какие из них были проигнорированы
 3. Какой вывод для будущей превенции
 
-Тон: экспертный, конкретный. Только текст, без заголовков."""
+{STYLE_RULES}
+
+Тон: экспертный, конкретный. Только текст, без заголовков и списков."""
 
     try:
         message = get_client().messages.create(
-            model="claude-haiku-4-5-20251001",
+            model=MODEL_FAST,
             max_tokens=512,
             messages=[{"role": "user", "content": prompt}],
         )
     except Exception:
-        return "Не удалось получить AI-анализ. Проверьте подключение к API."
+        return ""  # интерфейс покажет «анализ ИИ недоступен»
     return message.content[0].text.strip()

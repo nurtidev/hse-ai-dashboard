@@ -14,12 +14,13 @@ from fastapi import APIRouter, HTTPException, Query
 from ml.risk_scorer import top_risk_zones
 import data_loader
 import config_store
+from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule, norm_lang
 from anthropic_client import get_client
 
 router = APIRouter(prefix="/api/recommendations", tags=["recommendations"])
 
 CACHE_TTL = 3600  # секунды (1 час)
-_cache: dict = {"data": None, "ts": 0, "dataset": None}
+_cache: dict = {}  # ключ (набор данных, язык) → {"data": ..., "ts": ...}
 
 
 def _build_context() -> str:
@@ -38,27 +39,30 @@ def _build_context() -> str:
     return f"""Данные HSE-системы за последние 6 месяцев:
 
 Происшествия ({len(recent_inc)} шт.):
-- Топ типов: {top_inc_types}
-- Топ причин: {top_causes}
-- Топ локаций: {top_locations}
+- Главные типы: {fmt_counts(top_inc_types, is_type=True)}
+- Главные причины: {fmt_counts(top_causes)}
+- Места: {fmt_counts(top_locations)}
 
 Нарушения по поведенческим аудитам ({len(recent_viol)} шт.):
-- Топ категорий нарушений: {top_viol_cats}
+- Главные категории нарушений: {fmt_counts(top_viol_cats)}
 
-Топ-3 зоны риска:
-{top_risk_zones(3)}""".strip()
+Места с наибольшей тяжестью происшествий (организация / место / число за год):
+{chr(10).join(f"- {z['org_name']} / {z['location']} / {z['incident_count']}" for z in top_risk_zones(3))}""".strip()
 
 
-def _fetch_from_claude(context: str) -> list:
+def _fetch_from_claude(context: str, lang: str = "ru") -> list:
     try:
         message = get_client().messages.create(
-            model="claude-sonnet-4-6",
+            model=MODEL_SMART,
             max_tokens=2048,
             messages=[
                 {
                     "role": "user",
-                    "content": f"""Ты эксперт по охране труда в нефтегазовой отрасли.
+                    "content": f"""Ты эксперт по охране труда и промышленной безопасности (отрасль предприятия: {config_store.get_profile()["industry"]}).
 На основе следующих данных HSE-системы сформируй ровно 5 конкретных рекомендаций по улучшению безопасности.
+{lang_rule(lang)} Ключи JSON и значения поля priority оставь как в формате ниже, остальные поля — на языке ответа.
+
+{STYLE_RULES}
 
 {context}
 
@@ -78,7 +82,7 @@ def _fetch_from_claude(context: str) -> list:
             ],
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Ошибка Claude API: {e}")
+        raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
     raw = message.content[0].text.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
@@ -89,23 +93,18 @@ def _fetch_from_claude(context: str) -> list:
 
 
 @router.get("/")
-def get_recommendations(refresh: bool = Query(False, description="Принудительно обновить (игнорировать кэш)")):
+def get_recommendations(
+    refresh: bool = Query(False, description="Принудительно обновить (игнорировать кэш)"),
+    lang: str = Query("ru"),
+):
+    lang = norm_lang(lang)
     now = time.time()
-    current_dataset = config_store.data_key()
-    cache_valid = (
-        _cache["data"] is not None
-        and (now - _cache["ts"]) < CACHE_TTL
-        and _cache.get("dataset") == current_dataset
-    )
-
-    if cache_valid and not refresh:
-        return {**_cache["data"], "cached": True}
+    key = (config_store.data_key(), lang)
+    entry = _cache.get(key)
+    if entry and (now - entry["ts"]) < CACHE_TTL and not refresh:
+        return {**entry["data"], "cached": True, "generated_at": entry["ts"]}
 
     context = _build_context()
-    recommendations = _fetch_from_claude(context)
-
-    _cache["data"] = {"recommendations": recommendations, "context_summary": context}
-    _cache["ts"] = now
-    _cache["dataset"] = current_dataset
-
-    return {**_cache["data"], "cached": False}
+    recommendations = _fetch_from_claude(context, lang)
+    _cache[key] = {"data": {"recommendations": recommendations, "context_summary": context}, "ts": now}
+    return {**_cache[key]["data"], "cached": False, "generated_at": now}

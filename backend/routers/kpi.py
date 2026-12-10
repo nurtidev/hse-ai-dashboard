@@ -1,22 +1,26 @@
 """
-Расчёт KPI: экономический эффект от внедрения AI-модуля.
+Эффект от внедрения: сценарный расчёт на фактических данных предприятия.
 
-Методология соответствует ТЗ:
-  Итого = Прямые затраты + Косвенные потери + Штрафы + Расследования + Аудит
-  Косвенные = 2× прямых (только для тяжёлых типов: НС, Авария, ДТП, Пожар)
-  Фиксированные компоненты: штрафы 5M + расследования 8M + аудит 3M = 16M тг
+Честная модель без «волшебных» констант:
+  база      = происшествия за последние 12 месяцев по типам (факт из данных);
+  сценарий  = снижение частоты на X% (по умолчанию консервативный, средний и оптимистичный);
+  стоимость = ориентировочная стоимость одного происшествия по типу — допущение,
+              которое предприятие заменяет своими цифрами;
+  косвенные потери учитываются только для несчастных случаев (×2 к прямым).
+Никаких фиксированных «штрафов/расследований», окупаемости и курсов валют: их нельзя
+вывести из данных.
 """
 from __future__ import annotations
 
 import pandas as pd
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 
 from ml.predictor import predict
 import data_loader
 
 router = APIRouter(prefix="/api/kpi", tags=["kpi"])
 
-# Прямые затраты на один инцидент (тенге) — отраслевые данные Казахстана
+# Ориентировочная прямая стоимость одного происшествия, ₸ (допущение, настраивается предприятием)
 COST_PER_INCIDENT = {
     "НС (несчастный случай)": 5_000_000,
     "Авария оборудования": 3_000_000,
@@ -28,109 +32,85 @@ COST_PER_INCIDENT = {
     "Микротравма": 200_000,
     "Ухудшение здоровья": 200_000,
 }
+DEFAULT_COST = 300_000
 
-# Снижение частоты после внедрения AI (из ТЗ: LTIR -38%)
-REDUCTION_RATES = {
-    "НС (несчастный случай)": 0.38,
-    "Микротравма": 0.40,
-    "Ухудшение здоровья": 0.40,
-    "Опасная ситуация": 0.50,
-    "Near-miss": 0.45,
-    "Авария оборудования": 0.30,
-    "Пожар/Возгорание": 0.30,
-    "ДТП": 0.35,
-    "Экологическое нарушение": 0.35,
-}
-
-# Косвенные потери 2× прямых — только НС (медпомощь + компенсации, по ТЗ: 35M→70M)
-# Авария/ДТП/Пожар учитываются только прямыми затратами
+# Косвенные потери (простой, компенсации, расследование) — только для несчастных случаев
+INDIRECT_MULTIPLIER = {"НС (несчастный случай)": 2.0}
 SERIOUS_TYPES = {"НС (несчастный случай)"}
 
-# Фиксированные годовые компоненты экономии (из ТЗ, тенге)
-FINES_AVOIDED = 5_000_000         # предотвращённые штрафы регулятора
-INVESTIGATION_SAVINGS = 8_000_000  # снижение затрат на расследования
-AUDIT_EFFICIENCY = 3_000_000       # рост эффективности аудита (Карта Коргау)
+SCENARIOS = [("conservative", "Консервативный", 10), ("base", "Базовый", 20), ("optimistic", "Оптимистичный", 30)]
+
+ASSUMPTIONS = [
+    "База — фактические происшествия за последние 12 месяцев из данных предприятия.",
+    "Снижение частоты задаётся сценарием; это допущение, а не гарантия.",
+    "Стоимость одного происшествия по типу — ориентир; предприятие заменяет её своими данными.",
+    "Косвенные потери (простой, компенсации, расследование) учтены только для несчастных случаев: ×2 к прямым.",
+    "Штрафы, страховые взносы и репутационные потери не учитываются — оценка снизу.",
+]
+
+
+def _calc(by_type: dict[str, int], reduction: float) -> dict:
+    rows, direct, indirect, prevented, prevented_serious = [], 0.0, 0.0, 0.0, 0.0
+    for t, n in by_type.items():
+        cost = COST_PER_INCIDENT.get(t, DEFAULT_COST)
+        prev = n * reduction
+        d = prev * cost
+        ind = d * INDIRECT_MULTIPLIER.get(t, 0.0)
+        rows.append({
+            "type": t,
+            "incidents_12m": int(n),
+            "cost_per_incident": cost,
+            "prevented": round(prev, 1),
+            "direct_tenge": round(d),
+            "indirect_tenge": round(ind),
+            "saved_tenge": round(d + ind),
+        })
+        direct += d
+        indirect += ind
+        prevented += prev
+        if t in SERIOUS_TYPES:
+            prevented_serious += prev
+    rows.sort(key=lambda r: r["saved_tenge"], reverse=True)
+    return {
+        "rows": rows,
+        "direct": round(direct),
+        "indirect": round(indirect),
+        "total": round(direct + indirect),
+        "prevented": round(prevented, 1),
+        "prevented_serious": round(prevented_serious, 1),
+    }
 
 
 @router.get("/")
-def get_kpi():
+def get_kpi(reduction_pct: int = Query(20, ge=1, le=60, description="Сценарий снижения частоты, %")):
     df = data_loader.load_incidents(with_simulated=False)
+    end = df["date"].max()
+    start = end - pd.DateOffset(months=12)
+    last12 = df[df["date"] > start]
+    by_type = last12.groupby("type").size().to_dict()
 
-    # Среднегодовые показатели — нормируем на реальный период данных в годах
-    span_years = max((df["date"].max() - df["date"].min()).days / 365.25, 1.0)
-    total_by_type = df.groupby("type").size().to_dict()
-    avg_by_type = {t: count / span_years for t, count in total_by_type.items()}
-
-    safety_kpi = []
-    total_direct = 0
-    total_indirect = 0
-    total_prevented = 0
-    prevented_ns = 0.0
-    prevented_microtrama = 0.0
-
-    for inc_type, avg_count in avg_by_type.items():
-        reduction = REDUCTION_RATES.get(inc_type, 0.30)
-        cost = COST_PER_INCIDENT.get(inc_type, 300_000)
-        prevented = avg_count * reduction
-        direct_saved = prevented * cost
-
-        # Косвенные потери — только для тяжёлых типов инцидентов (по ТЗ)
-        indirect_saved = direct_saved * 2.0 if inc_type in SERIOUS_TYPES else 0.0
-        type_total = direct_saved + indirect_saved
-
-        safety_kpi.append({
-            "type": inc_type,
-            "avg_per_year": round(avg_count, 1),
-            "predicted_after_ai": round(avg_count * (1 - reduction), 1),
-            "prevented_per_year": round(prevented, 1),
-            "reduction_pct": round(reduction * 100),
-            "direct_savings_tenge": round(type_total),
-        })
-
-        total_direct += direct_saved
-        total_indirect += indirect_saved
-        total_prevented += prevented
-
-        if inc_type == "НС (несчастный случай)":
-            prevented_ns = round(prevented, 1)
-        elif inc_type == "Микротравма":
-            prevented_microtrama = round(prevented, 1)
-
-    total_fixed = FINES_AVOIDED + INVESTIGATION_SAVINGS + AUDIT_EFFICIENCY
-    total_saved_tenge = total_direct + total_indirect + total_fixed
-
-    # Компонент экономии только от НС (для сравнения с методологией ТЗ)
-    ns_avg = avg_by_type.get("НС (несчастный случай)", 0)
-    ns_direct = ns_avg * REDUCTION_RATES["НС (несчастный случай)"] * COST_PER_INCIDENT["НС (несчастный случай)"]
-    tz_comparable = round(ns_direct + ns_direct * 2.0 + total_fixed)
-
-    # Прогноз на следующий год
+    calc = _calc(by_type, reduction_pct / 100)
     forecast = predict(horizon_months=12)
-    predicted_next_year = forecast["summary"]["total_predicted"]
+    predicted = forecast["summary"]["total_predicted"]
 
     return {
-        "by_type": sorted(safety_kpi, key=lambda x: x["direct_savings_tenge"], reverse=True),
+        "period": {"from": start.strftime("%Y-%m-%d"), "to": end.strftime("%Y-%m-%d")},
+        "reduction_pct": reduction_pct,
+        "by_type": calc["rows"],
         "summary": {
-            "total_prevented_incidents_per_year": round(total_prevented, 1),
-            "total_prevented_per_month": round(total_prevented / 12, 1),
-            "prevented_serious_incidents": prevented_ns,
-            "prevented_serious_per_month": round(prevented_ns / 12, 2),
-            "prevented_microtrama": prevented_microtrama,
-            "total_saved_tenge_per_year": round(total_saved_tenge),
-            "total_saved_usd_per_year": round(total_saved_tenge / 480),
-            "response_time_reduction_pct": 83,
-            "predicted_incidents_next_year": round(predicted_next_year, 1),
-            "roi_months": round(1_000_000 / (total_saved_tenge / 12), 1),
-            # Разбивка по статьям ТЗ
-            # Сравнение с методологией ТЗ (только НС + фиксированные статьи)
-            "tz_comparable_tenge": tz_comparable,
-            "tz_baseline_tenge": 121_000_000,
-            "breakdown": {
-                "direct_costs_prevented": round(total_direct),
-                "indirect_losses_prevented": round(total_indirect),
-                "fines_avoided": FINES_AVOIDED,
-                "investigation_savings": INVESTIGATION_SAVINGS,
-                "audit_efficiency": AUDIT_EFFICIENCY,
-            },
+            "incidents_12m": int(len(last12)),
+            "serious_12m": int(last12["type"].isin(SERIOUS_TYPES).sum()),
+            "prevented_per_year": calc["prevented"],
+            "prevented_serious_per_year": calc["prevented_serious"],
+            "saved_tenge_per_year": calc["total"],
+            "direct_tenge": calc["direct"],
+            "indirect_tenge": calc["indirect"],
+            "predicted_incidents_next_year": int(round(predicted)),
         },
+        "scenarios": [
+            {"key": k, "label": label, "reduction_pct": pct, "saved_tenge_per_year": _calc(by_type, pct / 100)["total"],
+             "prevented_per_year": _calc(by_type, pct / 100)["prevented"]}
+            for k, label, pct in SCENARIOS
+        ],
+        "assumptions": ASSUMPTIONS,
     }
