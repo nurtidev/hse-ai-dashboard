@@ -1,6 +1,6 @@
 "use client";
 
-import { KpiRowSkeleton, KpiStat, PageHeader } from "@/components/hse";
+import { ForecastChart, forecastRows, kpiGridClass, KpiRowSkeleton, KpiStat, PageHeader } from "@/components/hse";
 import { useDataSource } from "@/components/shell/DataSourceProvider";
 import { useApi, withQuery } from "@/lib/api";
 import { useFormat } from "@/lib/format";
@@ -11,7 +11,6 @@ import { AlertsCard } from "./_components/AlertsCard";
 import { AttentionStrip } from "./_components/AttentionStrip";
 import { BriefingButton } from "./_components/BriefingDialog";
 import { useAsOf, windowDates } from "./_components/dates";
-import { ForecastChart, forecastRows } from "./_components/ForecastChart";
 import { LeadingIndicatorCard } from "./_components/LeadingIndicatorCard";
 import { RatingCard } from "./_components/RatingCard";
 import type {
@@ -100,7 +99,7 @@ export default function OverviewPage() {
       {kpiLoading ? (
         <KpiRowSkeleton count={4} />
       ) : (
-        <section aria-label={t("title")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label={t("title")} className={kpiGridClass(4)}>
           <KpiStat
             label={t("kpi.incidents12m")}
             value={incidents12 ?? "—"}

@@ -3,7 +3,14 @@
 import { useId, useState } from "react";
 import { ChevronDown, Database, RotateCw, Sparkles, Target, Users } from "lucide-react";
 
-import { EmptyState, ErrorState, Markdown, PageHeader, RiskBadge, SectionCard } from "@/components/hse";
+import {
+  EmptyState,
+  ErrorState,
+  Markdown,
+  PageHeader,
+  PriorityLabel,
+  SectionCard,
+} from "@/components/hse";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApi, withQuery } from "@/lib/api";
@@ -123,7 +130,11 @@ function GeneratedAt({ data }: { data: RecommendationsResponse }) {
 function PriorityBadge({ value }: { value: string }) {
   const t = useT("recommendations");
   const p = priorityOf(value);
-  return <RiskBadge level={p} size="md" label={t(p ? `priority.${p}` : "priority.unknown")} />;
+  return p ? (
+    <PriorityLabel priority={p} />
+  ) : (
+    <span className="text-xs text-muted-foreground">{t("priority.unknown")}</span>
+  );
 }
 
 function RecommendationCard({ rec, n }: { rec: Recommendation; n: number }) {
@@ -179,7 +190,7 @@ function SummaryCard({ recs }: { recs: Recommendation[] }) {
         <ul className="flex flex-col gap-2">
           {(["high", "medium", "low"] as const).map((p) => (
             <li key={p} className="flex items-center justify-between gap-3">
-              <RiskBadge level={p} variant="dot" label={t(`priority.${p}`)} />
+              <PriorityLabel priority={p} />
               <span className="text-[13px] font-medium tabular-nums">{f.number(counts[p])}</span>
             </li>
           ))}

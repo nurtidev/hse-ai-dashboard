@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Copy, FileText, RotateCw, Sparkles, X } from "lucide-react";
+import { Copy, FileText, RotateCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { EmptyState, ErrorState, Markdown } from "@/components/hse";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -75,8 +74,8 @@ export function BriefingButton() {
         <FileText aria-hidden="true" />
         {t("briefing.button")}
       </Button>
-      <DialogContent showCloseButton={false} className="gap-0 p-0 sm:max-w-2xl">
-        <DialogHeader className="flex-row items-start justify-between gap-4 border-b px-5 py-4">
+      <DialogContent className="gap-0 p-0 sm:max-w-2xl">
+        <DialogHeader className="border-b py-4 pr-12 pl-5">
           <div className="min-w-0 space-y-1">
             <DialogTitle className="text-base font-semibold">{t("briefing.title")}</DialogTitle>
             <DialogDescription className="text-[13px]">
@@ -85,11 +84,6 @@ export function BriefingButton() {
                 : t("briefing.subtitle")}
             </DialogDescription>
           </div>
-          <DialogClose asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={tc("common.action.close")}>
-              <X aria-hidden="true" />
-            </Button>
-          </DialogClose>
         </DialogHeader>
 
         <div className="max-h-[60vh] min-h-56 overflow-y-auto px-5 py-5" aria-live="polite" aria-busy={state.kind === "loading"}>

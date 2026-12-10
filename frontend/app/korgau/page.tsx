@@ -2,12 +2,13 @@
 
 import { useCallback, useState } from "react";
 
-import { ErrorState, KpiRowSkeleton, KpiStat, PageHeader, SectionCard } from "@/components/hse";
+import { ErrorState, kpiGridClass, KpiRowSkeleton, KpiStat, PageHeader, SectionCard } from "@/components/hse";
 import { useCompany } from "@/components/shell/DataSourceProvider";
-import { useApi } from "@/lib/api";
+import { useApi, withQuery } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 
+import { useAsOf, windowDates } from "../_components/dates";
 import { AlertsList } from "./_components/AlertsList";
 import {
   CategoryBarsCard,
@@ -32,6 +33,13 @@ export default function AuditsPage() {
   const f = useFormat();
   const company = useCompany();
 
+  const asOf = useAsOf();
+  // KPI, статусы и категории — за 12 мес. до последней даты в данных (как рейтинг, «Обзор» и «Отчёт»);
+  // помесячная динамика и рост за 3 мес. — по всей истории.
+  const cur = asOf ? windowDates(asOf.date, 12) : null;
+  const stats12 = useApi<AuditStats>(
+    asOf === undefined ? null : withQuery("/api/korgau/stats", { date_from: cur?.from, date_to: cur?.to }),
+  );
   const stats = useApi<AuditStats>("/api/korgau/stats");
   const ratings = useApi<{ ratings: OrgRating[] }>("/api/korgau/ratings");
   const alerts = useApi<{ alerts: AuditAlert[] }>("/api/korgau/alerts");
@@ -46,29 +54,33 @@ export default function AuditsPage() {
   }, []);
 
   const s = stats.data;
+  const s12 = stats12.data;
   const series = s?.monthly_series ?? [];
   const alertList = alerts.data?.alerts ?? [];
 
   return (
     <>
       <PageHeader
-        eyebrow={
-          series.length
-            ? `${company} · ${t("period", { from: f.month(series[0].month), to: f.month(series[series.length - 1].month) })}`
-            : company || undefined
-        }
+        eyebrow={[company, asOf ? t("asOf", { date: f.date(asOf.date) }) : null].filter(Boolean).join(" · ") || undefined}
         title={t("title")}
         description={t("subtitle")}
       />
 
-      {stats.loading ? (
-        <KpiRowSkeleton count={5} className="lg:grid-cols-3 xl:grid-cols-5" />
-      ) : stats.error ? (
+      {asOf === undefined || stats12.loading || stats.loading ? (
+        <KpiRowSkeleton count={5} />
+      ) : stats12.error || stats.error ? (
         <SectionCard>
-          <ErrorState compact error={stats.error} onRetry={stats.refetch} />
+          <ErrorState
+            compact
+            error={stats12.error ?? stats.error}
+            onRetry={() => {
+              stats12.refetch();
+              stats.refetch();
+            }}
+          />
         </SectionCard>
-      ) : s ? (
-        <KpiRow stats={s} />
+      ) : s12 && s ? (
+        <KpiRow stats={s12} series={series} />
       ) : null}
 
       <div className="grid gap-3 lg:grid-cols-3">
@@ -80,10 +92,10 @@ export default function AuditsPage() {
           onRetry={stats.refetch}
         />
         <ResolutionStatusCard
-          resolution={s?.resolution_status}
-          loading={stats.loading}
-          error={stats.error}
-          onRetry={stats.refetch}
+          resolution={s12?.resolution_status}
+          loading={asOf === undefined || stats12.loading}
+          error={stats12.error}
+          onRetry={stats12.refetch}
         />
       </div>
 
@@ -116,10 +128,10 @@ export default function AuditsPage() {
           )}
         </SectionCard>
         <CategoryBarsCard
-          byCategory={s?.by_category}
-          loading={stats.loading}
-          error={stats.error}
-          onRetry={stats.refetch}
+          byCategory={s12?.by_category}
+          loading={asOf === undefined || stats12.loading}
+          error={stats12.error}
+          onRetry={stats12.refetch}
         />
       </div>
 
@@ -140,7 +152,7 @@ export default function AuditsPage() {
   );
 }
 
-function KpiRow({ stats }: { stats: AuditStats }) {
+function KpiRow({ stats, series }: { stats: AuditStats; series: AuditStats["monthly_series"] }) {
   const t = useT("audits");
   const f = useFormat();
 
@@ -152,7 +164,7 @@ function KpiRow({ stats }: { stats: AuditStats }) {
   }
 
   // Рост за 3 мес.: три последних завершённых месяца к трём предыдущим.
-  const full = fullMonths(stats.monthly_series ?? []);
+  const full = fullMonths(series);
   const last3 = full.slice(-3);
   const prev3 = full.slice(-6, -3);
   const sum = (a: { count: number }[]) => a.reduce((x, p) => x + p.count, 0);
@@ -163,7 +175,7 @@ function KpiRow({ stats }: { stats: AuditStats }) {
     last3.length === 3 ? `${f.month(last3[0].month, "shortNoYear")}–${f.month(last3[2].month)}` : "";
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className={kpiGridClass(5)}>
       <KpiStat label={t("kpi.observations")} value={obs} hint={t("kpi.observationsHint")} />
       <KpiStat
         label={t("kpi.violations")}

@@ -2,7 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Тёмная тема только на экране: при печати всегда светлые токены (см. @media print ниже). */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * HSE AI Dashboard — дизайн-токены.
@@ -84,62 +91,65 @@
   --sidebar-ring: var(--brand);
 }
 
-.dark {
-  /* ===== Фирменный цвет (тёмная тема) ===== */
-  --brand: #4a9bae;
-  --brand-foreground: #0b1a1e;
-  --brand-muted: #13303a;
-  --brand-strong: #8cc8d6;
+/* Тёмные токены — только для экрана: печать и PDF всегда в светлой теме. */
+@media screen {
+  .dark {
+    /* ===== Фирменный цвет (тёмная тема) ===== */
+    --brand: #4a9bae;
+    --brand-foreground: #0b1a1e;
+    --brand-muted: #13303a;
+    --brand-strong: #8cc8d6;
 
-  --background: #0e1116;
-  --foreground: #e5e7eb;
-  --card: #161a20;
-  --card-foreground: #e5e7eb;
-  --popover: #1a1f26;
-  --popover-foreground: #e5e7eb;
-  --secondary: #1f242c;
-  --secondary-foreground: #e5e7eb;
-  --muted: #1f242c;
-  --muted-foreground: #9aa3af;
-  --subtle-foreground: #8b94a1;
-  --accent: #232931;
-  --accent-foreground: #e5e7eb;
-  --destructive: #f2667a;
-  --border: #262c35;
-  --border-subtle: #20252d;
-  --input: #2f3640;
+    --background: #0e1116;
+    --foreground: #e5e7eb;
+    --card: #161a20;
+    --card-foreground: #e5e7eb;
+    --popover: #1a1f26;
+    --popover-foreground: #e5e7eb;
+    --secondary: #1f242c;
+    --secondary-foreground: #e5e7eb;
+    --muted: #1f242c;
+    --muted-foreground: #9aa3af;
+    --subtle-foreground: #8b94a1;
+    --accent: #232931;
+    --accent-foreground: #e5e7eb;
+    --destructive: #f2667a;
+    --border: #262c35;
+    --border-subtle: #20252d;
+    --input: #2f3640;
 
-  --risk-critical: #f0506a;
-  --risk-critical-foreground: #f58a9b;
-  --risk-critical-muted: #3a1a20;
-  --risk-high: #f27a3a;
-  --risk-high-foreground: #f59e6b;
-  --risk-high-muted: #3a2416;
-  --risk-medium: #e3b341;
-  --risk-medium-foreground: #e9c46a;
-  --risk-medium-muted: #352c12;
-  --risk-low: #9aa3af;
-  --risk-low-foreground: #b3bac4;
-  --risk-low-muted: #252a31;
+    --risk-critical: #f0506a;
+    --risk-critical-foreground: #f58a9b;
+    --risk-critical-muted: #3a1a20;
+    --risk-high: #f27a3a;
+    --risk-high-foreground: #f59e6b;
+    --risk-high-muted: #3a2416;
+    --risk-medium: #e3b341;
+    --risk-medium-foreground: #e9c46a;
+    --risk-medium-muted: #352c12;
+    --risk-low: #9aa3af;
+    --risk-low-foreground: #b3bac4;
+    --risk-low-muted: #252a31;
 
-  --status-resolved: #4fb37e;
-  --status-resolved-foreground: #7acb9c;
-  --status-resolved-muted: #15301f;
+    --status-resolved: #4fb37e;
+    --status-resolved-foreground: #7acb9c;
+    --status-resolved-muted: #15301f;
 
-  --chart-1: #d1d5db;
-  --chart-3: color-mix(in oklab, var(--brand) 55%, #0e1116);
-  --chart-4: #6b7280;
-  --chart-5: #8fa7cc;
-  --chart-grid: #232931;
-  --chart-axis: #8b94a1;
-  --chart-band: color-mix(in oklab, var(--brand) 22%, transparent);
-  --chart-hatch: #3a414c;
+    --chart-1: #d1d5db;
+    --chart-3: color-mix(in oklab, var(--brand) 55%, #0e1116);
+    --chart-4: #6b7280;
+    --chart-5: #8fa7cc;
+    --chart-grid: #232931;
+    --chart-axis: #8b94a1;
+    --chart-band: color-mix(in oklab, var(--brand) 22%, transparent);
+    --chart-hatch: #3a414c;
 
-  --sidebar: #12161b;
-  --sidebar-foreground: #c9ced6;
-  --sidebar-accent: #1f242c;
-  --sidebar-accent-foreground: #e5e7eb;
-  --sidebar-border: #232931;
+    --sidebar: #12161b;
+    --sidebar-foreground: #c9ced6;
+    --sidebar-accent: #1f242c;
+    --sidebar-accent-foreground: #e5e7eb;
+    --sidebar-border: #232931;
+  }
 }
 
 @theme inline {
@@ -236,5 +246,43 @@
     @apply bg-background text-foreground;
     /* tabular-nums не глобально: в Inter он расширяет и дефис («ИИ - аналитик»).
        Числа размечаются классом tabular-nums (KpiStat, DataTable, графики уже так делают). */
+  }
+}
+
+/*
+ * Печать и PDF (любая страница, в первую очередь «Отчёт PDF»): без сайдбара, верхней панели
+ * и тостов, контейнер во всю ширину листа, светлые токены (тёмные подключены только для screen).
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  html {
+    /* next-themes ставит color-scheme: dark — иначе поля листа печатаются тёмными */
+    color-scheme: light !important;
+  }
+  html,
+  body {
+    background: var(--card) !important;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  [data-slot="sidebar"],
+  [data-slot="topbar"],
+  [data-sonner-toaster],
+  [data-print="hide"] {
+    display: none !important;
+  }
+  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar-inset"] {
+    min-height: 0 !important;
+    background: transparent !important;
+  }
+  #main > div {
+    max-width: none !important;
+    padding: 0 !important;
   }
 }

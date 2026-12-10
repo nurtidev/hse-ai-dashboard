@@ -116,7 +116,7 @@ export default function ChatPage() {
     failed instanceof ApiError && failed.status === 0 ? tc("common.error.network") : tc("common.error.ai");
 
   return (
-    <div className="flex h-[calc(100svh-6rem)] min-h-[520px] flex-col gap-4">
+    <div className="flex h-[calc(100svh-6rem)] min-h-[520px] flex-col gap-5">
       <PageHeader
         title={t("title")}
         description={t("subtitle")}

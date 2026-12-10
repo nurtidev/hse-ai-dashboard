@@ -1,8 +1,18 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Building2, CircleAlert, MapPin, RotateCw, Sparkles, TriangleAlert } from "lucide-react";
 
-import { EmptyState, ErrorState, KpiStat, Markdown, SectionCard, StatusBadge } from "@/components/hse";
+import {
+  EmptyState,
+  ErrorState,
+  kpiGridClass,
+  KpiStat,
+  Markdown,
+  SectionCard,
+  StatusBadge,
+  statusFromApi,
+} from "@/components/hse";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/lib/format";
@@ -10,7 +20,7 @@ import { useT } from "@/lib/i18n";
 import { incidentTypeKey } from "@/lib/incident-types";
 import { cn } from "@/lib/utils";
 
-import type { IncidentItem, Investigation, TimelineEvent } from "./types";
+import type { IncidentItem, Investigation, InvestigationAnalysis, TimelineEvent } from "./types";
 
 const WINDOW_DAYS = 90;
 
@@ -20,15 +30,26 @@ export function InvestigationPanel({
   loading,
   error,
   onRetry,
+  analysis,
+  analysisLoading,
+  analysisError,
+  onRetryAnalysis,
 }: {
-  /** Элемент списка — карточку происшествия показываем сразу, не дожидаясь ИИ. */
+  /** Элемент списка — карточку происшествия показываем сразу. */
   item: IncidentItem;
+  /** Разбор без ИИ (?ai=false): статистика и лента, приходит за доли секунды. */
   data: Investigation | undefined;
   loading: boolean;
   error: unknown;
   onRetry: () => void;
+  /** Вывод ИИ — отдельный запрос, 10–40 секунд. */
+  analysis: InvestigationAnalysis | undefined;
+  analysisLoading: boolean;
+  analysisError: unknown;
+  onRetryAnalysis: () => void;
 }) {
   const t = useT("investigate");
+  const tc = useT();
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -36,22 +57,25 @@ export function InvestigationPanel({
 
       {error ? (
         <SectionCard>
-          <ErrorState
-            compact
-            error={error}
-            title={t("detail.errorTitle")}
-            onRetry={onRetry}
-          />
+          <ErrorState compact error={error} title={t("detail.errorTitle")} onRetry={onRetry} />
         </SectionCard>
       ) : loading || !data ? (
-        <PendingState />
+        <StatsSkeleton />
       ) : (
-        <>
-          <StatsRow data={data} />
-          <AiConclusion text={data.ai_analysis} onRetry={onRetry} />
-          <Timeline data={data} />
-        </>
+        <StatsRow data={data} />
       )}
+
+      {analysisError ? (
+        <AiSection>
+          <ErrorState compact error={analysisError} description={tc("common.error.ai")} onRetry={onRetryAnalysis} />
+        </AiSection>
+      ) : analysisLoading || !analysis ? (
+        <AiPending />
+      ) : (
+        <AiConclusion text={analysis.ai_analysis ?? ""} onRetry={onRetryAnalysis} />
+      )}
+
+      {error ? null : loading || !data ? <TimelineSkeleton /> : <Timeline data={data} />}
     </div>
   );
 }
@@ -104,48 +128,72 @@ function IncidentCard({ item, full }: { item: IncidentItem; full?: Investigation
   );
 }
 
-function PendingState() {
+function StatsSkeleton() {
+  return (
+    <div aria-busy="true" className={kpiGridClass(3)}>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-4 shadow-xs">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-7 w-16" />
+          <Skeleton className="h-3 w-36" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AiSection({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const t = useT("investigate");
   return (
-    <>
-      <div aria-busy="true" className="grid gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-4 shadow-xs">
-            <Skeleton className="h-3 w-28" />
-            <Skeleton className="h-7 w-16" />
-            <Skeleton className="h-3 w-36" />
+    <SectionCard
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Sparkles aria-hidden="true" className="size-4 text-brand" />
+          {t("ai.title")}
+        </span>
+      }
+      footer={footer}
+    >
+      {children}
+    </SectionCard>
+  );
+}
+
+function AiPending() {
+  const t = useT("investigate");
+  return (
+    <AiSection>
+      <div aria-busy="true" aria-live="polite" className="flex flex-col gap-3">
+        <div>
+          <div className="text-sm font-medium">{t("ai.pending")}</div>
+          <div className="text-[13px] text-muted-foreground">{t("ai.pendingHint")}</div>
+        </div>
+        <Skeleton className="h-3.5 w-full" />
+        <Skeleton className="h-3.5 w-11/12" />
+        <Skeleton className="h-3.5 w-4/5" />
+        <Skeleton className="h-3.5 w-2/3" />
+      </div>
+    </AiSection>
+  );
+}
+
+function TimelineSkeleton() {
+  const t = useT("investigate");
+  return (
+    <SectionCard title={t("timeline.title")} description={t("timeline.subtitle")}>
+      <div aria-busy="true" className="flex flex-col gap-4">
+        <Skeleton className="h-10 w-full" />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex gap-3">
+            <Skeleton className="size-3 rounded-full" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-3 w-32" />
+              <Skeleton className="h-3.5 w-2/3" />
+            </div>
           </div>
         ))}
       </div>
-      <SectionCard title={t("ai.title")}>
-        <div aria-busy="true" aria-live="polite" className="flex flex-col gap-3">
-          <div className="flex items-start gap-2.5">
-            <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
-            <div>
-              <div className="text-sm font-medium">{t("ai.pending")}</div>
-              <div className="text-[13px] text-muted-foreground">{t("ai.pendingHint")}</div>
-            </div>
-          </div>
-          <Skeleton className="h-3.5 w-full" />
-          <Skeleton className="h-3.5 w-11/12" />
-          <Skeleton className="h-3.5 w-4/5" />
-        </div>
-      </SectionCard>
-      <SectionCard title={t("timeline.title")}>
-        <div aria-busy="true" className="flex flex-col gap-4">
-          <Skeleton className="h-10 w-full" />
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="flex gap-3">
-              <Skeleton className="size-3 rounded-full" />
-              <div className="flex flex-1 flex-col gap-2">
-                <Skeleton className="h-3 w-32" />
-                <Skeleton className="h-3.5 w-2/3" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </SectionCard>
-    </>
+    </SectionCard>
   );
 }
 
@@ -158,7 +206,7 @@ function StatsRow({ data }: { data: Investigation }) {
     .sort((a, b) => b[1] - a[1]);
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className={kpiGridClass(3)}>
       <KpiStat label={t("stats.violations90d")} value={total} hint={t("stats.violationsHint")} />
       <KpiStat
         label={t("stats.unresolved")}
@@ -184,15 +232,7 @@ function AiConclusion({ text, onRetry }: { text: string; onRetry: () => void }) 
   const hasText = Boolean(text && text.trim());
 
   return (
-    <SectionCard
-      title={
-        <span className="inline-flex items-center gap-2">
-          <Sparkles aria-hidden="true" className="size-4 text-brand" />
-          {t("ai.title")}
-        </span>
-      }
-      footer={hasText ? t("ai.disclaimer") : undefined}
-    >
+    <AiSection footer={hasText ? t("ai.disclaimer") : undefined}>
       {hasText ? (
         <Markdown className="max-w-[80ch] text-[14px]">{text}</Markdown>
       ) : (
@@ -209,7 +249,7 @@ function AiConclusion({ text, onRetry }: { text: string; onRetry: () => void }) 
           }
         />
       )}
-    </SectionCard>
+    </AiSection>
   );
 }
 
@@ -259,6 +299,11 @@ function Timeline({ data }: { data: Investigation }) {
   );
 }
 
+/** Статус нарушения в ленте: из поля status, без него — по resolved. */
+function eventStatus(e: TimelineEvent) {
+  return e.status ? statusFromApi(e.status) : e.resolved ? "resolved" : "open";
+}
+
 function TimelineRow({ event }: { event: TimelineEvent }) {
   const t = useT("investigate");
   const f = useFormat();
@@ -280,11 +325,7 @@ function TimelineRow({ event }: { event: TimelineEvent }) {
             {f.date(event.date)} · {t("timeline.daysBefore", { count: event.days_before })}
           </span>
           <span className="ml-auto">
-            {event.resolved ? (
-              <StatusBadge status="resolved" />
-            ) : (
-              <StatusBadge status="open" label={t("timeline.notResolved")} />
-            )}
+            <StatusBadge status={eventStatus(event)} />
           </span>
         </div>
         <div className="text-[13px] font-semibold">{event.category}</div>

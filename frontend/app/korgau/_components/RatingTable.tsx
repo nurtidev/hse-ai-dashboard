@@ -4,40 +4,13 @@ import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronRight } from "lucide-react";
 
-import { DataTable, RiskBadge } from "@/components/hse";
+import { DataTable, MeterBar, RiskBadge } from "@/components/hse";
 import { useFormat } from "@/lib/format";
 import { useT } from "@/lib/i18n";
-import { normalizeRisk, riskRank, type RiskLevel } from "@/lib/risk";
+import { normalizeRisk, riskRank } from "@/lib/risk";
 import { cn } from "@/lib/utils";
 
 import type { OrgRating } from "./types";
-
-const FILL: Record<RiskLevel, string> = {
-  critical: "bg-risk-critical",
-  high: "bg-risk-high",
-  medium: "bg-risk-medium",
-  low: "bg-risk-low",
-};
-
-/** Полоса индекса 0–100 с отметкой медианы (50). */
-export function IndexBar({ value, level, className }: { value: number; level: unknown; className?: string }) {
-  const t = useT("audits");
-  const norm = normalizeRisk(level);
-  const pct = Math.max(0, Math.min(100, value));
-  return (
-    <span
-      className={cn("relative inline-block h-1.5 w-24 shrink-0 rounded-full bg-muted", className)}
-      title={t("rating.medianMark")}
-      aria-hidden="true"
-    >
-      <span
-        className={cn("absolute inset-y-0 left-0 rounded-full", norm ? FILL[norm] : "bg-muted-foreground")}
-        style={{ width: `${pct}%` }}
-      />
-      <span className="absolute -top-1 left-1/2 h-3.5 w-px -translate-x-1/2 bg-foreground/45" />
-    </span>
-  );
-}
 
 export function RatingTable({
   data,
@@ -58,29 +31,19 @@ export function RatingTable({
         accessorKey: "org_name",
         header: tc("common.word.organization"),
         cell: (c) => (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpen(c.row.original);
-            }}
-            aria-label={t("rating.openPassport", { name: c.row.original.org_name })}
-            className="-mx-1 rounded px-1 text-left font-medium text-foreground hover:text-brand focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            {c.row.original.org_name}
-          </button>
+          <span className="font-medium text-foreground group-hover/row:text-brand">{c.row.original.org_name}</span>
         ),
         meta: { cellClassName: "whitespace-nowrap" },
       },
       {
         accessorKey: "risk_index",
-        header: t("rating.col.index"),
+        header: tc("common.risk.index"),
         cell: (c) => (
           <span className="inline-flex items-center gap-3">
             <span className="w-9 text-right font-medium tabular-nums">
-              {f.number(c.row.original.risk_index, { decimals: 1 })}
+              {f.number(c.row.original.risk_index, { decimals: 1, minDecimals: 1 })}
             </span>
-            <IndexBar value={c.row.original.risk_index} level={c.row.original.level} />
+            <MeterBar value={c.row.original.risk_index} level={c.row.original.level} className="w-16 sm:w-20" />
           </span>
         ),
         
@@ -143,7 +106,7 @@ export function RatingTable({
         meta: { cellClassName: "w-8 pr-3 pl-0", headerClassName: "w-8" },
       },
     ],
-    [t, tc, f, onOpen],
+    [t, tc, f],
   );
 
   return (

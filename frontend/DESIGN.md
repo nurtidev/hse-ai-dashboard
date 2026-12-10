@@ -1,13 +1,14 @@
-# HSE AI Dashboard: дизайн-система (фаза 1)
+# HSE AI Dashboard: дизайн-система
 
 Инструкция для тех, кто переделывает страницы. Продукт показывают директору по охране труда
 и промышленной безопасности, а в каталоге Industry 4.0 — на видео. Интерфейс должен выглядеть
 как корпоративный B2B: плотно, спокойно, белые карточки на сером фоне.
 
-**Общие файлы не трогаем.** Правка страницы — это `app/<route>/page.tsx` (и при необходимости
-`app/<route>/_components/*`) плюс свой словарь `lib/i18n/dict/<namespace>.ts`.
-Если в общем компоненте чего-то не хватает, не правьте его: соберите нужное локально на странице
-и напишите об этом в отчёте.
+Правка страницы — это `app/<route>/page.tsx` (и при необходимости `app/<route>/_components/*`)
+плюс свой словарь `lib/i18n/dict/<namespace>.ts`. Всё, что нужно двум и более страницам
+(список с барами, полоса индекса, приоритет сигнала, график прогноза, тексты сигналов),
+уже лежит в `components/hse` и `lib/*`: сначала ищите там, локальные копии не заводите.
+Если общего компонента не хватает — расширяйте его, а не копируйте на страницу.
 
 | Страница | Маршрут | Неймспейс словаря |
 |---|---|---|
@@ -49,6 +50,9 @@ export default function IncidentsPage() {
 ```
 
 Сетка: между карточками `gap-3` (12px), между крупными блоками `gap-5` (каркас). Всё кратно 4px.
+Ряд KPI — `className={kpiGridClass(n)}` (3, 4 или 5 карточек), скелетон — `<KpiRowSkeleton count={n} />`
+с той же сеткой. Карточки одной секции, стоящие друг под другом, не оборачивайте в `gap-3`: пусть
+их разводит `gap-5` каркаса.
 Адаптивность до 360px: сетки `grid` с брейкпоинтами `sm:` / `lg:` / `xl:`, у таблиц горизонтальный скролл.
 
 ## Цвета (токены)
@@ -128,6 +132,42 @@ Inter (latin + cyrillic + cyrillic-ext, казахские буквы на ме�
 Подпись уровня **никогда** не берите из ответа API (`label`, `risk_level`): только `t(riskLabelKey(…))`,
 иначе в KK останется русский.
 
+### PriorityLabel, PriorityChip — приоритет сигнала
+```tsx
+<PriorityLabel priority={alertPriority(alert)} />            // «Приоритет: высокий» + иконка Signal*
+<PriorityLabel priority="high" locale="ru" />                 // превью Telegram: бот пишет по-русски
+<PriorityChip priority="critical" count={2} />                // счётчик в полосе «Требует внимания»
+```
+Приоритет сигнала (срочность реакции) — **не уровень риска**: без цветов риска, только иконка и слово,
+критический — `text-destructive`. Рядом с ним уровень риска организации показывает `RiskBadge`.
+Одинаково на «Обзоре», в «Аудитах», «Отчёте», «Рекомендациях» и превью Telegram.
+
+### MeterBar — индекс 0–100 с медианой
+```tsx
+<span className="inline-flex items-center gap-3">
+  <span className="w-9 text-right font-medium tabular-nums">{f.number(o.risk_index, { decimals: 1, minDecimals: 1 })}</span>
+  <MeterBar value={o.risk_index} level={o.level} className="w-16 sm:w-20" />
+</span>
+```
+Цвет — по уровню риска, отметка медианы 50 (`median={null}` — без неё). Полоса декоративная,
+число всегда рядом текстом. Индекс риска везде с одним знаком: «60,2».
+
+### BarList, BarListCard — ранжированный список
+```tsx
+<BarListCard title={t("byCause.title")} description={…} items={[{ key, label, value }]} total={total}
+  loading={loading} error={error} onRetry={refetch} />
+<BarList items={items} limit={5} total={false} />   // без карточки и без долей
+```
+HTML, а не Recharts: длинные (казахские) подписи переносятся, а не режутся. Сортировка по убыванию,
+доля — от `total` или суммы, бар — нейтральная серия.
+
+### ForecastChart + forecastRows
+```tsx
+<ForecastChart title={…} description={…} rows={forecastRows(pred.data?.series, { historyMonths: 24, incompleteMonth })}
+  incompleteMonth={asOf?.incompleteMonth} loading={…} error={…} onRetry={…} actualOnly={orgSelected} />
+```
+Факт + пунктир прогноза + коридор 80 %, штриховка незавершённого месяца и легенда — внутри.
+
 ### SectionCard
 ```tsx
 <SectionCard title={t("alerts.title")} description={…} actions={<Link …>{t("common.action.showAll")}</Link>}>
@@ -172,7 +212,9 @@ const config = {
 - **Каждой серии** (`Line`, `Bar`, `Area`, `Pie`) передавайте `{...noAnimation}`. Анимации графиков запрещены.
 - `bridgeForecast(rows, keys)` стыкует пунктир прогноза с последней точкой факта.
 - `forecastSeries(keys)` рисует факт сплошной линией, прогноз пунктиром и коридор. Возвращает массив серий.
-- `incompleteMonthArea({ from, to })` штрихует отрезок незавершённого месяца (узор уже в каркасе).
+- `incompleteMonthArea({ from, to })` штрихует отрезок незавершённого месяца (узор уже в каркасе);
+  в легенде — `<LegendItem hatched label={tc("common.chart.incompleteMonth")} />`.
+- `ChartTooltipContent` форматирует числа через `formatNumber` текущей локали («1 234», «12,5»).
 - Столбцы: `<Bar dataKey="count" fill={CHART.neutral} radius={[3, 3, 0, 0]} {...noAnimation} />`,
   тултип — `{...barTooltipProps}`.
 - Цвета по уровню риска — `CHART.risk.high` и т.п., только когда ось/серия и есть уровень риска.
@@ -192,6 +234,12 @@ const columns: ColumnDef<Org>[] = [
 ```
 Сортировка — клик по заголовку (`enableSorting: false`, чтобы выключить). Числа — `meta.align: "right"`.
 Поиск — по текстовым колонкам. `columns` объявляйте внутри компонента (заголовки зависят от `t`) или через `useMemo`.
+С `onRowClick` строки доступны с клавиатуры (Tab, Enter/пробел, видимое кольцо фокуса) — кнопки внутри
+ячейки для того же действия не нужны.
+
+### StatusBadge и statusFromApi
+`statusFromApi("Просрочено")` → `"overdue"` (также «Устранено», «В работе», «Открыто», `true`).
+Подпись всегда из словаря: `<StatusBadge status={statusFromApi(e.status)} />`.
 
 ### Состояния
 - Загрузка: **только скелетоны**, без спиннеров и текста «Загрузка…»: `KpiRowSkeleton`,
@@ -200,8 +248,39 @@ const columns: ColumnDef<Org>[] = [
 - Ошибка: `<ErrorState error={error} onRetry={refetch} />` (`compact` внутри карточки). Текст
   подбирается по ошибке; для ИИ-эндпоинтов передайте `description={t("common.error.ai")}`.
 - Пусто: `<EmptyState title=… description=… action=… />`. Если у предприятия нет данных, ссылайтесь на `/data`.
+  `description` не передан — общий текст; `null` или `""` — описания нет.
 - Долгие действия ИИ (генерация, расследование): кнопка `disabled` + скелетон в месте результата.
   Тосты: `import { toast } from "sonner"` → `toast.success(t("…"))`.
+
+### Сигналы аудитов: lib/alerts.ts
+```tsx
+import { alertMessage, alertAction, alertPriority, isUrgent, sortByPriority, type AuditAlert } from "@/lib/alerts";
+const { locale } = useLocale();
+<p>{alertMessage(alert, locale)}</p>            // по rule + params: spike, repeat, growth_yoy, improvement
+<p>{alertAction(alert, locale)}</p>
+```
+Текст собирается из `common.alert.*`; `message` / `recommended_action` бэкенда — только запасной
+вариант для неизвестного `rule`. Тип `AuditAlert` берите отсюда, а не объявляйте на странице.
+
+### Опережающий индикатор: lib/leading.ts
+`leadingStrength(data)` → `strong | moderate | weak` (по `strength_code`), подпись —
+`` tc(`common.leading.strength.${…}`) ``. `leadingEpisodeText(data.episode, locale)` — фраза-пример
+с периодами из `violations_from/to`, `incidents_from/to`; `episodeRanges(episode)` — диапазоны "YYYY-MM"
+для полос на графике.
+
+### Даты и окна: lib/dates.ts, lib/format.ts
+- `windowDates(asOf.date, 12)` — окно 12 мес. до последней даты в данных (`useAsOf()` из
+  `app/_components/dates`). Им считаются все «за 12 мес.» на «Обзоре», в «Происшествиях» и «Аудитах» —
+  так цифры совпадают с рейтингом, «Эффектом» и «Отчётом» (например, 219 происшествий).
+- `shiftMonth("2026-12", -1)`, `isoMonth`, `isoDay`.
+- `f.monthRange("2025-02", "2025-03")` → «февраль–март 2025» / «2025 ж. ақпан–наурыз».
+- Подписи периодов: «данные на {date}» в шапке, «Данные за {from} – {to}» (короткое тире с пробелами).
+
+### Печать и PDF
+`globals.css` (`@media print`) сам прячет сайдбар, верхнюю панель и тосты, снимает отступы и `max-w`
+контейнера и включает светлые токены (тёмные подключены только для `screen`), `@page` — A4,
+поля 14 × 12 мм. Страница добавляет только `print:hidden` для своих кнопок и, если нужно,
+`break-inside-avoid`. Свои `<style>`, `body:has()` и JS-переключение темы не нужны.
 
 ### Markdown
 ```tsx
@@ -270,6 +349,15 @@ const { locale } = useLocale();
   болжам (прогноз), ұсыным (рекомендация), ескерту (алерт), ұйым (организация), ЖИ (ИИ), жойылды (устранено).
 - Данные из API (названия организаций, типов, описания) не переводим; уровни риска и статусы
   переводим всегда.
+- **Строки, которые бэкенд генерирует по-русски, в KK не показываем.** Бэкенд отдаёт коды и параметры
+  (`rule` + `params` у сигналов, `strength_code` и `*_from/*_to` у индикатора, `assumption_keys[]`
+  и `scenarios[].key` у эффекта, статусы данных), а фразу собирает фронтенд через словарь.
+  Разбирать русские фразы регулярками нельзя: если кода не хватает, его добавляют в API.
+  Исключение — превью Telegram: бот пишет по-русски, превью тоже (`translate("ru", …)`, `locale="ru"`).
+- Единые термины: «индекс риска» / «тәуекел индексі», «приоритет сигнала» / «ескерту басымдығы»,
+  «сигнал» / «ескерту» (не «алерт»), «просроченные устранения» / «мерзімі өткен жоюлар»,
+  «опережающий индикатор» / «озық индикатор». Общие строки — в `common` (`alert.*`, `priority.*`,
+  `leading.*`, `risk.median`, `word.*`), не дублируйте их в своём неймспейсе.
 
 ## Запреты
 
@@ -280,6 +368,8 @@ const { locale } = useLocale();
    полей CSV, английские коды. Показываем человеческие подписи через `t()` и данные.
 4. Без анимаций графиков (`noAnimation`), без `animate-*` на контенте, без `transition-all` на крупных блоках.
 5. Скелетоны вместо спиннеров и текста «Загрузка…».
+   Долгий ИИ грузится отдельным запросом со своим скелетоном, а данные под ним показываются сразу
+   (пример — «ИИ-следователь»: `?ai=false` + `/analysis`).
 6. Никогда не писать «Коргау» в интерфейсе: только «Поведенческие аудиты» / «Мінез-құлық аудиттері».
    Пути `/api/korgau/*` и маршрут `/korgau` остаются.
 7. Нефункциональных контролов не добавлять: глобального фильтра периода в API нет, кнопок-заглушек не делаем.

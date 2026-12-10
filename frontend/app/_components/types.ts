@@ -1,4 +1,5 @@
 /** Схемы ответов бэкенда, которые использует «Обзор» (и частично «Происшествия»). Сверено с backend/routers/*.py. */
+import type { ForecastPoint } from "@/components/hse";
 
 export type MonthCount = { month: string; count: number };
 
@@ -8,6 +9,10 @@ export type IncidentStats = {
   by_type: Record<string, number>;
   by_org: Record<string, number>;
   by_location: Record<string, number>;
+  /** Топ-8 причин. */
+  by_cause?: Record<string, number>;
+  /** «Открыто» | «Расследуется» | «Закрыто» → количество */
+  by_status?: Record<string, number>;
   monthly_series: MonthCount[];
 };
 
@@ -24,14 +29,7 @@ export type AuditStats = {
   monthly_series: MonthCount[];
 };
 
-export type ForecastPoint = {
-  date: string;
-  actual: number | null;
-  predicted: number | null;
-  lower: number | null;
-  upper: number | null;
-  is_forecast: boolean;
-};
+export type { ForecastPoint };
 
 /** GET /api/incidents/predict?horizon=3|6|12&incident_type= */
 export type PredictResponse = {
@@ -43,20 +41,7 @@ export type PredictResponse = {
 };
 
 /** GET /api/korgau/leading-indicator */
-export type LeadingIndicator = {
-  available: boolean;
-  reason?: string;
-  lag_months?: number;
-  correlation?: number;
-  strength?: string;
-  months_analyzed?: number;
-  episode?: {
-    violations_period: string;
-    violations_growth_pct: number;
-    incidents_period: string;
-    incidents_delta: number;
-  } | null;
-};
+export type { LeadingIndicator } from "@/lib/leading";
 
 export type RiskFactorKey = "severity" | "violations" | "overdue" | "trend";
 
@@ -86,28 +71,7 @@ export type OrgRating = {
 /** GET /api/korgau/ratings */
 export type RatingsResponse = { ratings: OrgRating[] };
 
-export type AlertEvidence = { date: string; category: string; resolved: boolean; status: string };
-
-export type AuditAlert = {
-  /** Срочность сигнала: CRITICAL | HIGH | MEDIUM | LOW */
-  level: string;
-  level_code: string;
-  label: string;
-  org_id: string;
-  org_name: string;
-  message: string;
-  count: number;
-  unresolved_count: number | null;
-  evidence: AlertEvidence[];
-  recommended_action: string;
-  /** Уровень риска организации из рейтинга. */
-  org_risk_level: string | null;
-  org_risk_label: string | null;
-  org_risk_index: number | null;
-};
-
-/** GET /api/korgau/alerts */
-export type AlertsResponse = { alerts: AuditAlert[] };
+export type { AlertEvidence, AlertsResponse, AuditAlert } from "@/lib/alerts";
 
 /** POST /api/briefing/generate?lang= */
 export type BriefingResponse = {

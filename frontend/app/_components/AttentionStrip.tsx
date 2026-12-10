@@ -2,16 +2,15 @@
 
 import { ShieldCheck, TriangleAlert } from "lucide-react";
 
-import { ErrorState, RiskBadge } from "@/components/hse";
+import { ErrorState, PriorityChip, RiskBadge } from "@/components/hse";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/lib/format";
-import { useT } from "@/lib/i18n";
+import { alertMessage, alertPriority, PRIORITIES, type AuditAlert, type Priority } from "@/lib/alerts";
+import { useLocale, useT } from "@/lib/i18n";
 import { normalizeRisk, RISK_LEVELS, riskLabelKey, type RiskLevel } from "@/lib/risk";
 import { cn } from "@/lib/utils";
 
-import { alertMessage, alertPriority, PRIORITIES, type Priority } from "./alert-text";
-import { PriorityChip } from "./PriorityLabel";
-import type { AuditAlert, OrgRating } from "./types";
+import type { OrgRating } from "./types";
 
 type Props = {
   alerts: AuditAlert[] | undefined;
@@ -26,6 +25,7 @@ export function AttentionStrip({ alerts, ratings, loading, error, onRetry }: Pro
   const t = useT("overview");
   const tc = useT();
   const f = useFormat();
+  const { locale } = useLocale();
 
   if (loading) {
     return (
@@ -62,7 +62,7 @@ export function AttentionStrip({ alerts, ratings, loading, error, onRetry }: Pro
   const needsAttention = Boolean(urgent) || riskOrgs.length > 0;
 
   const headline = urgent
-    ? `${urgent.org_name}: ${alertMessage(urgent, t, tc, f)}.`
+    ? `${urgent.org_name}: ${alertMessage(urgent, locale)}.`
     : alerts
       ? t("attention.calmAlerts")
       : null;

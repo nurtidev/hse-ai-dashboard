@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ClipboardCheck } from "lucide-react";
 
-import { ErrorState, KpiStat, RiskBadge } from "@/components/hse";
+import { ErrorState, KpiStat, MeterBar, RiskBadge } from "@/components/hse";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,7 +12,6 @@ import { useFormat } from "@/lib/format";
 import { useT, type ScopedTFunction } from "@/lib/i18n";
 import { normalizeRisk, riskLabelKey } from "@/lib/risk";
 
-import { IndexBar } from "./RatingTable";
 import type { OrgPassport, OrgRating, RiskFactor } from "./types";
 
 const FACTOR_KEYS = ["severity", "violations", "overdue", "trend"] as const;
@@ -60,7 +59,7 @@ export function PassportSheet({
                 <RiskBadge level={org.level} size="md" label={tc(riskLabelKey(level))} />
               </div>
               <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-                <IndexBar value={org.risk_index} level={org.level} className="w-full max-w-60" />
+                <MeterBar value={org.risk_index} level={org.level} className="w-full max-w-60" />
                 <span className="shrink-0">{t("passport.indexCaption")}</span>
               </div>
             </SheetHeader>

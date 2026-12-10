@@ -2,7 +2,16 @@
 
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, ReferenceArea, XAxis, YAxis } from "recharts";
 
-import { ChartCard, EmptyState, ErrorState, LegendItem, SectionCard, StatusBadge, type Status } from "@/components/hse";
+import {
+  BarListCard,
+  ChartCard,
+  EmptyState,
+  ErrorState,
+  LegendItem,
+  SectionCard,
+  StatusBadge,
+  type Status,
+} from "@/components/hse";
 import { ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -19,6 +28,8 @@ import {
 import { useFormat } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+import { leadingStrength } from "@/lib/leading";
 
 import { currentMonthKey, fullMonths, shiftMonth, statusFromApi, type LeadingIndicator } from "./types";
 
@@ -67,7 +78,7 @@ export function ViolationsDynamicsChart({
       legend={
         <>
           <LegendItem color={CHART.neutral} area label={tc("common.word.violations")} />
-          {hasIncomplete ? <HatchLegend label={tc("common.chart.incompleteMonth")} /> : null}
+          {hasIncomplete ? <LegendItem hatched label={tc("common.chart.incompleteMonth")} /> : null}
         </>
       }
     >
@@ -98,17 +109,6 @@ export function ViolationsDynamicsChart({
         </Bar>
       </BarChart>
     </ChartCard>
-  );
-}
-
-function HatchLegend({ label }: { label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <svg aria-hidden="true" width="14" height="10" className="rounded-[2px] border border-dashed border-chart-axis">
-        <rect width="14" height="10" fill={`url(#${HATCH_PATTERN_ID})`} />
-      </svg>
-      {label}
-    </span>
   );
 }
 
@@ -229,54 +229,17 @@ export function CategoryBarsCard({
   className?: string;
 }) {
   const t = useT("audits");
-  const f = useFormat();
-  const rows = Object.entries(byCategory ?? {}).sort((a, b) => b[1] - a[1]);
-  const max = rows[0]?.[1] ?? 0;
-  const total = rows.reduce((a, [, v]) => a + v, 0);
-
-  let body;
-  if (loading) {
-    body = (
-      <div aria-busy="true" className="flex flex-col gap-3.5">
-        {[90, 70, 60, 50, 45, 40, 35].map((w, i) => (
-          <div key={i} className="flex flex-col gap-1.5">
-            <Skeleton className="h-3.5 w-32" />
-            <Skeleton className="h-2 rounded-full" style={{ width: `${w}%` }} />
-          </div>
-        ))}
-      </div>
-    );
-  } else if (error) {
-    body = <ErrorState compact error={error} onRetry={onRetry} />;
-  } else if (!rows.length) {
-    body = <EmptyState compact />;
-  } else {
-    body = (
-      <ul className="flex flex-col gap-3">
-        {rows.map(([name, count]) => (
-          <li key={name} className="flex flex-col gap-1.5">
-            <div className="flex items-baseline justify-between gap-3 text-[13px]">
-              <span className="min-w-0 truncate">{name}</span>
-              <span className="shrink-0 tabular-nums">
-                <span className="font-medium">{f.number(count)}</span>
-                <span className="ml-2 inline-block w-9 text-right text-xs text-muted-foreground">
-                  {f.percent((count / total) * 100)}
-                </span>
-              </span>
-            </div>
-            <div className="h-2 rounded-full bg-muted" aria-hidden="true">
-              <div className="h-full rounded-full bg-chart-5" style={{ width: `${(count / max) * 100}%` }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
+  const items = Object.entries(byCategory ?? {}).map(([name, count]) => ({ key: name, label: name, value: count }));
   return (
-    <SectionCard title={t("categories.title")} description={t("categories.subtitle")} className={className}>
-      {body}
-    </SectionCard>
+    <BarListCard
+      className={className}
+      title={t("categories.title")}
+      description={t("categories.subtitle")}
+      items={items}
+      loading={loading}
+      error={error}
+      onRetry={onRetry}
+    />
   );
 }
 
@@ -326,26 +289,20 @@ export function LeadingIndicatorChart({
     incidents: { label: t("leading.incidentsShifted", { lag: lagText }), color: CHART.brand },
   } satisfies ChartConfig;
 
-  const strengthKey = !available
-    ? "weak"
-    : indicator.correlation >= 0.5
-      ? "strong"
-      : indicator.correlation >= 0.3
-        ? "moderate"
-        : "weak";
+  const strengthKey = available ? leadingStrength(indicator) : "weak";
 
   const description = available
     ? t("leading.subtitle", {
         lag: lagText,
-        r: f.number(indicator.correlation, { decimals: 2 }),
-        strength: t(`leading.strength.${strengthKey}`),
+        r: f.number(indicator.correlation, { decimals: 2, minDecimals: 2 }),
+        strength: tc(`common.leading.strength.${strengthKey}`),
         months: tc("common.count.months", { count: indicator.months_analyzed }),
       })
     : undefined;
 
   if (!loading && !error && indicator && !available) {
     return (
-      <SectionCard title={t("leading.title")} className={className}>
+      <SectionCard title={tc("common.leading.title")} className={className}>
         <EmptyState compact description={t("leading.unavailable")} />
       </SectionCard>
     );
@@ -354,7 +311,7 @@ export function LeadingIndicatorChart({
   return (
     <ChartCard
       className={className}
-      title={t("leading.title")}
+      title={tc("common.leading.title")}
       description={description}
       config={config}
       height={280}

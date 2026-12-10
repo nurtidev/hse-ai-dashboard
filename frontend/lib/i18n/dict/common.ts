@@ -57,6 +57,56 @@ export default defineDict({
     "word.and": "и",
     "word.of": "из",
 
+    // Слова для таблиц и карточек
+    "word.cause": "Причина",
+    "word.status": "Статус",
+    "word.location": "Место",
+    "word.description": "Описание",
+    "share.ofTotal": "{pct} от всех",
+
+    // Приоритет сигнала (срочность реакции — не уровень риска организации)
+    "priority.label": "Приоритет: {level}",
+    "priority.critical": "критический",
+    "priority.high": "высокий",
+    "priority.medium": "средний",
+    "priority.low": "низкий",
+    "priority.chip.critical": "Критический",
+    "priority.chip.high": "Высокий",
+    "priority.chip.medium": "Средний",
+    "priority.chip.low": "Низкий",
+
+    // Сигналы аудитов: текст по правилу (lib/alerts.ts)
+    "alert.msg.spike": "{violations} за 30 дней — в {ratio} раза больше обычного ({norm} в месяц)",
+    "alert.msg.spikeNew": "{violations} за 30 дней, хотя в прошлом году нарушений не было",
+    "alert.msg.repeat": {
+      one: "Нарушения «{category}» повторились {count} раз за {days} дней",
+      few: "Нарушения «{category}» повторились {count} раза за {days} дней",
+      many: "Нарушения «{category}» повторились {count} раз за {days} дней",
+      other: "Нарушения «{category}» повторились {count} раза за {days} дней",
+    },
+    "alert.msg.growth": "Рост нарушений на {pct} к тому же периоду прошлого года",
+    "alert.msg.improvement": "Снижение нарушений на {pct} к тому же периоду прошлого года",
+    "alert.action.spike": "Назначить внеплановую проверку организации в течение 3 рабочих дней",
+    "alert.action.repeat": "Провести целевой инструктаж по теме «{category}» до конца недели и проконтролировать устранение",
+    "alert.action.growth": "Усилить плановый аудит: чаще проводить проверки в ближайшие 30 дней",
+    "alert.action.improvement": "Задокументировать лучшие практики и поделиться с другими организациями",
+    "alert.action": "Рекомендуемое действие",
+    "alert.orgRisk": "Уровень риска организации",
+    "alert.unresolved": "Не устранено: {count} из {total}",
+
+    // Опережающий индикатор (lib/leading.ts)
+    "leading.title": "Опережающий индикатор",
+    "leading.strength.strong": "сильная",
+    "leading.strength.moderate": "умеренная",
+    "leading.strength.weak": "слабая",
+    "leading.episode":
+      "Пример из ваших данных: за {vperiod} нарушения выросли на {pct}, а за {iperiod} происшествий было на {delta} больше обычного.",
+    "leading.episodeNoDelta":
+      "Пример из ваших данных: за {vperiod} нарушения выросли на {pct}, а за {iperiod} выросли и происшествия.",
+
+    // Индекс риска
+    "risk.median": "Медиана — 50",
+
     // Единицы и счётные формы
     "unit.percent": "%",
     "unit.tenge": "₸",
@@ -204,6 +254,46 @@ export default defineDict({
     "word.no": "Жоқ",
     "word.and": "және",
     "word.of": "ішінен",
+
+    "word.cause": "Себебі",
+    "word.status": "Мәртебесі",
+    "word.location": "Орны",
+    "word.description": "Сипаттамасы",
+    "share.ofTotal": "барлығының {pct}",
+
+    "priority.label": "Басымдығы: {level}",
+    "priority.critical": "сыни",
+    "priority.high": "жоғары",
+    "priority.medium": "орташа",
+    "priority.low": "төмен",
+    "priority.chip.critical": "Сыни",
+    "priority.chip.high": "Жоғары",
+    "priority.chip.medium": "Орташа",
+    "priority.chip.low": "Төмен",
+
+    "alert.msg.spike": "30 күнде {violations} — әдеттегіден {ratio} есе көп (айына {norm})",
+    "alert.msg.spikeNew": "30 күнде {violations}, ал өткен жылы бұзушылықтар болмаған",
+    "alert.msg.repeat": { other: "«{category}» бұзушылықтары {days} күнде {count} рет қайталанды" },
+    "alert.msg.growth": "Бұзушылықтар өткен жылдың сол кезеңімен салыстырғанда {pct}-ға өсті",
+    "alert.msg.improvement": "Бұзушылықтар өткен жылдың сол кезеңімен салыстырғанда {pct}-ға азайды",
+    "alert.action.spike": "3 жұмыс күні ішінде ұйымға жоспардан тыс тексеру тағайындау",
+    "alert.action.repeat": "Апта соңына дейін «{category}» тақырыбы бойынша нысаналы нұсқама өткізіп, жойылуын бақылау",
+    "alert.action.growth": "Жоспарлы аудитті күшейту: алдағы 30 күнде тексерулерді жиілету",
+    "alert.action.improvement": "Үздік тәжірибелерді құжаттап, басқа ұйымдармен бөлісу",
+    "alert.action": "Ұсынылатын әрекет",
+    "alert.orgRisk": "Ұйымның тәуекел деңгейі",
+    "alert.unresolved": "Жойылмаған: {total} ішінен {count}",
+
+    "leading.title": "Озық индикатор",
+    "leading.strength.strong": "күшті",
+    "leading.strength.moderate": "орташа",
+    "leading.strength.weak": "әлсіз",
+    "leading.episode":
+      "Сіздің деректеріңізден мысал: {vperiod} аралығында бұзушылықтар {pct}-ға өсті, ал {iperiod} аралығында оқиғалар әдеттегіден {delta} артық болды.",
+    "leading.episodeNoDelta":
+      "Сіздің деректеріңізден мысал: {vperiod} аралығында бұзушылықтар {pct}-ға өсті, содан кейін {iperiod} аралығында оқиғалар көбейді.",
+
+    "risk.median": "Медиана — 50",
 
     "unit.percent": "%",
     "unit.tenge": "₸",

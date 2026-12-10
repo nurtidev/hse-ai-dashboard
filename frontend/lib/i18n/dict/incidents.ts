@@ -50,15 +50,18 @@ export default defineDict({
     "byOrg.description": "Семь организаций с наибольшим числом происшествий",
     "byLocation.title": "По местам",
     "byLocation.description": "Семь участков с наибольшим числом происшествий",
-    "share": "{pct} от всех",
+    "byCause.title": "Главные причины",
+    "byCause.description": "Восемь причин, которые встречаются чаще всего",
 
     // Таблица
-    "table.title": "Последние тяжёлые происшествия",
-    "table.description": "Несчастные случаи, аварии, пожары, ДТП и экологические нарушения с учётом фильтров",
-    "table.col.location": "Место",
-    "table.col.description": "Описание",
+    "table.title": "Последние происшествия",
+    "table.description": "Все типы с учётом фильтров, новые сверху",
+    "table.shown": "Показаны последние {shown} из {total}",
     "table.investigate": "ИИ-следователь",
-    "table.empty": "Тяжёлых происшествий с такими фильтрами нет.",
+    "table.empty": "Происшествий с такими фильтрами нет.",
+    "status.open": "Открыто",
+    "status.investigating": "Расследуется",
+    "status.closed": "Закрыто",
 
     // ИИ-классификация
     "classify.title": "ИИ-классификация происшествия",
@@ -142,14 +145,17 @@ export default defineDict({
     "byOrg.description": "Оқиғалары ең көп жеті ұйым",
     "byLocation.title": "Орындар бойынша",
     "byLocation.description": "Оқиғалары ең көп жеті учаске",
-    "share": "барлығының {pct}",
+    "byCause.title": "Негізгі себептер",
+    "byCause.description": "Ең жиі кездесетін сегіз себеп",
 
-    "table.title": "Соңғы ауыр оқиғалар",
-    "table.description": "Сүзгілерді ескере отырып: жазатайым оқиғалар, апаттар, өрттер, ЖКО және экологиялық бұзушылықтар",
-    "table.col.location": "Орны",
-    "table.col.description": "Сипаттамасы",
+    "table.title": "Соңғы оқиғалар",
+    "table.description": "Сүзгілерді ескере отырып барлық түрлер, жаңалары жоғарыда",
+    "table.shown": "{total} ішінен соңғы {shown} көрсетілген",
     "table.investigate": "ЖИ-тергеуші",
-    "table.empty": "Мұндай сүзгілермен ауыр оқиғалар жоқ.",
+    "table.empty": "Мұндай сүзгілермен оқиғалар жоқ.",
+    "status.open": "Ашық",
+    "status.investigating": "Тергелуде",
+    "status.closed": "Жабық",
 
     "classify.title": "Оқиғаны ЖИ арқылы жіктеу",
     "classify.description":

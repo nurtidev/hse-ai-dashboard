@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Printer, RefreshCw, Sparkles, X } from "lucide-react";
 
-import { ErrorState, Markdown, PageHeader, RiskBadge } from "@/components/hse";
+import { ErrorState, Markdown, MeterBar, PageHeader, PriorityLabel, RiskBadge } from "@/components/hse";
 import { useDataSource } from "@/components/shell/DataSourceProvider";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { alertAction, alertMessage, alertPriority, isUrgent, sortByPriority, type AuditAlert } from "@/lib/alerts";
 import { apiPost, useApi, withQuery } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { useLocale, useT } from "@/lib/i18n";
-import { normalizeRisk, riskLabelKey, riskRank } from "@/lib/risk";
+import { leadingEpisodeText, leadingStrength, type LeadingIndicator } from "@/lib/leading";
+import { normalizeRisk, riskLabelKey } from "@/lib/risk";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -41,54 +43,9 @@ type Rating = {
   level: string;
 };
 
-type Alert = {
-  level: string;
-  org_id: string;
-  org_name: string;
-  message: string;
-  recommended_action: string;
-  org_risk_level?: string | null;
-  org_risk_index?: number | null;
-};
-
-type LeadingIndicator =
-  | { available: false; reason?: string }
-  | {
-      available: true;
-      lag_months: number;
-      correlation: number;
-      strength: string;
-      months_analyzed: number;
-      episode: {
-        violations_period: string;
-        violations_growth_pct: number;
-        incidents_period: string;
-        incidents_delta: number;
-      } | null;
-    };
-
 type Briefing = { briefing: string; period: string };
 
-const STRENGTH: Record<string, "strong" | "moderate" | "weak"> = {
-  "сильная": "strong",
-  "умеренная": "moderate",
-  "слабая": "weak",
-};
-
 const MAX_ALERTS = 6;
-
-/**
- * Печать: скрываем сайдбар и верхнюю панель каркаса через :has() — без правки общих файлов.
- * Классы статичные, чтобы Tailwind их увидел.
- */
-const PRINT_SHELL = cn(
-  "print:[body:has(&)_[data-slot=sidebar]]:hidden",
-  "print:[body:has(&)_[data-slot=sidebar-inset]>header]:hidden",
-  "print:[body:has(&)_[data-slot=sidebar-inset]]:bg-transparent",
-  "print:[body:has(&)]:bg-transparent",
-  "print:[body:has(&)_#main>div]:max-w-none",
-  "print:[body:has(&)_#main>div]:p-0",
-);
 
 export default function ReportPage() {
   const t = useT("report");
@@ -99,32 +56,12 @@ export default function ReportPage() {
 
   const kpi = useApi<KpiResponse>(withQuery("/api/kpi/", { reduction_pct: 20 }));
   const ratings = useApi<{ ratings: Rating[] }>("/api/korgau/ratings");
-  const alerts = useApi<{ alerts: Alert[] }>("/api/korgau/alerts");
+  const alerts = useApi<{ alerts: AuditAlert[] }>("/api/korgau/alerts");
   const leading = useApi<LeadingIndicator>("/api/korgau/leading-indicator");
 
   const [briefing, setBriefing] = useState<Briefing | null>(null);
   const [briefingBusy, setBriefingBusy] = useState(false);
   const [briefingError, setBriefingError] = useState<unknown>(null);
-
-  // Печать в тёмной теме: на время печати переключаем документ на светлые токены.
-  useEffect(() => {
-    const root = document.documentElement;
-    let wasDark = false;
-    const before = () => {
-      wasDark = root.classList.contains("dark");
-      if (wasDark) root.classList.remove("dark");
-    };
-    const after = () => {
-      if (wasDark) root.classList.add("dark");
-      wasDark = false;
-    };
-    window.addEventListener("beforeprint", before);
-    window.addEventListener("afterprint", after);
-    return () => {
-      window.removeEventListener("beforeprint", before);
-      window.removeEventListener("afterprint", after);
-    };
-  }, []);
 
   async function generateBriefing() {
     setBriefingBusy(true);
@@ -140,13 +77,8 @@ export default function ReportPage() {
   }
 
   const ratingRows = ratings.data?.ratings ?? [];
-  const alertRows = [...(alerts.data?.alerts ?? [])].sort(
-    (a, b) => riskRank(normalizeRisk(a.level)) - riskRank(normalizeRisk(b.level)),
-  );
-  const urgent = alertRows.filter((a) => {
-    const lvl = normalizeRisk(a.level);
-    return lvl === "critical" || lvl === "high";
-  }).length;
+  const alertRows = sortByPriority(alerts.data?.alerts ?? []);
+  const urgent = alertRows.filter(isUrgent).length;
   const violations = ratingRows.reduce((s, r) => s + r.total_violations, 0);
   const overdue = ratingRows.reduce((s, r) => s + r.overdue_count, 0);
 
@@ -155,8 +87,7 @@ export default function ReportPage() {
   const period = kpi.data?.period;
 
   return (
-    <div className={cn("flex flex-col gap-5 print:gap-0", PRINT_SHELL)}>
-      <style>{"@media print { @page { size: A4; margin: 14mm 12mm; } }"}</style>
+    <div className="flex flex-col gap-5 print:gap-0">
 
       <PageHeader
         className="print:hidden"
@@ -184,7 +115,6 @@ export default function ReportPage() {
         className={cn(
           "mx-auto w-full max-w-[210mm] rounded-lg border bg-card px-6 py-8 text-card-foreground shadow-xs sm:px-12 sm:py-10",
           "print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none",
-          "[print-color-adjust:exact]",
         )}
       >
         {/* Шапка */}
@@ -263,7 +193,7 @@ export default function ReportPage() {
                     <tr className="border-b text-left text-xs text-muted-foreground">
                       <th scope="col" className="py-2 pr-3 font-medium">{t("rating.rank")}</th>
                       <th scope="col" className="py-2 pr-3 font-medium">{tc("common.word.organization")}</th>
-                      <th scope="col" className="py-2 pr-3 text-right font-medium">{t("rating.index")}</th>
+                      <th scope="col" className="py-2 pr-3 text-right font-medium">{tc("common.risk.index")}</th>
                       <th scope="col" className="py-2 pr-3 font-medium">{tc("common.risk.level")}</th>
                       <th scope="col" className="py-2 pr-3 text-right font-medium">{t("rating.incidents")}</th>
                       <th scope="col" className="py-2 pr-3 text-right font-medium">{t("rating.violations")}</th>
@@ -279,7 +209,10 @@ export default function ReportPage() {
                           <td className="py-2 pr-3 text-muted-foreground tabular-nums">{i + 1}</td>
                           <td className="py-2 pr-3 font-medium">{r.org_name}</td>
                           <td className="py-2 pr-3 text-right font-semibold tabular-nums">
-                            {f.number(r.risk_index, { decimals: 0 })}
+                            <span className="inline-flex items-center justify-end gap-2.5">
+                              {f.number(r.risk_index, { decimals: 1, minDecimals: 1 })}
+                              <MeterBar value={r.risk_index} level={r.level} className="w-12" />
+                            </span>
                           </td>
                           <td className="py-2 pr-3">
                             <RiskBadge level={r.level ?? r.risk_index} />
@@ -316,27 +249,27 @@ export default function ReportPage() {
               <>
                 <ul className="flex flex-col divide-y divide-border-subtle rounded-lg border">
                   {alertRows.slice(0, MAX_ALERTS).map((a, i) => {
-                    const prio = normalizeRisk(a.level);
                     const orgRisk = normalizeRisk(a.org_risk_level ?? a.org_risk_index);
+                    const action = alertAction(a, locale);
                     return (
                       <li key={`${a.org_id}-${i}`} className="flex flex-col gap-1.5 px-4 py-3 break-inside-avoid">
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <RiskBadge level={a.level} label={t("alerts.priority", { level: tc(riskLabelKey(prio)) })} />
-                          <span className="text-[13px] font-semibold">{a.org_name}</span>
-                          {orgRisk ? (
-                            <RiskBadge
-                              variant="dot"
-                              level={orgRisk}
-                              label={t("alerts.orgRisk", { level: tc(riskLabelKey(orgRisk)).toLowerCase() })}
-                              className="text-xs text-muted-foreground"
-                            />
-                          ) : null}
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className="text-[13px] font-semibold">{a.org_name}</span>
+                            {orgRisk ? (
+                              <span title={tc("common.alert.orgRisk")} className="inline-flex">
+                                <span className="sr-only">{tc("common.alert.orgRisk")}: </span>
+                                <RiskBadge level={orgRisk} label={tc(riskLabelKey(orgRisk))} />
+                              </span>
+                            ) : null}
+                          </div>
+                          <PriorityLabel priority={alertPriority(a)} />
                         </div>
-                        <div className="text-[13px]">{a.message}</div>
-                        {a.recommended_action ? (
+                        <div className="text-[13px]">{alertMessage(a, locale)}</div>
+                        {action ? (
                           <div className="text-[13px] text-muted-foreground">
-                            <span className="font-medium text-foreground">{t("alerts.action")}: </span>
-                            {a.recommended_action}
+                            <span className="font-medium text-foreground">{tc("common.alert.action")}: </span>
+                            {action}
                           </div>
                         ) : null}
                       </li>
@@ -354,7 +287,7 @@ export default function ReportPage() {
 
           <div className="grid gap-8 sm:grid-cols-2 print:grid-cols-2">
             {/* Опережающий индикатор */}
-            <DocSection title={t("leading.title")}>
+            <DocSection title={tc("common.leading.title")}>
               {leading.error ? (
                 <ErrorState compact error={leading.error} onRetry={leading.refetch} />
               ) : !leading.data ? (
@@ -369,27 +302,12 @@ export default function ReportPage() {
                   <p className="text-muted-foreground tabular-nums">
                     {t("leading.stats", {
                       r: f.number(leading.data.correlation, { decimals: 2, minDecimals: 2 }),
-                      strength: STRENGTH[leading.data.strength]
-                        ? t(`leading.strength.${STRENGTH[leading.data.strength]}`)
-                        : leading.data.strength,
+                      strength: tc(`common.leading.strength.${leadingStrength(leading.data)}`),
                       months: tc("common.count.months", { count: leading.data.months_analyzed }),
                     })}
                   </p>
-                  {leading.data.episode ? (
-                    <p className="text-muted-foreground tabular-nums">
-                      {locale === "ru"
-                        ? t("leading.episode", {
-                            vPeriod: leading.data.episode.violations_period,
-                            iPeriod: leading.data.episode.incidents_period,
-                            growth: f.percent(leading.data.episode.violations_growth_pct),
-                            delta: f.number(leading.data.episode.incidents_delta),
-                          })
-                        : t("leading.episodeShort", {
-                            growth: f.percent(leading.data.episode.violations_growth_pct),
-                            lag: tc("common.count.months", { count: leading.data.lag_months }),
-                            delta: f.number(leading.data.episode.incidents_delta),
-                          })}
-                    </p>
+                  {leadingEpisodeText(leading.data.episode, locale) ? (
+                    <p className="text-muted-foreground tabular-nums">{leadingEpisodeText(leading.data.episode, locale)}</p>
                   ) : null}
                 </div>
               )}

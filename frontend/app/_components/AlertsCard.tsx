@@ -3,16 +3,14 @@
 import { useState } from "react";
 import { ArrowRight, BellOff } from "lucide-react";
 
-import { EmptyState, ErrorState, RiskBadge, SectionCard } from "@/components/hse";
+import { EmptyState, ErrorState, PriorityLabel, RiskBadge, SectionCard } from "@/components/hse";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFormat } from "@/lib/format";
-import { useT } from "@/lib/i18n";
+import { alertAction, alertMessage, alertPriority, type AuditAlert } from "@/lib/alerts";
+import { useLocale, useT } from "@/lib/i18n";
 import { normalizeRisk, riskLabelKey } from "@/lib/risk";
 
-import { alertAction, alertMessage, alertPriority } from "./alert-text";
-import { PriorityLabel } from "./PriorityLabel";
-import type { AuditAlert } from "./types";
 
 const VISIBLE = 3;
 
@@ -29,6 +27,7 @@ export function AlertsCard({ alerts, loading, error, onRetry, className }: Props
   const t = useT("overview");
   const tc = useT();
   const f = useFormat();
+  const { locale } = useLocale();
   const [expanded, setExpanded] = useState(false);
 
   const list = alerts ?? [];
@@ -75,22 +74,25 @@ export function AlertsCard({ alerts, loading, error, onRetry, className }: Props
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="truncate text-sm font-semibold">{a.org_name}</span>
                     {orgLevel ? (
-                      <span title={`${t("alerts.orgRisk")}: ${tc(riskLabelKey(orgLevel))}`} className="inline-flex">
-                        <span className="sr-only">{t("alerts.orgRisk")}: </span>
+                      <span title={`${tc("common.alert.orgRisk")}: ${tc(riskLabelKey(orgLevel))}`} className="inline-flex">
+                        <span className="sr-only">{tc("common.alert.orgRisk")}: </span>
                         <RiskBadge level={orgLevel} />
                       </span>
                     ) : null}
                   </div>
                   <PriorityLabel priority={alertPriority(a)} />
                 </div>
-                <p className="text-[13px] leading-snug text-foreground">{alertMessage(a, t, tc, f)}</p>
+                <p className="text-[13px] leading-snug text-foreground">{alertMessage(a, locale)}</p>
                 <p className="flex items-start gap-1.5 text-[13px] leading-snug text-muted-foreground">
                   <ArrowRight aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                  <span>{alertAction(a, t)}</span>
+                  <span>
+                    <span className="sr-only">{tc("common.alert.action")}: </span>
+                    {alertAction(a, locale)}
+                  </span>
                 </p>
                 {a.unresolved_count != null && a.unresolved_count > 0 ? (
                   <p className="text-xs font-medium text-destructive tabular-nums">
-                    {t("alerts.unresolved", { count: f.number(a.unresolved_count), total: f.number(a.count) })}
+                    {tc("common.alert.unresolved", { count: f.number(a.unresolved_count), total: f.number(a.count) })}
                   </p>
                 ) : null}
               </li>

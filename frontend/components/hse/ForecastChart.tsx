@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { CartesianGrid, ComposedChart, XAxis, YAxis } from "recharts";
 
-import { ChartCard, LegendItem } from "@/components/hse";
 import { ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import {
   bridgeForecast,
@@ -11,17 +10,26 @@ import {
   chartMargins,
   forecastSeries,
   gridProps,
-  HATCH_PATTERN_ID,
   incompleteMonthArea,
   tooltipProps,
   xAxisProps,
   yAxisProps,
 } from "@/lib/chart";
+import { shiftMonth } from "@/lib/dates";
 import { useFormat } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 
-import { shiftMonth } from "./dates";
-import type { ForecastPoint } from "./types";
+import { ChartCard, LegendItem } from "./ChartCard";
+
+/** Точка GET /api/incidents/predict → series[]. */
+export type ForecastPoint = {
+  date: string;
+  actual: number | null;
+  predicted: number | null;
+  lower: number | null;
+  upper: number | null;
+  is_forecast: boolean;
+};
 
 export type ForecastRow = {
   date: string;
@@ -64,7 +72,7 @@ export function forecastRows(
   return bridgeForecast(rows.slice(start), { actualKey: "actual", forecastKey: "predicted", lowerKey: "lower", upperKey: "upper" });
 }
 
-type Props = {
+export type ForecastChartProps = {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -95,7 +103,7 @@ export function ForecastChart({
   ariaLabel,
   className,
   actualOnly,
-}: Props) {
+}: ForecastChartProps) {
   const tc = useT();
   const f = useFormat();
 
@@ -134,7 +142,7 @@ export function ForecastChart({
               <LegendItem color={CHART.band} area label={tc("common.chart.interval")} />
             </>
           ) : null}
-          {hatch ? <HatchLegend label={tc("common.chart.incompleteMonth")} /> : null}
+          {hatch ? <LegendItem hatched label={tc("common.chart.incompleteMonth")} /> : null}
         </>
       }
     >
@@ -155,17 +163,5 @@ export function ForecastChart({
         })}
       </ComposedChart>
     </ChartCard>
-  );
-}
-
-/** Элемент легенды «Месяц не завершён» со штриховкой (узор из ChartDefs в каркасе). */
-export function HatchLegend({ label }: { label: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <svg aria-hidden="true" width="14" height="10" className="rounded-[2px] border border-border">
-        <rect width="14" height="10" fill={`url(#${HATCH_PATTERN_ID})`} />
-      </svg>
-      {label}
-    </span>
   );
 }

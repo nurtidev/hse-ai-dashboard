@@ -174,6 +174,30 @@ export function formatMonth(
   return `${MONTHS_SHORT[locale][i]} ${d.getFullYear()}`;
 }
 
+/**
+ * Диапазон месяцев "YYYY-MM" для подписей периодов («февраль–март 2025»).
+ * ru: «февраль 2025», «февраль–март 2025», «декабрь 2025 – январь 2026»;
+ * kk: «2025 ж. ақпан», «2025 ж. ақпан–наурыз», «2025 ж. желтоқсан – 2026 ж. қаңтар».
+ */
+export function formatMonthRange(
+  locale: Locale,
+  from: DateInput | null | undefined,
+  to: DateInput | null | undefined,
+): string {
+  const a = parseDate(from);
+  const b = parseDate(to ?? from);
+  if (!a || !b) return DASH;
+  const name = (d: Date) => MONTHS_LONG[locale][d.getMonth()];
+  const sameYear = a.getFullYear() === b.getFullYear();
+  if (sameYear && a.getMonth() === b.getMonth()) return formatMonth(locale, a, "long");
+  if (sameYear) {
+    return locale === "kk"
+      ? `${a.getFullYear()} ж. ${name(a)}–${name(b)}`
+      : `${name(a)}–${name(b)} ${a.getFullYear()}`;
+  }
+  return `${formatMonth(locale, a, "long")} – ${formatMonth(locale, b, "long")}`;
+}
+
 /** Название месяца по номеру 1–12. */
 export function monthName(locale: Locale, month1to12: number, style: "short" | "long" = "long"): string {
   const table = style === "short" ? MONTHS_SHORT : MONTHS_LONG;
@@ -194,6 +218,7 @@ export function useFormat() {
       dateTime: (v: DateInput | null | undefined) => formatDateTime(locale, v),
       month: (v: DateInput | null | undefined, style?: Parameters<typeof formatMonth>[2]) =>
         formatMonth(locale, v, style),
+      monthRange: (from: DateInput | null | undefined, to?: DateInput | null) => formatMonthRange(locale, from, to),
       monthName: (m: number, style?: "short" | "long") => monthName(locale, m, style),
     }),
     [locale],

@@ -26,6 +26,8 @@ export type EmptyStateProps = {
 
 export function EmptyState({ title, description, icon: Icon = Inbox, action, compact, className }: EmptyStateProps) {
   const t = useT();
+  // undefined — общий текст; пустая строка или null — без описания.
+  const desc = description === undefined ? t("common.empty.description") : description;
   return (
     <div
       className={cn(
@@ -38,7 +40,7 @@ export function EmptyState({ title, description, icon: Icon = Inbox, action, com
         <Icon aria-hidden="true" className="size-[18px]" />
       </div>
       <div className="text-sm font-medium">{title ?? t("common.empty.title")}</div>
-      <div className="max-w-sm text-[13px] text-muted-foreground">{description ?? t("common.empty.description")}</div>
+      {desc ? <div className="max-w-sm text-[13px] text-muted-foreground">{desc}</div> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );
@@ -92,13 +94,17 @@ export function ErrorState({ error, title, description, onRetry, compact, classN
 /* Скелетоны                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Ряд KPI-карточек во время загрузки. */
+/** Сетка ряда KPI по числу карточек: 3, 4 или 5 колонок на широком экране. */
+export function kpiGridClass(count: number): string {
+  if (count >= 5) return "grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
+  if (count === 4) return "grid gap-3 sm:grid-cols-2 xl:grid-cols-4";
+  return "grid gap-3 sm:grid-cols-2 xl:grid-cols-3";
+}
+
+/** Ряд KPI-карточек во время загрузки. Сетка совпадает с kpiGridClass(count). */
 export function KpiRowSkeleton({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <div
-      aria-busy="true"
-      className={cn("grid gap-3 sm:grid-cols-2", count >= 4 ? "xl:grid-cols-4" : "xl:grid-cols-3", className)}
-    >
+    <div aria-busy="true" className={cn(kpiGridClass(count), className)}>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-4 shadow-xs">
           <Skeleton className="h-3 w-28" />

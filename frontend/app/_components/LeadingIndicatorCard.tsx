@@ -12,9 +12,10 @@ import { CHART, gridProps, noAnimation, tooltipProps, xAxisProps, yAxisProps } f
 import { useFormat } from "@/lib/format";
 import { useLocale, useT } from "@/lib/i18n";
 
-import { parseRuPeriod, periodPhrase, type MonthRange } from "./alert-text";
-import { shiftMonth } from "./dates";
-import type { LeadingIndicator, MonthCount } from "./types";
+import { shiftMonth } from "@/lib/dates";
+import { episodeRanges, leadingEpisodeText, leadingStrength, type LeadingIndicator, type MonthRange } from "@/lib/leading";
+
+import type { MonthCount } from "./types";
 
 type Props = {
   data: LeadingIndicator | undefined;
@@ -43,9 +44,12 @@ export function LeadingIndicatorCard({ data, incidents, violations, incompleteMo
   const { locale } = useLocale();
   const [shifted, setShifted] = useState(false);
 
-  const lag = data?.lag_months ?? 0;
-  const r = data?.correlation ?? 0;
-  const strong = Boolean(data?.available) && r >= 0.3;
+  const ok = data?.available ? data : null;
+  const lag = ok?.lag_months ?? 0;
+  const r = ok?.correlation ?? 0;
+  const strength = leadingStrength(ok ?? undefined);
+  // Показываем вывод и эпизод при сильной или умеренной связи.
+  const strong = Boolean(ok) && strength !== "weak";
   const lagText = `${f.number(lag)}\u00a0${tc("common.unit.months")}`;
 
   const rows = useMemo(() => {
@@ -67,9 +71,10 @@ export function LeadingIndicatorCard({ data, incidents, violations, incompleteMo
       }));
   }, [incidents, violations, incompleteMonth, lag]);
 
-  const episode = data?.episode ?? null;
-  const vRange = episode ? parseRuPeriod(episode.violations_period) : null;
-  const iRange = episode ? parseRuPeriod(episode.incidents_period) : null;
+  const episode = ok?.episode ?? null;
+  const ranges = episodeRanges(episode);
+  const vRange = ranges?.violations ?? null;
+  const iRange = ranges?.incidents ?? null;
   const inRange = (rg: MonthRange | null) =>
     rg && rows.length && rg.from >= rows[0].month && rg.to <= rows[rows.length - 1].month ? widen(rg) : null;
   const vArea = inRange(vRange);
@@ -89,18 +94,10 @@ export function LeadingIndicatorCard({ data, incidents, violations, incompleteMo
   } else if (data && strong) {
     headline = t("leading.headline", {
       lag: lagText,
-      strength: t(r >= 0.5 ? "leading.strength.strong" : "leading.strength.moderate"),
+      strength: tc(`common.leading.strength.${strength}`),
       r: f.number(r, { decimals: 2, minDecimals: 2 }),
     });
-    if (episode) {
-      const vars = {
-        vperiod: periodPhrase(locale, episode.violations_period, vRange),
-        iperiod: periodPhrase(locale, episode.incidents_period, iRange),
-        pct: f.percent(episode.violations_growth_pct),
-        delta: f.number(episode.incidents_delta),
-      };
-      detail = episode.incidents_delta > 0 ? t("leading.episode", vars) : t("leading.episodeNoDelta", vars);
-    }
+    detail = leadingEpisodeText(episode, locale);
   } else if (data) {
     detail = t("leading.weak", { r: f.number(r, { decimals: 2, minDecimals: 2 }) });
   }
@@ -109,7 +106,7 @@ export function LeadingIndicatorCard({ data, incidents, violations, incompleteMo
 
   return (
     <SectionCard
-      title={t("leading.title")}
+      title={tc("common.leading.title")}
       actions={
         strong && showChart ? (
           <Button variant={shifted ? "secondary" : "outline"} size="sm" aria-pressed={shifted} onClick={() => setShifted((s) => !s)}>
@@ -136,17 +133,17 @@ export function LeadingIndicatorCard({ data, incidents, violations, incompleteMo
               {headline ? <p className="text-[15px] leading-snug font-medium text-foreground">{headline}</p> : null}
               {detail ? <p className="text-[13px] leading-relaxed text-muted-foreground">{detail}</p> : null}
             </div>
-            {data?.available ? (
+            {ok ? (
               <dl className="grid shrink-0 grid-cols-3 divide-x rounded-lg border">
                 <Stat label={t("leading.stat.lag")} value={lagText} />
                 <Stat
                   label={t("leading.stat.link")}
                   value={`r\u00a0=\u00a0${f.number(r, { decimals: 2, minDecimals: 2 })}`}
-                  hint={strong ? t(r >= 0.5 ? "leading.strength.strong" : "leading.strength.moderate") : undefined}
+                  hint={tc(`common.leading.strength.${strength}`)}
                 />
                 <Stat
                   label={t("leading.stat.history")}
-                  value={`${f.number(data.months_analyzed ?? rows.length)} ${tc("common.unit.months")}`}
+                  value={`${f.number(ok?.months_analyzed ?? rows.length)}\u00a0${tc("common.unit.months")}`}
                 />
               </dl>
             ) : null}

@@ -16,9 +16,11 @@ export type TimelineEvent = {
   category: string;
   description: string;
   resolved: boolean;
+  /** Статус устранения из данных: «Устранено» | «В работе» | «Просрочено» (только у нарушений). */
+  status?: string;
 };
 
-/** GET /api/incidents/investigate/{id}?lang= */
+/** GET /api/incidents/investigate/{id}?ai=false — ответ сразу, без вывода ИИ. */
 export type Investigation = {
   incident: {
     id: string;
@@ -35,6 +37,9 @@ export type Investigation = {
     unresolved: number;
     repeat_categories: Record<string, number>;
   };
-  /** Пустая строка — ИИ недоступен. */
-  ai_analysis: string;
+  /** При ?ai=false — null: вывод ИИ запрашивается отдельно. */
+  ai_analysis: string | null;
 };
+
+/** GET /api/incidents/investigate/{id}/analysis?lang= — 10–40 с. Пустая строка — ИИ недоступен. */
+export type InvestigationAnalysis = { ai_analysis: string | null };

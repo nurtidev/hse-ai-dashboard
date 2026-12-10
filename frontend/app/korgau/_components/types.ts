@@ -1,5 +1,3 @@
-import type { Status } from "@/components/hse";
-
 /** GET /api/korgau/stats */
 export type AuditStats = {
   total_observations: number;
@@ -60,60 +58,19 @@ export type OrgPassport = {
   recommendations: string[];
 };
 
-export type AlertEvidence = {
-  date: string;
-  category: string;
-  resolved: boolean;
-  status: string;
-};
-
-/** Элемент GET /api/korgau/alerts → alerts[] */
-export type AuditAlert = {
-  level: "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | string;
-  level_code?: string;
-  org_id: string;
-  org_name: string;
-  message: string;
-  count: number;
-  unresolved_count: number | null;
-  evidence: AlertEvidence[];
-  recommended_action: string;
-  org_risk_level: string | null;
-  org_risk_label: string | null;
-  org_risk_index: number | null;
-};
+export type { AlertEvidence, AuditAlert } from "@/lib/alerts";
 
 /** GET /api/korgau/leading-indicator */
-export type LeadingIndicator =
-  | { available: false; reason?: string }
-  | {
-      available: true;
-      lag_months: number;
-      correlation: number;
-      strength: string;
-      months_analyzed: number;
-    };
+export type { LeadingIndicator } from "@/lib/leading";
 
-/** Статус устранения из данных («Устранено», «В работе», «Просрочено») → StatusBadge. */
-export function statusFromApi(value: string | null | undefined): Status {
-  const s = (value ?? "").trim().toLowerCase();
-  if (s === "устранено") return "resolved";
-  if (s === "в работе") return "inProgress";
-  if (s === "просрочено") return "overdue";
-  return "open";
-}
+export { statusFromApi } from "@/components/hse";
 
 /** «2026-12» — текущий календарный месяц (данные за него неполные). */
 export function currentMonthKey(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/** Сдвиг месяца «2026-03» на n месяцев. */
-export function shiftMonth(month: string, n: number): string {
-  const [y, m] = month.split("-").map(Number);
-  const d = new Date(y, m - 1 + n, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
+export { shiftMonth } from "@/lib/dates";
 
 /** Помесячный ряд только из завершённых месяцев. */
 export function fullMonths<T extends { month: string }>(series: T[], now = new Date()): T[] {

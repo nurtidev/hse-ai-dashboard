@@ -9,7 +9,7 @@ import { useLocale, useT } from "@/lib/i18n";
 
 import { IncidentList } from "./_components/IncidentList";
 import { InvestigationPanel } from "./_components/InvestigationPanel";
-import type { IncidentItem, Investigation } from "./_components/types";
+import type { IncidentItem, Investigation, InvestigationAnalysis } from "./_components/types";
 import { useCachedApi } from "./_components/useCachedApi";
 
 export default function InvestigatePage() {
@@ -23,11 +23,10 @@ export default function InvestigatePage() {
   const [picked, setPicked] = useState<string | null>(null);
   const selected = incidents.find((i) => i.id === picked) ?? incidents[0] ?? null;
 
-  const detail = useCachedApi<Investigation>(
-    selected
-      ? withQuery(`/api/incidents/investigate/${encodeURIComponent(selected.id)}`, { lang: locale })
-      : null,
-  );
+  // Карточка, статистика и лента — сразу (около 0,2 с); вывод ИИ — отдельным запросом (10–40 с).
+  const base = selected ? `/api/incidents/investigate/${encodeURIComponent(selected.id)}` : null;
+  const detail = useCachedApi<Investigation>(base ? withQuery(base, { ai: false }) : null);
+  const analysis = useCachedApi<InvestigationAnalysis>(base ? withQuery(`${base}/analysis`, { lang: locale }) : null);
 
   return (
     <>
@@ -49,6 +48,10 @@ export default function InvestigatePage() {
             loading={detail.loading}
             error={detail.error}
             onRetry={detail.refetch}
+            analysis={analysis.data}
+            analysisLoading={analysis.loading}
+            analysisError={analysis.error}
+            onRetryAnalysis={analysis.refetch}
           />
         ) : list.loading ? (
           <div aria-busy="true" className="flex flex-col gap-3">

@@ -42,6 +42,7 @@ export type DataTableProps<T> = {
   initialSort?: SortingState;
   /** Элементы справа от поиска (фильтры, экспорт). */
   toolbar?: ReactNode;
+  /** Клик по строке. Строки становятся доступны с клавиатуры: Tab, Enter или пробел. */
   onRowClick?: (row: T) => void;
   getRowId?: (row: T, index: number) => string;
   /** Пагинация по N строк. Без неё показываются все строки. */
@@ -185,9 +186,22 @@ export function DataTable<T>({
                   <tr
                     key={row.id}
                     onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onKeyDown={
+                      onRowClick
+                        ? (e) => {
+                            if (e.target !== e.currentTarget) return;
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              onRowClick(row.original);
+                            }
+                          }
+                        : undefined
+                    }
                     className={cn(
                       "group/row transition-colors hover:bg-muted/50",
-                      onRowClick && "cursor-pointer",
+                      onRowClick &&
+                        "cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                     )}
                   >
                     {row.getVisibleCells().map((cell) => {

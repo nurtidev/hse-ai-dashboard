@@ -19,19 +19,6 @@ type SimIncident = { id: string; date: string; time: string; type: string; org_n
 type SimStatus = { total_simulated: number; incidents: SimIncident[] };
 type SimAdded = { added: SimIncident; total_simulated: number };
 
-/** Виды, которые принимает /api/simulate/incident (значения из данных, на экран — через t()). */
-const SIM_TYPES = [
-  "НС (несчастный случай)",
-  "Микротравма",
-  "Ухудшение здоровья",
-  "Опасная ситуация",
-  "Near-miss",
-  "Авария оборудования",
-  "Экологическое нарушение",
-  "ДТП",
-  "Пожар/Возгорание",
-] as const;
-
 const RANDOM = "__random__";
 const SHOW_LAST = 5;
 
@@ -43,6 +30,8 @@ export function SimulationCard() {
 
   const orgs = useApi<{ organizations: Org[] }>("/api/data/organizations");
   const sim = useApi<SimStatus>("/api/simulate/status");
+  // Виды, которые принимает /api/simulate/incident: значения из данных, на экран — через common.incidentType.
+  const types = useApi<{ types: string[] }>("/api/simulate/types", { refetchOnDatasetChange: false });
 
   const [orgId, setOrgId] = useState(RANDOM);
   const [type, setType] = useState(RANDOM);
@@ -126,19 +115,23 @@ export function SimulationCard() {
             <Label htmlFor="sim-type" className="text-[13px]">
               {t("sim.type")}
             </Label>
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger id="sim-type" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={RANDOM}>{t("sim.random")}</SelectItem>
-                {SIM_TYPES.map((v) => (
-                  <SelectItem key={v} value={v}>
-                    {typeLabel(v)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {types.loading ? (
+              <Skeleton className="h-8 w-full" />
+            ) : (
+              <Select value={type} onValueChange={setType}>
+                <SelectTrigger id="sim-type" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={RANDOM}>{t("sim.random")}</SelectItem>
+                  {(types.data?.types ?? []).map((v) => (
+                    <SelectItem key={v} value={v}>
+                      {typeLabel(v)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
           <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-1">
             <Button onClick={run} disabled={busy !== null}>

@@ -15,6 +15,19 @@ const STYLE: Record<Status, string> = {
   overdue: "border border-destructive/40 text-destructive",
 };
 
+/**
+ * Статус устранения нарушения из данных («Устранено», «В работе», «Просрочено», «Открыто»)
+ * → Status. Подпись всегда берётся из словаря, а не из данных.
+ */
+export function statusFromApi(value: string | boolean | null | undefined): Status {
+  if (value === true) return "resolved";
+  const s = String(value ?? "").trim().toLowerCase();
+  if (s === "устранено" || s === "true" || s === "1") return "resolved";
+  if (s === "в работе") return "inProgress";
+  if (s === "просрочено") return "overdue";
+  return "open";
+}
+
 export type StatusBadgeProps = {
   status: Status;
   label?: ReactNode;

@@ -16,7 +16,7 @@ export default defineDict({
 
     "doc.kind": "Сводный отчёт",
     "doc.subject": "Охрана труда и промышленная безопасность",
-    "doc.period": "Период данных: {from} — {to}",
+    "doc.period": "Период данных: {from} – {to}",
     "doc.generated": "Сформирован {date}",
     "doc.footer": "Сформировано в HSE AI Dashboard · {company} · {date}",
     "doc.confidential": "Для внутреннего использования",
@@ -36,18 +36,14 @@ export default defineDict({
     "rating.title": "Рейтинг организаций по индексу риска",
     "rating.note": "Индекс 0–100 за 12 мес. относительно медианы: 50 — уровень медианной организации.",
     "rating.rank": "№",
-    "rating.index": "Индекс",
     "rating.incidents": "Происшествия",
     "rating.violations": "Нарушения",
     "rating.overdue": "Просрочено",
-    "rating.trend": "Нарушения за 3 мес.",
+    "rating.trend": "Нарушения, 3 мес.",
     "rating.empty": "Нет организаций с данными за последние 12 месяцев.",
 
     "alerts.title": "Сигналы",
     "alerts.note": "Приоритет сигнала — срочность реакции; уровень риска организации — из рейтинга.",
-    "alerts.priority": "{level} приоритет",
-    "alerts.orgRisk": "Риск организации: {level}",
-    "alerts.action": "Рекомендуемое действие",
     "alerts.empty": "Активных сигналов нет.",
     "alerts.more": {
       one: "Ещё {count} сигнал — в разделе «Поведенческие аудиты».",
@@ -56,16 +52,8 @@ export default defineDict({
       other: "Ещё {count} сигнала — в разделе «Поведенческие аудиты».",
     },
 
-    "leading.title": "Опережающий индикатор",
     "leading.main": "Рост нарушений на поведенческих аудитах опережает рост происшествий на {lag}.",
     "leading.stats": "Корреляция {r} ({strength} связь), проанализировано {months}.",
-    "leading.strength.strong": "сильная",
-    "leading.strength.moderate": "умеренная",
-    "leading.strength.weak": "слабая",
-    "leading.episode":
-      "Пример из данных: в {vPeriod} нарушения выросли на {growth}, а в {iPeriod} происшествий было на {delta} больше обычного.",
-    "leading.episodeShort":
-      "Пример из данных: после роста нарушений на {growth} через {lag} происшествий было на {delta} больше обычного.",
     "leading.unavailable": "Для расчёта нужны и происшествия, и поведенческие аудиты не менее чем за 12 месяцев.",
 
     "economy.title": "Экономический эффект: базовый сценарий",
@@ -90,7 +78,7 @@ export default defineDict({
 
     "doc.kind": "Жиынтық есеп",
     "doc.subject": "Еңбекті қорғау және өнеркәсіптік қауіпсіздік",
-    "doc.period": "Деректер кезеңі: {from} — {to}",
+    "doc.period": "Деректер кезеңі: {from} – {to}",
     "doc.generated": "Құрылған күні: {date}",
     "doc.footer": "HSE AI Dashboard жүйесінде құрылды · {company} · {date}",
     "doc.confidential": "Ішкі пайдалану үшін",
@@ -110,31 +98,19 @@ export default defineDict({
     "rating.title": "Ұйымдардың тәуекел индексі бойынша рейтингі",
     "rating.note": "12 айдағы 0–100 индексі медианаға қатысты: 50 — медианалық ұйымның деңгейі.",
     "rating.rank": "№",
-    "rating.index": "Индекс",
     "rating.incidents": "Оқиғалар",
     "rating.violations": "Бұзушылықтар",
     "rating.overdue": "Мерзімі өткен",
-    "rating.trend": "3 айдағы бұзушылықтар",
+    "rating.trend": "Бұзушылықтар, 3 ай",
     "rating.empty": "Соңғы 12 айда деректері бар ұйымдар жоқ.",
 
     "alerts.title": "Ескертулер",
     "alerts.note": "Ескерту басымдығы — әрекет ету жеделдігі; ұйымның тәуекел деңгейі — рейтингтен.",
-    "alerts.priority": "{level} басымдық",
-    "alerts.orgRisk": "Ұйым тәуекелі: {level}",
-    "alerts.action": "Ұсынылатын әрекет",
     "alerts.empty": "Белсенді ескертулер жоқ.",
     "alerts.more": { other: "Тағы {count} ескерту — «Мінез-құлық аудиттері» бөлімінде." },
 
-    "leading.title": "Озық көрсеткіш",
     "leading.main": "Мінез-құлық аудиттеріндегі бұзушылықтардың өсуі оқиғалардың өсуінен {lag} бұрын байқалады.",
     "leading.stats": "Корреляция {r} ({strength} байланыс), талданған кезең: {months}.",
-    "leading.strength.strong": "күшті",
-    "leading.strength.moderate": "орташа",
-    "leading.strength.weak": "әлсіз",
-    "leading.episode":
-      "Деректерден мысал: бұзушылықтар {growth}-ға өскеннен кейін {lag} соң оқиғалар әдеттегіден {delta} артық болды.",
-    "leading.episodeShort":
-      "Деректерден мысал: бұзушылықтар {growth}-ға өскеннен кейін {lag} соң оқиғалар әдеттегіден {delta} артық болды.",
     "leading.unavailable": "Есептеу үшін кемінде 12 айдағы оқиғалар мен мінез-құлық аудиттері қажет.",
 
     "economy.title": "Экономикалық әсер: базалық сценарий",

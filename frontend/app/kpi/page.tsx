@@ -9,6 +9,7 @@ import {
   DataTable,
   EmptyState,
   ErrorState,
+  kpiGridClass,
   KpiRowSkeleton,
   KpiStat,
   PageHeader,
@@ -20,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useApi, withQuery } from "@/lib/api";
 import { useFormat, type Formatters } from "@/lib/format";
-import { translate, useT, type NsKey } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 import { incidentTypeKey } from "@/lib/incident-types";
 import { cn } from "@/lib/utils";
 
@@ -61,33 +62,33 @@ type KpiResponse = {
   };
   scenarios: KpiScenario[];
   by_type: KpiByType[];
+  /** Русские формулировки — запасной вариант для неизвестного ключа. */
   assumptions: string[];
+  /** Коды допущений параллельно assumptions[]: base, scenario, cost, indirect, excluded. */
+  assumption_keys?: string[];
 };
 
-const SCENARIOS = [
-  { key: "conservative", pct: 10 },
-  { key: "base", pct: 20 },
-  { key: "optimistic", pct: 30 },
+/** Сценарии до первого ответа API; дальше список и проценты берутся из scenarios[] по key. */
+const DEFAULT_SCENARIOS = [
+  { key: "conservative", reduction_pct: 10 },
+  { key: "base", reduction_pct: 20 },
+  { key: "optimistic", reduction_pct: 30 },
 ] as const;
-type ScenarioKey = (typeof SCENARIOS)[number]["key"];
+const SCENARIO_KEYS = ["conservative", "base", "optimistic"] as const;
+type ScenarioKey = (typeof SCENARIO_KEYS)[number];
+const isScenarioKey = (k: string): k is ScenarioKey => (SCENARIO_KEYS as readonly string[]).includes(k);
 
-/** Допущения из API приходят по-русски: знакомые переводим, незнакомые показываем как есть. */
-const ASSUMPTION_KEYS = [
-  "assumption.base",
-  "assumption.scenario",
-  "assumption.cost",
-  "assumption.indirect",
-  "assumption.excluded",
-] as const satisfies readonly NsKey<"kpi">[];
-
-function assumptionKey(text: string): (typeof ASSUMPTION_KEYS)[number] | null {
-  const norm = (s: string) => s.replace(/\s+/g, " ").trim();
-  return ASSUMPTION_KEYS.find((k) => norm(translate("ru", `kpi.${k}`)) === norm(text)) ?? null;
-}
+/** Допущения переводим по коду из assumption_keys[]; неизвестный код — русский текст из API. */
+const ASSUMPTION_KEYS = ["base", "scenario", "cost", "indirect", "excluded"] as const;
+type AssumptionKey = (typeof ASSUMPTION_KEYS)[number];
+const isAssumptionKey = (k: string | undefined): k is AssumptionKey =>
+  (ASSUMPTION_KEYS as readonly string[]).includes(k ?? "");
 
 /** Дробные «предотвращённые» показываем с одним знаком только для малых чисел. */
 function count(f: Formatters, v: number | null | undefined) {
-  return f.number(v, { decimals: v !== null && v !== undefined && Math.abs(v) < 10 ? 1 : 0 });
+  return f.number(v, {
+    decimals: v !== null && v !== undefined && Math.abs(v) < 10 ? 1 : 0,
+  });
 }
 
 export default function KpiPage() {
@@ -95,19 +96,24 @@ export default function KpiPage() {
   const tc = useT();
   const f = useFormat();
   const company = useCompany();
-  const [scenario, setScenario] = useState<ScenarioKey>("base");
-  const pct = SCENARIOS.find((s) => s.key === scenario)?.pct ?? 20;
-
-  const { data, error, loading, refetch } = useApi<KpiResponse>(withQuery("/api/kpi/", { reduction_pct: pct }));
-
+  const [scenario, setScenario] = useState<string>("base");
   // При смене сценария держим прежние цифры до ответа, чтобы страница не мигала скелетонами.
   const [shown, setShown] = useState<KpiResponse | undefined>(undefined);
+  const scenarioList: {
+    key: string;
+    reduction_pct: number;
+    label?: string;
+    saved_tenge_per_year?: number;
+  }[] = shown?.scenarios?.length ? shown.scenarios : [...DEFAULT_SCENARIOS];
+  const pct = scenarioList.find((s) => s.key === scenario)?.reduction_pct ?? 20;
+
+  const { data, error, loading, refetch } = useApi<KpiResponse>(withQuery("/api/kpi/", { reduction_pct: pct }));
   if (data && data !== shown) setShown(data);
   const kpi = data ?? shown;
   const switching = !data && loading && Boolean(shown);
 
   const scenarioName = (key: string) =>
-    SCENARIOS.some((s) => s.key === key) ? t(`scenario.${key as ScenarioKey}`) : key;
+    isScenarioKey(key) ? t(`scenario.${key}`) : (scenarioList.find((s) => s.key === key)?.label ?? key);
 
   const rows = kpi?.by_type ?? [];
   const maxSaved = Math.max(1, ...rows.map((r) => r.saved_tenge));
@@ -150,7 +156,9 @@ export default function KpiPage() {
               <span aria-hidden="true" className="h-1 w-20 overflow-hidden rounded-full bg-muted">
                 <span
                   className="block h-full rounded-full bg-brand/70"
-                  style={{ width: `${Math.max(2, (r.saved_tenge / maxSaved) * 100)}%` }}
+                  style={{
+                    width: `${Math.max(2, (r.saved_tenge / maxSaved) * 100)}%`,
+                  }}
                 />
               </span>
             </div>
@@ -167,7 +175,13 @@ export default function KpiPage() {
     <PageHeader
       eyebrow={
         kpi
-          ? [company, t("period", { from: f.date(kpi.period.from), to: f.date(kpi.period.to) })]
+          ? [
+              company,
+              t("period", {
+                from: f.date(kpi.period.from),
+                to: f.date(kpi.period.to),
+              }),
+            ]
               .filter(Boolean)
               .join(" · ")
           : company || undefined
@@ -243,7 +257,10 @@ export default function KpiPage() {
               {f.money(s.saved_tenge_per_year, { compact: true })}
             </div>
             <div className="text-[13px] text-foreground">
-              {t("hero.scenario", { name: scenarioName(scenario), pct: f.percent(kpi.reduction_pct) })}
+              {t("hero.scenario", {
+                name: scenarioName(scenario),
+                pct: f.percent(kpi.reduction_pct),
+              })}
             </div>
             <div className="text-xs text-subtle-foreground tabular-nums">
               {t("hero.split", {
@@ -251,7 +268,11 @@ export default function KpiPage() {
                 indirect: f.money(s.indirect_tenge, { compact: true }),
               })}
               {" · "}
-              {t("hero.forecast", { count: tc("common.count.incidents", { count: f.number(s.predicted_incidents_next_year) }) })}
+              {t("hero.forecast", {
+                count: tc("common.count.incidents", {
+                  count: f.number(s.predicted_incidents_next_year),
+                }),
+              })}
             </div>
           </div>
 
@@ -262,13 +283,13 @@ export default function KpiPage() {
             <ToggleGroup
               type="single"
               value={scenario}
-              onValueChange={(v) => v && setScenario(v as ScenarioKey)}
+              onValueChange={(v) => v && setScenario(v)}
               variant="outline"
               spacing={2}
               aria-labelledby="kpi-scenario-label"
               className="w-full flex-col items-stretch sm:flex-row lg:w-auto"
             >
-              {SCENARIOS.map((sc) => {
+              {scenarioList.map((sc) => {
                 const info = scenarioByKey.get(sc.key);
                 return (
                   <ToggleGroupItem
@@ -276,9 +297,11 @@ export default function KpiPage() {
                     value={sc.key}
                     className="h-auto min-w-0 flex-col items-start gap-0.5 px-3 py-2 text-left data-[state=on]:border-brand/50 data-[state=on]:bg-brand-muted data-[state=on]:text-brand-strong sm:flex-1 lg:w-40 lg:flex-none"
                   >
-                    <span className="text-[13px] font-medium">{t(`scenario.${sc.key}`)}</span>
+                    <span className="text-[13px] font-medium">{scenarioName(sc.key)}</span>
                     <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                      {t("scenario.reduction", { pct: f.percent(sc.pct) })}
+                      {t("scenario.reduction", {
+                        pct: f.percent(sc.reduction_pct),
+                      })}
                     </span>
                     {info ? (
                       <span className="text-xs font-medium tabular-nums">
@@ -293,10 +316,7 @@ export default function KpiPage() {
         </div>
       </SectionCard>
 
-      <div
-        className={cn("grid gap-3 sm:grid-cols-2 xl:grid-cols-4", switching && "opacity-60")}
-        aria-busy={switching}
-      >
+      <div className={cn(kpiGridClass(4), switching && "opacity-60")} aria-busy={switching}>
         <KpiStat
           label={t("stat.prevented")}
           value={count(f, s.prevented_per_year)}
@@ -319,35 +339,33 @@ export default function KpiPage() {
         />
       </div>
 
-      <div className="flex flex-col gap-3">
-        <SectionCard
-          title={t("table.title")}
-          description={t("table.description")}
-          flush
-          className={cn(switching && "opacity-60")}
-        >
-          <DataTable
-            columns={columns}
-            data={rows}
-            initialSort={[{ id: "saved_tenge", desc: true }]}
-            emptyMessage={t("table.empty")}
-          />
-        </SectionCard>
+      <SectionCard
+        title={t("table.title")}
+        description={t("table.description")}
+        flush
+        className={cn(switching && "opacity-60")}
+      >
+        <DataTable
+          columns={columns}
+          data={rows}
+          initialSort={[{ id: "saved_tenge", desc: true }]}
+          emptyMessage={t("table.empty")}
+        />
+      </SectionCard>
 
-        <SectionCard title={t("assumptions.title")} description={t("assumptions.description")}>
-          <ol className="grid gap-x-8 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
-            {kpi.assumptions.map((a, i) => {
-              const key = assumptionKey(a);
-              return (
-                <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed">
-                  <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                  <span>{key ? t(key) : a}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </SectionCard>
-      </div>
+      <SectionCard title={t("assumptions.title")} description={t("assumptions.description")}>
+        <ol className="grid gap-x-8 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
+          {kpi.assumptions.map((a, i) => {
+            const key = kpi.assumption_keys?.[i];
+            return (
+              <li key={key ?? i} className="flex gap-2.5 text-[13px] leading-relaxed">
+                <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <span>{isAssumptionKey(key) ? t(`assumption.${key}`) : a}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </SectionCard>
     </>
   );
 }

@@ -3,7 +3,17 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 
-import { KpiRowSkeleton, KpiStat, PageHeader } from "@/components/hse";
+import {
+  BarListCard,
+  ForecastChart,
+  forecastRows,
+  kpiGridClass,
+  KpiRowSkeleton,
+  KpiStat,
+  PageHeader,
+  type BarItem,
+  type ForecastRow,
+} from "@/components/hse";
 import { useDataSource } from "@/components/shell/DataSourceProvider";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,15 +24,15 @@ import { incidentTypeKey, SERIOUS_TYPE_KEYS } from "@/lib/incident-types";
 import { useT } from "@/lib/i18n";
 
 import { shiftMonth, useAsOf, windowDates } from "../_components/dates";
-import { ForecastChart, forecastRows, type ForecastRow } from "../_components/ForecastChart";
 import type { IncidentStats, PredictResponse } from "../_components/types";
-import { BarListCard, type BarItem } from "./_components/BarListCard";
 import { ClassifyCard } from "./_components/ClassifyCard";
-import { RecentIncidentsCard, type InvestigationItem } from "./_components/RecentIncidentsCard";
+import { RecentIncidentsCard, type IncidentListResponse } from "./_components/RecentIncidentsCard";
 
 type Period = "12" | "24" | "all";
 type Horizon = 3 | 6 | 12;
 const ALL = "all";
+/** Сколько последних происшествий подгружать в таблицу (дальше — фильтры). */
+const RECENT_LIMIT = 100;
 
 const countBy = (s: IncidentStats | undefined, pred: (type: string) => boolean) =>
   s ? Object.entries(s.by_type).reduce((n, [type, c]) => (pred(type) ? n + c : n), 0) : undefined;
@@ -66,7 +76,9 @@ export default function IncidentsPage() {
   );
   const pred3Data = horizon === 3 ? predChart.data : pred3.data;
   const pred3Loading = horizon === 3 ? predChart.loading : pred3.loading;
-  const recent = useApi<{ incidents: InvestigationItem[] }>("/api/incidents/for-investigation");
+  const recent = useApi<IncidentListResponse>(
+    ready ? withQuery("/api/incidents/list", { ...filters, date_from: cur?.from, date_to: cur?.to, limit: RECENT_LIMIT }) : null,
+  );
 
   /* ---------- KPI ---------- */
   const total = statsCur.data?.total;
@@ -106,18 +118,7 @@ export default function IncidentsPage() {
   const byType = toItems(statsCur.data?.by_type, (k) => tc(`common.incidentType.${incidentTypeKey(k)}`));
   const byOrg = toItems(statsCur.data?.by_org);
   const byLocation = toItems(statsCur.data?.by_location);
-
-  /* ---------- Таблица ---------- */
-  const recentItems = useMemo(
-    () =>
-      (recent.data?.incidents ?? []).filter(
-        (r) =>
-          (orgId === ALL || r.org_id === orgId) &&
-          (type === ALL || r.type === type) &&
-          (!cur || (r.date >= cur.from && r.date <= cur.to)),
-      ),
-    [recent.data, orgId, type, cur],
-  );
+  const byCause = toItems(statsCur.data?.by_cause);
 
   const filtersActive = orgId !== ALL || type !== ALL || period !== "12";
   const reset = () => {
@@ -195,7 +196,7 @@ export default function IncidentsPage() {
       {kpiLoading ? (
         <KpiRowSkeleton count={4} />
       ) : (
-        <section aria-label={t("title")} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section aria-label={t("title")} className={kpiGridClass(4)}>
           <KpiStat
             label={t("kpi.total")}
             value={total ?? "—"}
@@ -295,7 +296,7 @@ export default function IncidentsPage() {
         />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
         <BarListCard
           title={t("byOrg.title")}
           description={t("byOrg.description")}
@@ -314,9 +315,19 @@ export default function IncidentsPage() {
           error={statsError}
           onRetry={refetchStats}
         />
+        <BarListCard
+          className="lg:col-span-2 xl:col-span-1"
+          title={t("byCause.title")}
+          description={t("byCause.description")}
+          items={byCause}
+          total={total}
+          loading={!ready || statsCur.loading}
+          error={statsError}
+          onRetry={refetchStats}
+        />
       </div>
 
-      <RecentIncidentsCard items={recentItems} loading={recent.loading} error={recent.error} onRetry={recent.refetch} />
+      <RecentIncidentsCard data={recent.data} loading={!ready || recent.loading} error={recent.error} onRetry={recent.refetch} />
 
       <ClassifyCard />
     </>

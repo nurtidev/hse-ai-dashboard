@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
-import { RiskBadge } from "@/components/hse";
+import { MeterBar, RiskBadge } from "@/components/hse";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useFormat } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { normalizeRisk, type RiskLevel } from "@/lib/risk";
@@ -47,10 +47,10 @@ export function OrgRiskSheet({ org, open, onOpenChange }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent showCloseButton={false} className="w-full gap-0 sm:max-w-md">
+      <SheetContent className="w-full gap-0 sm:max-w-md">
         {org ? (
           <>
-            <SheetHeader className="flex-row items-start justify-between gap-4 border-b px-5 py-4">
+            <SheetHeader className="border-b py-4 pr-12 pl-5">
               <div className="min-w-0 space-y-2">
                 <SheetTitle className="text-base font-semibold">{org.org_name}</SheetTitle>
                 <SheetDescription asChild>
@@ -61,12 +61,8 @@ export function OrgRiskSheet({ org, open, onOpenChange }: Props) {
                     </span>
                   </div>
                 </SheetDescription>
+                <MeterBar value={org.risk_index} level={level} className="mt-1 w-full max-w-60" />
               </div>
-              <SheetClose asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={tc("common.action.close")}>
-                  <X aria-hidden="true" />
-                </Button>
-              </SheetClose>
             </SheetHeader>
 
             <div className="flex-1 overflow-y-auto px-5 py-5">

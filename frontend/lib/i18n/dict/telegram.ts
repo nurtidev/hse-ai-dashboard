@@ -36,7 +36,7 @@ export default defineDict({
     "test.description": "Проверить, что бот пишет в нужный чат",
     "test.button": "Отправить тест",
     "test.ok": "Тестовое сообщение отправлено",
-    "alerts.title": "Отправить алерты сейчас",
+    "alerts.title": "Отправить сигналы сейчас",
     "alerts.description": "Сигналы критического и высокого приоритета, не более 10 в одном сообщении",
     "alerts.count": {
       one: "Сейчас {count} сигнал",
@@ -45,7 +45,7 @@ export default defineDict({
       other: "Сейчас {count} сигнала",
     },
     "alerts.none": "Сейчас сигналов высокого приоритета нет",
-    "alerts.button": "Отправить алерты",
+    "alerts.button": "Отправить сигналы",
     "alerts.ok": {
       one: "Отправлен {count} сигнал",
       few: "Отправлено {count} сигнала",
@@ -74,12 +74,11 @@ export default defineDict({
     "schedule.item.top": "главный сигнал дня: организация и что произошло",
     "schedule.fixed": "Время рассылки задаётся на сервере.",
 
-    "preview.title": "Превью сообщения с алертами",
+    "preview.title": "Превью сообщения с сигналами",
     "preview.description": "Так получатель увидит сообщение, собранное из текущих сигналов",
     "preview.bot": "HSE AI Dashboard",
     "preview.botRole": "бот",
     "preview.heading": "Активные алерты",
-    "preview.priority": "{level} приоритет",
     "preview.action": "Действие",
     "preview.more": {
       one: "…и ещё {count} сигнал",
@@ -153,7 +152,6 @@ export default defineDict({
     "preview.bot": "HSE AI Dashboard",
     "preview.botRole": "бот",
     "preview.heading": "Белсенді ескертулер",
-    "preview.priority": "{level} басымдық",
     "preview.action": "Әрекет",
     "preview.more": { other: "…және тағы {count} ескерту" },
     "preview.empty": "Қазір сыни және жоғары басымдықты ескертулер жоқ: бот жіберетін ештеңе жоқ деп жауап береді.",

@@ -4,15 +4,15 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Bot, CalendarClock, Check, FileText, Send, Siren } from "lucide-react";
 import { toast } from "sonner";
 
-import { EmptyState, ErrorState, PageHeader, RiskBadge, SectionCard } from "@/components/hse";
+import { EmptyState, ErrorState, PageHeader, PriorityLabel, SectionCard } from "@/components/hse";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { alertAction, alertMessage, alertPriority, isUrgent, sortByPriority, type AuditAlert } from "@/lib/alerts";
 import { apiPost, useApi } from "@/lib/api";
 import { useFormat } from "@/lib/format";
 import { translate, useLocale, useT, type NsKey, type TVars } from "@/lib/i18n";
-import { normalizeRisk, riskLabelKey, riskRank } from "@/lib/risk";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -21,13 +21,6 @@ import { cn } from "@/lib/utils";
 
 type TelegramStatus = { configured: boolean; has_token: boolean; chat_id: string | null };
 type Schedule = { scheduled: boolean; next_run?: string; trigger?: string };
-type Alert = {
-  level: string;
-  org_id: string;
-  org_name: string;
-  message: string;
-  recommended_action: string;
-};
 /** Ответы отправок: ok + (sent | description | error | message). */
 type SendResult = { ok: boolean; sent?: number; description?: string; error?: string; message?: string };
 
@@ -40,11 +33,6 @@ function parseRun(value: string | undefined): { date: string; time: string } | n
   return m ? { date: m[1], time: m[2] } : null;
 }
 
-function isUrgent(a: Alert) {
-  const lvl = normalizeRisk(a.level);
-  return lvl === "critical" || lvl === "high";
-}
-
 export default function TelegramPage() {
   const t = useT("telegram");
   const f = useFormat();
@@ -52,7 +40,7 @@ export default function TelegramPage() {
 
   const status = useApi<TelegramStatus>("/api/telegram/status");
   const schedule = useApi<Schedule>("/api/telegram/schedule");
-  const alerts = useApi<{ alerts: Alert[] }>("/api/korgau/alerts");
+  const alerts = useApi<{ alerts: AuditAlert[] }>("/api/korgau/alerts");
 
   const [chatDraft, setChatDraft] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -62,9 +50,7 @@ export default function TelegramPage() {
   const hasBot = Boolean(status.data?.has_token);
   const configured = Boolean(status.data?.configured);
 
-  const urgent = [...(alerts.data?.alerts ?? [])]
-    .filter(isUrgent)
-    .sort((a, b) => riskRank(normalizeRisk(a.level)) - riskRank(normalizeRisk(b.level)));
+  const urgent = sortByPriority((alerts.data?.alerts ?? []).filter(isUrgent));
 
   async function saveChat(e: FormEvent) {
     e.preventDefault();
@@ -294,7 +280,7 @@ export default function TelegramPage() {
           ) : alerts.loading ? (
             <Skeleton className="h-64 w-full" />
           ) : urgent.length === 0 ? (
-            <EmptyState compact icon={Siren} title={t("preview.empty")} description="" />
+            <EmptyState compact icon={Siren} title={t("preview.empty")} description={null} />
           ) : (
             <MessagePreview alerts={urgent} />
           )}
@@ -339,7 +325,7 @@ function ActionRow({
  * Превью сообщения бота. Бот пишет по-русски (текст собирается на сервере),
  * поэтому превью всегда на русском — как его увидит получатель.
  */
-function MessagePreview({ alerts }: { alerts: Alert[] }) {
+function MessagePreview({ alerts }: { alerts: AuditAlert[] }) {
   const ru = (key: NsKey<"telegram">, vars?: TVars) => translate("ru", `telegram.${key}`, vars);
   const shown = alerts.slice(0, MAX_IN_MESSAGE);
   const rest = alerts.length - shown.length;
@@ -360,23 +346,17 @@ function MessagePreview({ alerts }: { alerts: Alert[] }) {
           </div>
           <ul className="mt-2 flex flex-col gap-3">
             {shown.map((a, i) => {
-              const lvl = normalizeRisk(a.level);
+              const action = alertAction(a, "ru");
               return (
                 <li key={`${a.org_id}-${i}`} className="flex flex-col gap-0.5">
-                  <div className="flex flex-wrap items-center gap-x-1.5">
-                    <RiskBadge
-                      variant="dot"
-                      level={a.level}
-                      label={ru("preview.priority", { level: translate("ru", riskLabelKey(lvl)) })}
-                      className="font-semibold"
-                    />
-                    <span className="text-subtle-foreground">|</span>
+                  <div className="flex flex-wrap items-center gap-x-2">
                     <span className="font-semibold">{a.org_name}</span>
+                    <PriorityLabel priority={alertPriority(a)} locale="ru" />
                   </div>
-                  <div className="pl-3.5">{a.message}</div>
-                  {a.recommended_action ? (
-                    <div className="pl-3.5 text-muted-foreground italic">
-                      {ru("preview.action")}: {a.recommended_action}
+                  <div>{alertMessage(a, "ru")}</div>
+                  {action ? (
+                    <div className="text-muted-foreground italic">
+                      {ru("preview.action")}: {action}
                     </div>
                   ) : null}
                 </li>

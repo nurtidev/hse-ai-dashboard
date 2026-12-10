@@ -3,6 +3,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
+import { HATCH_PATTERN_ID } from "@/lib/chart";
 import { cn } from "@/lib/utils";
 
 import { SectionCard } from "./SectionCard";
@@ -85,19 +86,45 @@ export function ChartCard({
   );
 }
 
-/** Элемент легенды: <LegendItem color={CHART.neutral} label="Факт" dashed? />. */
-export function LegendItem({ color, label, dashed, area }: { color: string; label: ReactNode; dashed?: boolean; area?: boolean }) {
+/**
+ * Элемент легенды: <LegendItem color={CHART.neutral} label="Факт" />.
+ * dashed — пунктир (прогноз), area — заливка (интервал, зона), hatched — штриховка
+ * незавершённого месяца (узор из ChartDefs в каркасе, color не нужен).
+ */
+export function LegendItem({
+  color,
+  label,
+  dashed,
+  area,
+  hatched,
+}: {
+  color?: string;
+  label: ReactNode;
+  dashed?: boolean;
+  area?: boolean;
+  hatched?: boolean;
+}) {
+  let swatch: ReactNode;
+  if (hatched) {
+    swatch = (
+      <svg aria-hidden="true" width="14" height="10" className="shrink-0 rounded-[2px] border border-dashed border-chart-axis">
+        <rect width="14" height="10" fill={`url(#${HATCH_PATTERN_ID})`} />
+      </svg>
+    );
+  } else if (area) {
+    swatch = <span aria-hidden="true" className="h-2.5 w-3.5 shrink-0 rounded-[2px]" style={{ background: color }} />;
+  } else {
+    swatch = (
+      <span
+        aria-hidden="true"
+        className="w-3.5 shrink-0 border-t-2"
+        style={{ borderColor: color, borderTopStyle: dashed ? "dashed" : "solid" }}
+      />
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5">
-      {area ? (
-        <span aria-hidden="true" className="h-2.5 w-3.5 rounded-[2px]" style={{ background: color }} />
-      ) : (
-        <span
-          aria-hidden="true"
-          className="w-3.5 border-t-2"
-          style={{ borderColor: color, borderTopStyle: dashed ? "dashed" : "solid" }}
-        />
-      )}
+      {swatch}
       {label}
     </span>
   );
