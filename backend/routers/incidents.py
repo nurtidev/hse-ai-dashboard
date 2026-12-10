@@ -84,6 +84,8 @@ def get_stats(
     by_type = df["type"].value_counts().to_dict()
     by_org = df["org_name"].value_counts().head(7).to_dict()
     by_location = df["location"].value_counts().head(7).to_dict()
+    by_cause = df["cause"].value_counts().head(8).to_dict() if "cause" in df else {}
+    by_status = df["status"].value_counts().to_dict() if "status" in df else {}
 
     monthly = (
         df.resample("MS", on="date")
@@ -100,8 +102,49 @@ def get_stats(
         "by_type": by_type,
         "by_org": by_org,
         "by_location": by_location,
+        "by_cause": by_cause,
+        "by_status": by_status,
         "monthly_series": monthly_series,
     }
+
+
+@router.get("/list")
+def list_incidents(
+    limit: int = Query(50, ge=1, le=500),
+    date_from: str = Query(None, description="YYYY-MM-DD"),
+    date_to: str = Query(None, description="YYYY-MM-DD"),
+    org_id: str = Query(None),
+    incident_type: str = Query(None),
+    serious_only: bool = Query(False),
+):
+    """Последние происшествия (новые сверху) со статусом — для таблиц."""
+    df = _load()
+    if date_from:
+        df = df[df["date"] >= pd.to_datetime(date_from)]
+    if date_to:
+        df = df[df["date"] <= pd.to_datetime(date_to)]
+    if org_id:
+        df = df[df["org_id"] == org_id]
+    if incident_type:
+        df = df[df["type"] == incident_type]
+    if serious_only:
+        df = df[df["type"].isin(_SERIOUS_TYPES)]
+    total = len(df)
+    df = df.sort_values(["date", "time"] if "time" in df else ["date"], ascending=False).head(limit)
+    items = [{
+        "id": r["id"],
+        "date": r["date"].strftime("%Y-%m-%d"),
+        "time": str(r.get("time", "") or ""),
+        "type": r["type"],
+        "serious": r["type"] in _SERIOUS_TYPES,
+        "org_id": r["org_id"],
+        "org_name": r["org_name"],
+        "location": str(r.get("location", "") or ""),
+        "description": str(r.get("description", "") or ""),
+        "cause": str(r.get("cause", "") or ""),
+        "status": str(r.get("status", "") or ""),
+    } for _, r in df.iterrows()]
+    return {"total": total, "items": items}
 
 
 @router.get("/predict")

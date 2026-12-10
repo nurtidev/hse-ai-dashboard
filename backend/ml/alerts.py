@@ -97,6 +97,9 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
             "unresolved_count": unresolved,
             "evidence": evidence,
             "recommended_action": "Назначить внеплановую проверку организации в течение 3 рабочих дней",
+            "rule": "spike",
+            "params": {"count": int(row["count"]), "norm_per_month": round(norm, 1),
+                       "ratio": round(row["count"] / norm, 1) if norm else None},
         })
 
     # --- Правило 2: HIGH — один тип нарушения повторяется >3 раз за 30 дней ---
@@ -129,6 +132,8 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
                 "unresolved_count": unresolved,
                 "evidence": evidence,
                 "recommended_action": f"Провести целевой инструктаж по теме «{row['category']}» до конца недели. Обязательный контроль устранения.",
+                "rule": "repeat",
+                "params": {"category": row["category"], "count": int(row["count"]), "days": 30},
             })
 
     # --- Правило 3: MEDIUM — рост нарушений >15% к прошлому году ---
@@ -158,6 +163,9 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
                         "unresolved_count": None,
                         "evidence": [],
                         "recommended_action": "Усилить плановый аудит: увеличить частоту проверок на ближайшие 30 дней",
+                        "rule": "growth_yoy",
+                        "params": {"growth_pct": round(growth * 100), "count": int(current[org_id]),
+                                   "previous": int(previous[org_id])},
                     })
 
     # --- Правило 4: LOW — улучшение показателей ---
@@ -178,6 +186,9 @@ def get_alerts(reference_date: datetime | None = None) -> list[dict]:
                         "unresolved_count": None,
                         "evidence": [],
                         "recommended_action": "Задокументировать лучшие практики и поделиться с другими организациями",
+                        "rule": "improvement",
+                        "params": {"decline_pct": abs(round(growth * 100)), "count": int(current[org_id]),
+                                   "previous": int(previous[org_id])},
                     })
 
     # Сортировка по уровню критичности
