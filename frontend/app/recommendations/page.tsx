@@ -1,120 +1,266 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useId, useState } from "react";
+import { ChevronDown, Database, RotateCw, Sparkles, Target, Users } from "lucide-react";
 
-const API = process.env.NEXT_PUBLIC_API_URL;
+import { EmptyState, ErrorState, Markdown, PageHeader, RiskBadge, SectionCard } from "@/components/hse";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useApi, withQuery } from "@/lib/api";
+import { useFormat } from "@/lib/format";
+import { useLocale, useT } from "@/lib/i18n";
+import { normalizeRisk, riskRank } from "@/lib/risk";
+import { cn } from "@/lib/utils";
 
-interface Recommendation {
-  priority: "Высокий" | "Средний" | "Низкий";
+type Recommendation = {
+  priority: string;
   title: string;
   description: string;
   target: string;
   expected_effect: string;
-}
-
-const PRIORITY_STYLES: Record<string, { bg: string; text: string }> = {
-  Высокий: { bg: "#ef444422", text: "#ef4444" },
-  Средний: { bg: "#f9731622", text: "#f97316" },
-  Низкий: { bg: "#22c55e22", text: "#22c55e" },
 };
 
+type RecommendationsResponse = {
+  recommendations: Recommendation[];
+  context_summary: string;
+  cached: boolean;
+  /** Unix-время, секунды. */
+  generated_at: number;
+};
+
+type Priority = "high" | "medium" | "low";
+
+/** «Высокий» / «high» → high. Приоритет мер окрашиваем шкалой риска (critical сводим к high). */
+function priorityOf(value: string): Priority | null {
+  const r = normalizeRisk(value);
+  if (r === "critical") return "high";
+  return r;
+}
+
 export default function RecommendationsPage() {
-  const [recs, setRecs] = useState<Recommendation[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [cached, setCached] = useState(false);
-  const [error, setError] = useState("");
+  const t = useT("recommendations");
+  const tc = useT();
+  const { locale } = useLocale();
 
-  const load = (refresh = false) => {
-    setLoading(true);
-    setError("");
-    fetch(`${API}/api/recommendations/${refresh ? "?refresh=true" : ""}`)
-      .then((r) => r.json())
-      .then((d) => {
-        setRecs(d.recommendations ?? []);
-        setCached(d.cached ?? false);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError("Ошибка загрузки. Проверьте ANTHROPIC_API_KEY в backend/.env");
-        setLoading(false);
-      });
-  };
+  // Принудительное обновление действует только для языка, на котором его запросили:
+  // при смене RU/KK запрашиваем обычный путь — кэш на бэкенде свой для каждого языка.
+  const [forced, setForced] = useState<{ locale: string; n: number } | null>(null);
+  const force = forced?.locale === locale ? forced.n : 0;
+  const path = withQuery("/api/recommendations/", {
+    lang: locale,
+    refresh: force ? true : undefined,
+    nonce: force || undefined,
+  });
+  const { data, error, loading, refetch } = useApi<RecommendationsResponse>(path);
 
-  useEffect(() => { load(); }, []);
-
-  useEffect(() => {
-    const handler = () => load(true);
-    window.addEventListener("hse-dataset-changed", handler);
-    return () => window.removeEventListener("hse-dataset-changed", handler);
-  }, []);
+  const recs = [...(data?.recommendations ?? [])]
+    .map((r, i) => ({ ...r, n: i + 1 }))
+    .sort((a, b) => riskRank(priorityOf(a.priority)) - riskRank(priorityOf(b.priority)));
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-100">AI-рекомендации</h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Сгенерировано на основе паттернов за последние 6 месяцев
-            {cached && <span className="ml-2 text-xs text-slate-500">(из кэша)</span>}
-          </p>
+    <>
+      <PageHeader
+        eyebrow={data ? <GeneratedAt data={data} /> : undefined}
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <Button
+            onClick={() => setForced((prev) => ({ locale, n: (prev?.locale === locale ? prev.n : 0) + 1 }))}
+            disabled={loading}
+          >
+            <RotateCw aria-hidden="true" />
+            {tc("common.action.refresh")}
+          </Button>
+        }
+      />
+
+      {loading ? (
+        <PendingState />
+      ) : error ? (
+        <SectionCard>
+          <ErrorState
+            error={error}
+            // Сервер недоступен — стандартный текст; ответил ошибкой — значит, не справился ИИ.
+            description={error.status === 0 ? undefined : tc("common.error.ai")}
+            onRetry={refetch}
+          />
+        </SectionCard>
+      ) : !recs.length ? (
+        <SectionCard>
+          <EmptyState icon={Sparkles} title={t("empty")} description={t("emptyHint")} />
+        </SectionCard>
+      ) : data ? (
+        <div className="grid items-start gap-3 lg:grid-cols-3">
+          <ol className="flex flex-col gap-3 lg:col-span-2">
+            {recs.map((r) => (
+              <li key={r.n}>
+                <RecommendationCard rec={r} n={r.n} />
+              </li>
+            ))}
+          </ol>
+          <div className="flex flex-col gap-3 lg:sticky lg:top-4">
+            <SummaryCard recs={recs} />
+            <ContextCard summary={data.context_summary} />
+          </div>
         </div>
-        <button
-          onClick={() => load(true)}
-          disabled={loading}
-          className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm px-5 py-2 rounded-lg transition-colors"
-        >
-          {loading ? "Загрузка..." : "Обновить"}
-        </button>
+      ) : null}
+    </>
+  );
+}
+
+function GeneratedAt({ data }: { data: RecommendationsResponse }) {
+  const t = useT("recommendations");
+  const f = useFormat();
+  if (!data.generated_at) return null;
+  return (
+    <span className="tabular-nums">
+      {t("generatedAt", { time: f.dateTime(data.generated_at * 1000) })}
+      {data.cached ? ` · ${t("cached")}` : null}
+    </span>
+  );
+}
+
+function PriorityBadge({ value }: { value: string }) {
+  const t = useT("recommendations");
+  const p = priorityOf(value);
+  return <RiskBadge level={p} size="md" label={t(p ? `priority.${p}` : "priority.unknown")} />;
+}
+
+function RecommendationCard({ rec, n }: { rec: Recommendation; n: number }) {
+  const t = useT("recommendations");
+  return (
+    <article className="flex flex-col gap-3 rounded-lg border bg-card px-5 py-4 text-card-foreground shadow-xs">
+      <div className="flex items-center justify-between gap-3">
+        <PriorityBadge value={rec.priority} />
+        <span className="text-xs text-subtle-foreground tabular-nums">{t("number", { n })}</span>
       </div>
-
-      {error && (
-        <div className="bg-red-900/30 border border-red-700 text-red-400 rounded-xl p-4 text-sm">
-          {error}
-        </div>
-      )}
-
-      {loading && !error && (
-        <div className="space-y-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-slate-800 rounded-xl p-5 animate-pulse">
-              <div className="h-4 bg-slate-700 rounded w-1/4 mb-3" />
-              <div className="h-5 bg-slate-700 rounded w-2/3 mb-3" />
-              <div className="h-3 bg-slate-700 rounded w-full mb-2" />
-              <div className="h-3 bg-slate-700 rounded w-4/5" />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {!loading && recs.length > 0 && (
-        <div className="space-y-4">
-          {recs.map((rec, i) => {
-            const style = PRIORITY_STYLES[rec.priority] ?? { bg: "#94a3b822", text: "#94a3b8" };
-            return (
-              <div key={i} className="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="text-xs font-bold px-3 py-1 rounded-full" style={{ backgroundColor: style.bg, color: style.text }}>
-                    {rec.priority} приоритет
-                  </span>
-                  <span className="text-slate-500 text-xs">#{i + 1}</span>
-                </div>
-                <h3 className="text-slate-100 font-semibold text-base mb-2">{rec.title}</h3>
-                <p className="text-slate-300 text-sm leading-relaxed mb-4">{rec.description}</p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-slate-700/50 rounded-lg p-3">
-                    <div className="text-xs text-slate-500 mb-1">Целевая аудитория</div>
-                    <div className="text-sm text-slate-300">{rec.target}</div>
-                  </div>
-                  <div className="bg-slate-700/50 rounded-lg p-3">
-                    <div className="text-xs text-slate-500 mb-1">Ожидаемый эффект</div>
-                    <div className="text-sm text-slate-300">{rec.expected_effect}</div>
-                  </div>
-                </div>
+      <h2 className="text-[15px] leading-snug font-semibold">{rec.title}</h2>
+      {rec.description ? <p className="text-sm leading-relaxed text-foreground/90">{rec.description}</p> : null}
+      {rec.target || rec.expected_effect ? (
+        <dl className="mt-1 grid gap-x-6 gap-y-3 border-t border-border-subtle pt-3 sm:grid-cols-2">
+          {rec.target ? (
+            <div className="flex gap-2.5">
+              <Users aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{t("target")}</dt>
+                <dd className="text-[13px] leading-relaxed">{rec.target}</dd>
               </div>
-            );
-          })}
+            </div>
+          ) : null}
+          {rec.expected_effect ? (
+            <div className="flex gap-2.5">
+              <Target aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{t("effect")}</dt>
+                <dd className="text-[13px] leading-relaxed">{rec.expected_effect}</dd>
+              </div>
+            </div>
+          ) : null}
+        </dl>
+      ) : null}
+    </article>
+  );
+}
+
+function SummaryCard({ recs }: { recs: Recommendation[] }) {
+  const t = useT("recommendations");
+  const f = useFormat();
+  const counts: Record<Priority, number> = { high: 0, medium: 0, low: 0 };
+  for (const r of recs) {
+    const p = priorityOf(r.priority);
+    if (p) counts[p] += 1;
+  }
+  return (
+    <SectionCard title={t("summary.title")} footer={t("disclaimer")}>
+      <div className="flex flex-col gap-3">
+        <div className="text-sm font-medium tabular-nums">
+          {t("summary.total", { count: f.number(recs.length) })}
         </div>
-      )}
+        <ul className="flex flex-col gap-2">
+          {(["high", "medium", "low"] as const).map((p) => (
+            <li key={p} className="flex items-center justify-between gap-3">
+              <RiskBadge level={p} variant="dot" label={t(`priority.${p}`)} />
+              <span className="text-[13px] font-medium tabular-nums">{f.number(counts[p])}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </SectionCard>
+  );
+}
+
+function ContextCard({ summary }: { summary: string }) {
+  const t = useT("recommendations");
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  if (!summary) return null;
+  return (
+    <SectionCard
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Database aria-hidden="true" className="size-4 text-muted-foreground" />
+          {t("context.title")}
+        </span>
+      }
+      description={t("context.hint")}
+    >
+      <Button
+        variant="outline"
+        size="sm"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <ChevronDown aria-hidden="true" className={cn("transition-transform", open && "rotate-180")} />
+        {open ? t("context.hide") : t("context.show")}
+      </Button>
+      {open ? (
+        <div id={id} className="mt-3 rounded-lg border bg-muted/40 px-3 py-2.5">
+          <Markdown className="text-[13px] [&_li]:leading-snug">{summary}</Markdown>
+        </div>
+      ) : null}
+    </SectionCard>
+  );
+}
+
+function PendingState() {
+  const t = useT("recommendations");
+  return (
+    <div className="grid items-start gap-3 lg:grid-cols-3">
+      <div className="flex flex-col gap-3 lg:col-span-2" aria-busy="true">
+        <div
+          aria-live="polite"
+          className="flex items-start gap-3 rounded-lg border bg-card px-5 py-4 shadow-xs"
+        >
+          <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand" />
+          <div>
+            <div className="text-sm font-medium">{t("pending")}</div>
+            <div className="text-[13px] text-muted-foreground">{t("pendingHint")}</div>
+          </div>
+        </div>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="flex flex-col gap-3 rounded-lg border bg-card px-5 py-4 shadow-xs">
+            <div className="flex justify-between">
+              <Skeleton className="h-6 w-36 rounded-full" />
+              <Skeleton className="h-3 w-6" />
+            </div>
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-5/6" />
+            <div className="grid gap-6 border-t border-border-subtle pt-3 sm:grid-cols-2">
+              <Skeleton className="h-8" />
+              <Skeleton className="h-8" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-3 rounded-lg border bg-card px-5 py-4 shadow-xs" aria-busy="true">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-7 w-16" />
+        <Skeleton className="h-3.5 w-full" />
+        <Skeleton className="h-3.5 w-full" />
+        <Skeleton className="h-3.5 w-full" />
+      </div>
     </div>
   );
 }

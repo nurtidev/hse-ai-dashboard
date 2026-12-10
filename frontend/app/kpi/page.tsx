@@ -1,300 +1,353 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import type { ColumnDef } from "@tanstack/react-table";
+import { Database, Info } from "lucide-react";
+
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Cell,
-} from "recharts";
+  DataTable,
+  EmptyState,
+  ErrorState,
+  KpiRowSkeleton,
+  KpiStat,
+  PageHeader,
+  SectionCard,
+} from "@/components/hse";
+import { useCompany } from "@/components/shell/DataSourceProvider";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useApi, withQuery } from "@/lib/api";
+import { useFormat, type Formatters } from "@/lib/format";
+import { translate, useT, type NsKey } from "@/lib/i18n";
+import { incidentTypeKey } from "@/lib/incident-types";
+import { cn } from "@/lib/utils";
 
-const API = process.env.NEXT_PUBLIC_API_URL;
+/* ------------------------------------------------------------------ */
+/* Схема /api/kpi/?reduction_pct=N                                     */
+/* ------------------------------------------------------------------ */
 
-interface ByType {
+type KpiByType = {
   type: string;
-  avg_per_year: number;
-  predicted_after_ai: number;
-  prevented_per_year: number;
+  incidents_12m: number;
+  cost_per_incident: number;
+  prevented: number;
+  direct_tenge: number;
+  indirect_tenge: number;
+  saved_tenge: number;
+};
+
+type KpiScenario = {
+  key: string;
+  label: string;
   reduction_pct: number;
-  direct_savings_tenge: number;
+  saved_tenge_per_year: number;
+  prevented_per_year: number;
+};
+
+type KpiResponse = {
+  period: { from: string; to: string };
+  reduction_pct: number;
+  summary: {
+    incidents_12m: number;
+    serious_12m: number;
+    prevented_per_year: number;
+    prevented_serious_per_year: number;
+    saved_tenge_per_year: number;
+    direct_tenge: number;
+    indirect_tenge: number;
+    predicted_incidents_next_year: number;
+  };
+  scenarios: KpiScenario[];
+  by_type: KpiByType[];
+  assumptions: string[];
+};
+
+const SCENARIOS = [
+  { key: "conservative", pct: 10 },
+  { key: "base", pct: 20 },
+  { key: "optimistic", pct: 30 },
+] as const;
+type ScenarioKey = (typeof SCENARIOS)[number]["key"];
+
+/** Допущения из API приходят по-русски: знакомые переводим, незнакомые показываем как есть. */
+const ASSUMPTION_KEYS = [
+  "assumption.base",
+  "assumption.scenario",
+  "assumption.cost",
+  "assumption.indirect",
+  "assumption.excluded",
+] as const satisfies readonly NsKey<"kpi">[];
+
+function assumptionKey(text: string): (typeof ASSUMPTION_KEYS)[number] | null {
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+  return ASSUMPTION_KEYS.find((k) => norm(translate("ru", `kpi.${k}`)) === norm(text)) ?? null;
 }
 
-interface Breakdown {
-  direct_costs_prevented: number;
-  indirect_losses_prevented: number;
-  fines_avoided: number;
-  investigation_savings: number;
-  audit_efficiency: number;
+/** Дробные «предотвращённые» показываем с одним знаком только для малых чисел. */
+function count(f: Formatters, v: number | null | undefined) {
+  return f.number(v, { decimals: v !== null && v !== undefined && Math.abs(v) < 10 ? 1 : 0 });
 }
-
-interface Summary {
-  total_prevented_incidents_per_year: number;
-  total_prevented_per_month: number;
-  prevented_serious_incidents: number;
-  prevented_serious_per_month: number;
-  prevented_microtrama: number;
-  total_saved_tenge_per_year: number;
-  total_saved_usd_per_year: number;
-  response_time_reduction_pct: number;
-  predicted_incidents_next_year: number;
-  roi_months: number;
-  tz_comparable_tenge: number;
-  tz_baseline_tenge: number;
-  breakdown: Breakdown;
-}
-
-// фаза 1: /api/kpi сменил схему — не падаем на отсутствующих полях (страница переделывается в фазе 2)
-function fmt(n?: number) {
-  if (n == null) return "—";
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(0)} млн ₸`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)} тыс ₸`;
-  return `${n} ₸`;
-}
-
-const COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#a855f7"];
 
 export default function KpiPage() {
-  const [summary, setSummary] = useState<Summary | null>(null);
-  const [byType, setByType] = useState<ByType[]>([]);
+  const t = useT("kpi");
+  const tc = useT();
+  const f = useFormat();
+  const company = useCompany();
+  const [scenario, setScenario] = useState<ScenarioKey>("base");
+  const pct = SCENARIOS.find((s) => s.key === scenario)?.pct ?? 20;
 
-  const loadAll = () => {
-    fetch(`${API}/api/kpi/`)
-      .then((r) => r.json())
-      .then((d) => {
-        setSummary(d.summary);
-        setByType(d.by_type ?? []);
-      });
-  };
+  const { data, error, loading, refetch } = useApi<KpiResponse>(withQuery("/api/kpi/", { reduction_pct: pct }));
 
-  useEffect(() => { loadAll(); }, []);
-  useEffect(() => {
-    window.addEventListener("hse-dataset-changed", loadAll);
-    return () => window.removeEventListener("hse-dataset-changed", loadAll);
-  }, []);
+  // При смене сценария держим прежние цифры до ответа, чтобы страница не мигала скелетонами.
+  const [shown, setShown] = useState<KpiResponse | undefined>(undefined);
+  if (data && data !== shown) setShown(data);
+  const kpi = data ?? shown;
+  const switching = !data && loading && Boolean(shown);
 
-  const beforeAfterData = byType.map((t) => ({
-    name: t.type
-      .replace("НС (несчастный случай)", "НС")
-      .replace("Авария оборудования", "Авария обор.")
-      .replace("Экологическое нарушение", "Эко. нар.")
-      .replace("Опасная ситуация", "Опасн. ситуация"),
-    "До AI": t.avg_per_year,
-    "После AI": t.predicted_after_ai,
-  }));
+  const scenarioName = (key: string) =>
+    SCENARIOS.some((s) => s.key === key) ? t(`scenario.${key as ScenarioKey}`) : key;
 
-  const savingsData = byType
-    .sort((a, b) => b.direct_savings_tenge - a.direct_savings_tenge)
-    .map((t) => ({
-      name: t.type
-        .replace("НС (несчастный случай)", "НС")
-        .replace("Авария оборудования", "Авария")
-        .replace("Экологическое нарушение", "Экология"),
-      savings: Math.round(t.direct_savings_tenge / 1_000_000),
-    }));
+  const rows = kpi?.by_type ?? [];
+  const maxSaved = Math.max(1, ...rows.map((r) => r.saved_tenge));
 
-  const bd = summary?.breakdown;
-  const breakdownRows = bd
-    ? [
-        { label: "Прямые затраты (медпомощь, компенсации)", value: bd.direct_costs_prevented, color: "text-red-400" },
-        { label: "Косвенные потери (простой, репутация)", value: bd.indirect_losses_prevented, color: "text-orange-400" },
-        { label: "Предотвращённые штрафы регулятора", value: bd.fines_avoided, color: "text-yellow-400" },
-        { label: "Снижение затрат на расследования", value: bd.investigation_savings, color: "text-blue-400" },
-        { label: "Эффективность поведенческих аудитов", value: bd.audit_efficiency, color: "text-purple-400" },
-      ]
-    : [];
+  const columns = useMemo<ColumnDef<KpiByType>[]>(
+    () => [
+      {
+        id: "type",
+        accessorFn: (r) => tc(`common.incidentType.${incidentTypeKey(r.type)}`),
+        header: t("table.type"),
+        cell: (c) => <span className="font-medium whitespace-nowrap">{c.getValue<string>()}</span>,
+      },
+      {
+        accessorKey: "incidents_12m",
+        header: t("table.fact"),
+        meta: { align: "right" },
+        cell: (c) => f.number(c.getValue<number>()),
+      },
+      {
+        accessorKey: "cost_per_incident",
+        header: t("table.cost"),
+        meta: { align: "right" },
+        cell: (c) => f.money(c.getValue<number>(), { compact: true }),
+      },
+      {
+        accessorKey: "prevented",
+        header: t("table.prevented"),
+        meta: { align: "right" },
+        cell: (c) => count(f, c.getValue<number>()),
+      },
+      {
+        accessorKey: "saved_tenge",
+        header: t("table.saved"),
+        meta: { align: "right" },
+        cell: (c) => {
+          const r = c.row.original;
+          return (
+            <div className="flex flex-col items-end gap-1">
+              <span className="font-medium">{f.money(r.saved_tenge, { compact: true })}</span>
+              <span aria-hidden="true" className="h-1 w-20 overflow-hidden rounded-full bg-muted">
+                <span
+                  className="block h-full rounded-full bg-brand/70"
+                  style={{ width: `${Math.max(2, (r.saved_tenge / maxSaved) * 100)}%` }}
+                />
+              </span>
+            </div>
+          );
+        },
+      },
+    ],
+    [t, tc, f, maxSaved],
+  );
+
+  const isEmpty = kpi !== undefined && kpi.summary.incidents_12m === 0;
+
+  const header = (
+    <PageHeader
+      eyebrow={
+        kpi
+          ? [company, t("period", { from: f.date(kpi.period.from), to: f.date(kpi.period.to) })]
+              .filter(Boolean)
+              .join(" · ")
+          : company || undefined
+      }
+      title={t("title")}
+      description={t("subtitle")}
+    />
+  );
+
+  if (error && !kpi) {
+    return (
+      <>
+        {header}
+        <SectionCard>
+          <ErrorState error={error} onRetry={refetch} />
+        </SectionCard>
+      </>
+    );
+  }
+
+  if (!kpi) {
+    return (
+      <>
+        {header}
+        <SectionCard>
+          <div className="grid gap-6 lg:grid-cols-[1fr_auto]" aria-busy="true">
+            <div className="flex flex-col gap-3">
+              <Skeleton className="h-3 w-48" />
+              <Skeleton className="h-10 w-56" />
+              <Skeleton className="h-3 w-72" />
+            </div>
+            <Skeleton className="h-16 w-full lg:w-[480px]" />
+          </div>
+        </SectionCard>
+        <KpiRowSkeleton count={4} />
+      </>
+    );
+  }
+
+  if (isEmpty) {
+    return (
+      <>
+        {header}
+        <SectionCard>
+          <EmptyState
+            icon={Database}
+            title={t("empty.title")}
+            description={t("empty.description")}
+            action={
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/data">{t("empty.action")}</Link>
+              </Button>
+            }
+          />
+        </SectionCard>
+      </>
+    );
+  }
+
+  const s = kpi.summary;
+  const scenarioByKey = new Map(kpi.scenarios.map((x) => [x.key, x]));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-100">Экономический эффект</h1>
-        <p className="text-slate-400 text-sm mt-1">
-          Прогнозируемые результаты от внедрения AI-модуля в HSE-систему
-        </p>
-      </div>
+    <>
+      {header}
 
-      {/* Главные KPI */}
-      <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
-        <div className="bg-slate-800 rounded-xl p-5 border-l-4 border-green-500 xl:col-span-1">
-          <div className="text-slate-400 text-sm">Годовая экономия</div>
-          <div className="text-3xl font-bold text-green-400 mt-1">
-            {summary ? fmt(summary.total_saved_tenge_per_year) : "—"}
-          </div>
-          <div className="text-slate-500 text-xs mt-1">
-            ≈ ${summary?.total_saved_usd_per_year?.toLocaleString()} USD
-          </div>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl p-5 border-l-4 border-red-500">
-          <div className="text-slate-400 text-sm">Тяжёлые травмы (НС) — предотвращено</div>
-          <div className="text-3xl font-bold text-red-400 mt-1">
-            {summary ? `↓ ${summary.prevented_serious_per_month}/мес` : "—"}
-          </div>
-          <div className="text-slate-500 text-xs mt-1">
-            {summary ? `${summary.prevented_serious_incidents} НС/год · микротравм ↓ ${summary.prevented_microtrama}/год` : "—"}
-          </div>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl p-5 border-l-4 border-blue-500">
-          <div className="text-slate-400 text-sm">Все инциденты — предотвращено</div>
-          <div className="text-3xl font-bold text-blue-400 mt-1">
-            {summary ? `↓ ${summary.total_prevented_per_month}/мес` : "—"}
-          </div>
-          <div className="text-slate-500 text-xs mt-1">
-            {summary ? `${summary.total_prevented_incidents_per_year} инц/год · прогноз: ${summary.predicted_incidents_next_year}` : "—"}
-          </div>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl p-5 border-l-4 border-purple-500">
-          <div className="text-slate-400 text-sm">Срок окупаемости</div>
-          <div className="text-3xl font-bold text-purple-400 mt-1">
-            {summary ? `${summary.roi_months} мес.` : "—"}
-          </div>
-          <div className="text-slate-500 text-xs mt-1">при стоимости разработки 1 млн ₸</div>
-        </div>
-
-        <div className="bg-slate-800 rounded-xl p-5 border-l-4 border-amber-500">
-          <div className="text-slate-400 text-sm">Снижение времени реагирования</div>
-          <div className="text-3xl font-bold text-amber-400 mt-1">
-            {summary ? `↓ ${summary.response_time_reduction_pct}%` : "—"}
-          </div>
-          <div className="text-slate-500 text-xs mt-1">с 72 часов до 12 часов</div>
-        </div>
-
-        <div className="col-span-2 bg-gradient-to-r from-green-900/40 to-blue-900/40 border border-green-800/50 rounded-xl p-5">
-          <div className="flex items-center gap-6 mb-3">
-            <div className="text-5xl">💰</div>
-            <div>
-              <div className="text-slate-300 text-sm mb-1">Совокупный экономический эффект</div>
-              <div className="text-2xl font-bold text-green-300">
-                {summary ? `≈ ${fmt(summary.total_saved_tenge_per_year)} в год` : "—"}
-              </div>
-              <div className="text-slate-400 text-xs mt-1">
-                Окупаемость — менее {summary?.roi_months ?? "—"} месяцев. ISO 45001 (data-driven).
-              </div>
+      {/* Итог по сценарию + переключатель */}
+      <SectionCard>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className={cn("flex min-w-0 flex-col gap-2", switching && "opacity-60")} aria-busy={switching}>
+            <div className="text-[13px] text-muted-foreground">{t("hero.label")}</div>
+            <div className="text-[40px] leading-none font-semibold tracking-tight tabular-nums">
+              {f.money(s.saved_tenge_per_year, { compact: true })}
+            </div>
+            <div className="text-[13px] text-foreground">
+              {t("hero.scenario", { name: scenarioName(scenario), pct: f.percent(kpi.reduction_pct) })}
+            </div>
+            <div className="text-xs text-subtle-foreground tabular-nums">
+              {t("hero.split", {
+                direct: f.money(s.direct_tenge, { compact: true }),
+                indirect: f.money(s.indirect_tenge, { compact: true }),
+              })}
+              {" · "}
+              {t("hero.forecast", { count: tc("common.count.incidents", { count: f.number(s.predicted_incidents_next_year) }) })}
             </div>
           </div>
-          {summary && (
-            <div className="grid grid-cols-2 gap-3 border-t border-slate-700/50 pt-3">
-              <div className="text-xs text-slate-400">
-                <span className="text-slate-500">Базовый уровень по ТЗ (только НС):</span>
-                <span className="text-slate-300 font-medium ml-2">{fmt(summary.tz_baseline_tenge)}</span>
-              </div>
-              <div className="text-xs text-slate-400">
-                <span className="text-slate-500">Наш сопоставимый (по методологии ТЗ):</span>
-                <span className="text-green-400 font-medium ml-2">{fmt(summary.tz_comparable_tenge)}</span>
-              </div>
-              <div className="col-span-2 text-xs text-slate-500 italic">
-                Полный эффект выше за счёт предотвращения аварий оборудования, ДТП и экологических нарушений
-              </div>
+
+          <div className="flex min-w-0 flex-col gap-2">
+            <div id="kpi-scenario-label" className="text-xs text-muted-foreground">
+              {t("scenario.label")}
             </div>
-          )}
+            <ToggleGroup
+              type="single"
+              value={scenario}
+              onValueChange={(v) => v && setScenario(v as ScenarioKey)}
+              variant="outline"
+              spacing={2}
+              aria-labelledby="kpi-scenario-label"
+              className="w-full flex-col items-stretch sm:flex-row lg:w-auto"
+            >
+              {SCENARIOS.map((sc) => {
+                const info = scenarioByKey.get(sc.key);
+                return (
+                  <ToggleGroupItem
+                    key={sc.key}
+                    value={sc.key}
+                    className="h-auto min-w-0 flex-col items-start gap-0.5 px-3 py-2 text-left data-[state=on]:border-brand/50 data-[state=on]:bg-brand-muted data-[state=on]:text-brand-strong sm:flex-1 lg:w-40 lg:flex-none"
+                  >
+                    <span className="text-[13px] font-medium">{t(`scenario.${sc.key}`)}</span>
+                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                      {t("scenario.reduction", { pct: f.percent(sc.pct) })}
+                    </span>
+                    {info ? (
+                      <span className="text-xs font-medium tabular-nums">
+                        {f.money(info.saved_tenge_per_year, { compact: true })}
+                      </span>
+                    ) : null}
+                  </ToggleGroupItem>
+                );
+              })}
+            </ToggleGroup>
+          </div>
         </div>
+      </SectionCard>
+
+      <div
+        className={cn("grid gap-3 sm:grid-cols-2 xl:grid-cols-4", switching && "opacity-60")}
+        aria-busy={switching}
+      >
+        <KpiStat
+          label={t("stat.prevented")}
+          value={count(f, s.prevented_per_year)}
+          hint={t("stat.preventedHint", { count: f.number(s.incidents_12m) })}
+        />
+        <KpiStat
+          label={t("stat.serious")}
+          value={count(f, s.prevented_serious_per_year)}
+          hint={t("stat.seriousHint", { count: f.number(s.serious_12m) })}
+        />
+        <KpiStat
+          label={t("stat.direct")}
+          value={f.money(s.direct_tenge, { compact: true })}
+          hint={t("stat.directHint")}
+        />
+        <KpiStat
+          label={t("stat.indirect")}
+          value={f.money(s.indirect_tenge, { compact: true })}
+          hint={t("stat.indirectHint")}
+        />
       </div>
 
-      {/* Разбивка по статьям ТЗ */}
-      {bd && (
-        <div className="bg-slate-800 rounded-xl p-5">
-          <h2 className="text-slate-200 font-semibold mb-4">Структура экономии (по методологии ТЗ)</h2>
-          <div className="space-y-3">
-            {breakdownRows.map((row, i) => {
-              const pct = Math.round((row.value / summary!.total_saved_tenge_per_year) * 100);
+      <div className="flex flex-col gap-3">
+        <SectionCard
+          title={t("table.title")}
+          description={t("table.description")}
+          flush
+          className={cn(switching && "opacity-60")}
+        >
+          <DataTable
+            columns={columns}
+            data={rows}
+            initialSort={[{ id: "saved_tenge", desc: true }]}
+            emptyMessage={t("table.empty")}
+          />
+        </SectionCard>
+
+        <SectionCard title={t("assumptions.title")} description={t("assumptions.description")}>
+          <ol className="grid gap-x-8 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
+            {kpi.assumptions.map((a, i) => {
+              const key = assumptionKey(a);
               return (
-                <div key={i} className="flex items-center gap-4">
-                  <div className="w-56 text-slate-400 text-sm flex-shrink-0">{row.label}</div>
-                  <div className="flex-1 bg-slate-700 rounded-full h-2">
-                    <div
-                      className="h-2 rounded-full bg-current transition-all"
-                      style={{ width: `${pct}%`, color: row.color.replace("text-", "") }}
-                    />
-                  </div>
-                  <div className={`w-24 text-right text-sm font-medium ${row.color}`}>
-                    {fmt(row.value)}
-                  </div>
-                  <div className="w-10 text-right text-slate-500 text-xs">{pct}%</div>
-                </div>
+                <li key={i} className="flex gap-2.5 text-[13px] leading-relaxed">
+                  <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  <span>{key ? t(key) : a}</span>
+                </li>
               );
             })}
-            <div className="border-t border-slate-700 pt-3 flex items-center gap-4">
-              <div className="w-56 text-slate-300 text-sm font-semibold flex-shrink-0">ИТОГО</div>
-              <div className="flex-1" />
-              <div className="w-24 text-right text-green-400 font-bold">
-                {summary ? fmt(summary.total_saved_tenge_per_year) : "—"}
-              </div>
-              <div className="w-10 text-right text-slate-500 text-xs">100%</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* До / После по типам */}
-      <div className="bg-slate-800 rounded-xl p-5">
-        <h2 className="text-slate-200 font-semibold mb-4">
-          Инциденты в год: до и после внедрения AI
-        </h2>
-        <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={beforeAfterData} layout="vertical" barGap={4}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} />
-            <XAxis type="number" tick={{ fill: "#94a3b8", fontSize: 11 }} tickLine={false} />
-            <YAxis type="category" dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} width={130} tickLine={false} />
-            <Tooltip
-              contentStyle={{ backgroundColor: "#1e293b", border: "1px solid #334155", borderRadius: 8 }}
-              formatter={(value, name) => [Number(value).toFixed(1), String(name)]}
-            />
-            <Bar dataKey="До AI" fill="#ef4444" radius={[0, 4, 4, 0]} />
-            <Bar dataKey="После AI" fill="#22c55e" radius={[0, 4, 4, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+          </ol>
+        </SectionCard>
       </div>
-
-      {/* Экономия по типам */}
-      <div className="bg-slate-800 rounded-xl p-5">
-        <h2 className="text-slate-200 font-semibold mb-4">Экономия по типам инцидентов (млн ₸/год)</h2>
-        <ResponsiveContainer width="100%" height={220}>
-          <BarChart data={savingsData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
-            <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} tickLine={false} />
-            <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} tickLine={false} axisLine={false} unit=" млн" />
-            <Tooltip
-              contentStyle={{ backgroundColor: "#1e293b", border: "1px solid #484155", borderRadius: 8 }}
-              formatter={(v) => [`${Number(v)} млн ₸`, "Экономия"]}
-            />
-            <Bar dataKey="savings" radius={[4, 4, 0, 0]}>
-              {savingsData.map((_, i) => (
-                <Cell key={i} fill={COLORS[i % COLORS.length]} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* Таблица по типам */}
-      <div className="bg-slate-800 rounded-xl p-5">
-        <h2 className="text-slate-200 font-semibold mb-4">Детализация по типам инцидентов</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-slate-400 text-left border-b border-slate-700">
-                <th className="pb-3 pr-4">Тип</th>
-                <th className="pb-3 pr-4 text-right">Ср./год сейчас</th>
-                <th className="pb-3 pr-4 text-right">После AI</th>
-                <th className="pb-3 pr-4 text-right">Снижение</th>
-                <th className="pb-3 text-right">Экономия/год</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byType.map((t, i) => (
-                <tr key={i} className="border-b border-slate-700/50 hover:bg-slate-700/30">
-                  <td className="py-3 pr-4 text-slate-200">{t.type}</td>
-                  <td className="py-3 pr-4 text-right text-slate-300">{t.avg_per_year?.toFixed(1) ?? "—"}</td>
-                  <td className="py-3 pr-4 text-right text-green-400">{t.predicted_after_ai?.toFixed(1) ?? "—"}</td>
-                  <td className="py-3 pr-4 text-right">
-                    <span className="text-green-400 font-medium">↓ {t.reduction_pct}%</span>
-                  </td>
-                  <td className="py-3 text-right text-amber-400 font-medium">{fmt(t.direct_savings_tenge)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }
