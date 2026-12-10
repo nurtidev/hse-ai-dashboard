@@ -219,8 +219,15 @@ def get_for_investigation():
     return {"incidents": result}
 
 
+@router.get("/investigate/{incident_id}/analysis")
+def investigate_analysis(incident_id: str, lang: str = Query("ru")):
+    """Только вывод ИИ по происшествию (10–40 с). Пустая строка — ИИ недоступен."""
+    full = investigate_incident(incident_id, lang=lang, ai=True)
+    return {"ai_analysis": full["ai_analysis"]}
+
+
 @router.get("/investigate/{incident_id}")
-def investigate_incident(incident_id: str, lang: str = Query("ru")):
+def investigate_incident(incident_id: str, lang: str = Query("ru"), ai: bool = Query(True, description="false — без вывода ИИ, ответ сразу")):
     """
     Ретроспективный анализ инцидента:
     - Детали инцидента
@@ -258,6 +265,7 @@ def investigate_incident(incident_id: str, lang: str = Query("ru")):
             "category": vrow["category"],
             "description": str(vrow.get("description", ""))[:100],
             "resolved": bool(vrow["resolved"] == "Устранено" or vrow["resolved"] is True or str(vrow["resolved"]) == "1"),
+            "status": str(vrow["resolved"]),
         })
 
     # Добавляем сам инцидент в конец таймлайна
@@ -278,7 +286,7 @@ def investigate_incident(incident_id: str, lang: str = Query("ru")):
         .to_dict()
     )
 
-    # AI-анализ
+    # Вывод ИИ: по ai=false не ждём модель — интерфейс запросит /analysis отдельно
     ai_analysis = _generate_investigation_analysis(
         inc=inc,
         preceding_count=len(preceding),
@@ -286,7 +294,7 @@ def investigate_incident(incident_id: str, lang: str = Query("ru")):
         repeat_cats=repeat_cats,
         timeline_events=timeline_events[:-1],  # без самого инцидента
         lang=lang,
-    )
+    ) if ai else None
 
     return {
         "incident": {
