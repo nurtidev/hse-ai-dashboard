@@ -87,7 +87,7 @@ def get_kpi(reduction_pct: int = Query(20, ge=1, le=60, description="Сцена�
     df = data_loader.load_incidents(with_simulated=False)
     aud = data_loader.load_korgau()
     # То же окно, что у рейтинга организаций: 12 мес. до последней даты в любых данных
-    end = max(df["date"].max(), aud["date"].max()) if len(aud) else df["date"].max()
+    end = data_loader.data_end(df, aud)
     start = end - pd.DateOffset(months=12)
     last12 = df[df["date"] > start]
     by_type = last12.groupby("type").size().to_dict()

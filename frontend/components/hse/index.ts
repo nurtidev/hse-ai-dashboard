@@ -26,3 +26,5 @@ export {
   type ForecastPoint,
   type ForecastRow,
 } from "./ForecastChart";
+export { LevelBadge, type LevelBadgeProps } from "./LevelBadge";
+export { UrgencyBadge, type UrgencyBadgeProps } from "./UrgencyBadge";

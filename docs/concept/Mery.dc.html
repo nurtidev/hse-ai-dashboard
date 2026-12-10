@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Меры</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#0F5F73;text-decoration:none}a:hover{color:#0B4756}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#111827;font-variant-numeric:tabular-nums">
+
+<nav aria-label="Разделы" style="flex:1 1 232px;max-width:232px;background:#111418;color:#C9CED6;display:flex;flex-direction:column;padding:20px 12px;gap:4px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+<div style="width:28px;height:28px;border-radius:7px;background:#0F4C5C;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+<div><div style="color:#fff;font-weight:600;font-size:14px">HSE AI</div><div style="font-size:11px;color:#8A93A0">Демо-предприятие</div></div>
+</div>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Сводка</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Организации</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Происшествия</a>
+<a href="#" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;background:#23272E;color:#fff;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span style="flex:1">Меры</span><span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#0F4C5C;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">5</span></a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h7M9 17h5"/></svg>Отчёты</a>
+<div style="flex:1;min-height:24px"></div>
+<div style="margin:0 4px;padding:12px;border-top:1px solid #2A2F37;font-size:12px;line-height:1.5">
+<div style="color:#8A93A0">Данные: демо-набор · 600 происшествий</div>
+<a href="#" style="color:#C9CED6">Настройки данных</a>
+</div>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+
+<div style="height:56px;background:#fff;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;box-sizing:border-box">
+<div style="font-size:13px;color:#5B6472;white-space:nowrap">Демо-предприятие <span style="color:#C2C7CF;margin:0 6px">/</span> <span style="color:#111827;font-weight:500">Меры</span></div>
+<div style="display:flex;align-items:center;gap:12px">
+<button type="button" style="width:280px;height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #E5E7EB;background:#F3F4F6;border-radius:8px;font-size:13px;color:#5B6472;text-align:left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg><span style="flex:1">Спросить ИИ…</span><span style="font-size:11px;color:#8A93A0;border:1px solid #D7DBE0;border-radius:4px;padding:1px 5px;background:#fff">Ctrl K</span></button>
+<div style="display:flex;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;font-size:12px;font-weight:500"><span style="padding:7px 10px;background:#111418;color:#fff">RU</span><span style="padding:7px 10px;color:#5B6472">KK</span></div>
+<button type="button" aria-label="Тема" style="width:34px;height:34px;border:1px solid #E5E7EB;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5B6472"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div>
+</div>
+
+<main style="padding:28px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div>
+<h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.01em">Меры</h1>
+<p style="margin:6px 0 0;font-size:14px;color:#374151"><b style="font-weight:600">5 открытых</b>, <b style="font-weight:600;color:#C8102E">1 просрочена</b>, <b style="font-weight:600;color:#2F855A">3 выполнены</b> за месяц</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<div role="group" aria-label="Вид" style="display:flex;padding:3px;background:#E9EBEE;border-radius:8px;gap:2px">
+<button type="button" aria-pressed="true" style="height:30px;padding:0 12px;border:0;border-radius:6px;background:#fff;font-size:13px;font-weight:500;color:#111827;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>Доска</button>
+<button type="button" aria-pressed="false" style="height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px;font-weight:500;color:#5B6472;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Список</button>
+</div>
+<button type="button" style="height:36px;padding:0 12px;border:1px solid #D7DBE0;background:#fff;border-radius:8px;font-size:13px;font-weight:500;color:#111827">Все организации ▾</button>
+<button type="button" style="height:36px;padding:0 12px;border:1px solid #D7DBE0;background:#fff;border-radius:8px;font-size:13px;font-weight:500;color:#111827">Все ответственные ▾</button>
+<button type="button" style="height:36px;padding:0 16px;border:0;background:#0F4C5C;border-radius:8px;font-size:13px;font-weight:500;color:#fff;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Новая мера</button>
+</div>
+</header>
+
+<section aria-label="Доска мер" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start">
+
+<!-- Новые -->
+<div style="background:#EBEDF0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px"><h2 style="margin:0;font-size:14px;font-weight:600">Новые <span style="color:#5B6472;font-weight:500;margin-left:4px">2</span></h2><button type="button" aria-label="Добавить меру" style="border:0;background:transparent;color:#5B6472;padding:0;height:18px;display:flex;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Из сигнала</span><span style="font-size:12px;color:#5B6472">ТрансНефть</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Чаще проводить проверки на объектах в течение 30 дней</div>
+<div style="font-size:12px;color:#5B6472;line-height:1.45">Основание: замечаний в 2,5 раза больше, чем год назад (5 против 2)</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Инженер по ОТ</span>
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>до 09.01</span>
+</div>
+</article>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#E6F0F2;color:#0B3A47;display:flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/></svg>Предложение ИИ</span><span style="font-size:12px;color:#5B6472">БурСервис</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Внеплановая проверка блокировки оборудования (LOTO) на электроподстанции</div>
+<div style="font-size:12px;color:#5B6472;line-height:1.45">Основание: 9 тяжёлых происшествий за год на этом объекте</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Инженер по ОТ</span>
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>до 18.12</span>
+</div>
+</article>
+</div>
+
+<!-- В работе -->
+<div style="background:#EBEDF0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px"><h2 style="margin:0;font-size:14px;font-weight:600">В работе <span style="color:#5B6472;font-weight:500;margin-left:4px">3</span></h2><span style="font-size:12px;color:#C8102E;font-weight:500">1 просрочена</span></div>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Из сигнала</span><span style="font-size:12px;color:#5B6472">НефтеМонтаж</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Исправить 12 замечаний, не исправленных в срок</div>
+<div style="font-size:12px;color:#5B6472;line-height:1.45">Основание: каждое 5-е замечание на проверках не исправлено в срок</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Руководитель подрядчика</span>
+<span style="display:flex;align-items:center;gap:5px;color:#C8102E;font-weight:500"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>до 08.12 · просрочено на 2 дня</span>
+</div>
+</article>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Из сигнала</span><span style="font-size:12px;color:#5B6472">НефтеМонтаж</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Целевой инструктаж по СИЗ с контролем исправления замечаний</div>
+<div style="font-size:12px;color:#5B6472;line-height:1.45">Основание: замечания по СИЗ повторились 4 раза за 30 дней, 3 из 4 не исправлены</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Мастер участка</span>
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>до 13.12 · через 3 дня</span>
+</div>
+</article>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Из разбора происшествия</span><span style="font-size:12px;color:#5B6472">КазТехСтрой</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Оборудовать площадку накопления отходов на нефтесборном пункте</div>
+<div style="font-size:12px;color:#5B6472;line-height:1.45">Основание: <a href="#">происшествие 02.12</a> — отходы размещены вне оборудованной площадки</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Мастер участка</span>
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>до 20.12</span>
+</div>
+</article>
+</div>
+
+<!-- Выполнены -->
+<div style="background:#EBEDF0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 4px"><h2 style="margin:0;font-size:14px;font-weight:600">Выполнены <span style="color:#5B6472;font-weight:500;margin-left:4px">3</span></h2><span style="font-size:12px;color:#5B6472">за месяц</span></div>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#E6F0F2;color:#0B3A47;display:flex;align-items:center;gap:4px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/></svg>Предложение ИИ</span><span style="font-size:12px;color:#5B6472">Основное производство</span></div>
+<div style="display:flex;gap:8px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F855A" stroke-width="2" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg><div style="font-size:14px;font-weight:600;line-height:1.4">Проверка СИЗ при допуске к смене</div></div>
+<div style="font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;background:#EAF4EE;color:#245A3E"><b style="font-weight:600">Результат:</b> замечаний по СИЗ за 2 недели — 0</div>
+<div style="font-size:11px;color:#5B6472;display:flex;align-items:center;gap:6px"><span style="border:1px dashed #A9B0BA;border-radius:4px;padding:1px 6px;white-space:nowrap;flex-shrink:0">пример формулировки</span>система считает сама через 2 недели после закрытия</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Мастер участка</span>
+<span style="color:#2F855A;font-weight:500">выполнено 24.11</span>
+</div>
+</article>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Из разбора происшествия</span><span style="font-size:12px;color:#5B6472">АзимутДриллинг</span></div>
+<div style="display:flex;gap:8px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F855A" stroke-width="2" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg><div style="font-size:14px;font-weight:600;line-height:1.4">Освободить эвакуационный проход, открыть доступ к огнетушителю</div></div>
+<div style="font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;background:#EAF4EE;color:#245A3E"><b style="font-weight:600">Результат:</b> на повторной проверке замечаний нет</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Мастер участка</span>
+<span style="color:#2F855A;font-weight:500">выполнено 05.12</span>
+</div>
+</article>
+
+<article style="background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Из разбора происшествия</span><span style="font-size:12px;color:#5B6472">СтройПодряд</span></div>
+<div style="display:flex;gap:8px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F855A" stroke-width="2" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg><div style="font-size:14px;font-weight:600;line-height:1.4">Осмотр подшипниковых узлов компрессоров на буровой №2</div></div>
+<div style="font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;background:#EAF4EE;color:#245A3E"><b style="font-weight:600">Результат:</b> повторных отказов компрессоров — 0</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#374151;padding-top:8px;border-top:1px solid #EEF0F2">
+<span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Главный механик</span>
+<span style="color:#2F855A;font-weight:500">выполнено 04.12</span>
+</div>
+</article>
+</div>
+</section>
+
+<section aria-label="Предложения ИИ" style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px">
+<div>
+<h2 style="margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>Предложения ИИ</h2>
+<div style="font-size:12px;color:#5B6472;margin-top:4px">ИИ проанализировал данные за 6 месяцев · ещё 2 предложения уже добавлены в меры</div>
+</div>
+<a href="#" style="font-size:13px">Почему ИИ так считает</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+
+<article style="border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#FFF1E6;color:#A3400A">На этой неделе</span><span style="font-size:12px;color:#5B6472">СтройПодряд, КазТехСтрой</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Целевая проверка на буровой №2: дистанция и технология работ</div>
+<div style="font-size:13px;color:#374151;line-height:1.5">На буровой №2 больше всего происшествий за полгода — <b style="font-weight:600">21</b>. Тяжёлых за год: <b style="font-weight:600">7</b> у КазТехСтроя и <b style="font-weight:600">5</b> у СтройПодряда.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px">
+<button type="button" style="height:32px;padding:0 12px;border:0;background:#0F4C5C;border-radius:8px;font-size:13px;font-weight:500;color:#fff">Добавить в меры</button>
+<button type="button" style="height:32px;padding:0 12px;border:1px solid #D7DBE0;background:#fff;border-radius:8px;font-size:13px;font-weight:500;color:#374151">Скрыть</button>
+</div>
+</article>
+
+<article style="border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Держать на контроле</span><span style="font-size:12px;color:#5B6472">Буровые №1 и №2</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Безопасная дистанция между людьми и техникой</div>
+<div style="font-size:13px;color:#374151;line-height:1.5"><b style="font-weight:600">12</b> происшествий за полгода из-за несоблюдения дистанции. Инструктаж и предупреждающие знаки, тема — в каждую проверку.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px">
+<button type="button" style="height:32px;padding:0 12px;border:0;background:#0F4C5C;border-radius:8px;font-size:13px;font-weight:500;color:#fff">Добавить в меры</button>
+<button type="button" style="height:32px;padding:0 12px;border:1px solid #D7DBE0;background:#fff;border-radius:8px;font-size:13px;font-weight:500;color:#374151">Скрыть</button>
+</div>
+</article>
+
+<article style="border:1px solid #E5E7EB;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:#F1F2F4;color:#4B5563">Держать на контроле</span><span style="font-size:12px;color:#5B6472">Все объекты</span></div>
+<div style="font-size:14px;font-weight:600;line-height:1.4">Проверить страховочные системы при работе на высоте</div>
+<div style="font-size:13px;color:#374151;line-height:1.5"><b style="font-weight:600">23</b> замечания за полгода — третье место среди всех тем проверок. Контроль со стороны руководителей работ.</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px">
+<button type="button" style="height:32px;padding:0 12px;border:0;background:#0F4C5C;border-radius:8px;font-size:13px;font-weight:500;color:#fff">Добавить в меры</button>
+<button type="button" style="height:32px;padding:0 12px;border:1px solid #D7DBE0;background:#fff;border-radius:8px;font-size:13px;font-weight:500;color:#374151">Скрыть</button>
+</div>
+</article>
+
+</div>
+</section>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

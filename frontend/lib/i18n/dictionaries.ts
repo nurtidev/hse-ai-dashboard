@@ -1,6 +1,7 @@
 /**
- * Реестр неймспейсов. Здесь уже подключены все 12 словарей —
+ * Реестр неймспейсов. Здесь уже подключены все словари —
  * при работе над страницей правьте только свой файл lib/i18n/dict/<namespace>.ts.
+ * plain, ai, measures — общие строки каркаса (lib/plain.ts, components/ai, components/measures).
  */
 import common from "./dict/common";
 import shell from "./dict/shell";
@@ -14,6 +15,10 @@ import chat from "./dict/chat";
 import report from "./dict/report";
 import telegram from "./dict/telegram";
 import data from "./dict/data";
+import plain from "./dict/plain";
+import ai from "./dict/ai";
+import measures from "./dict/measures";
+import orgs from "./dict/orgs";
 
 export const dictionaries = {
   common,
@@ -28,6 +33,10 @@ export const dictionaries = {
   report,
   telegram,
   data,
+  plain,
+  ai,
+  measures,
+  orgs,
 };
 
 export type Dictionaries = typeof dictionaries;

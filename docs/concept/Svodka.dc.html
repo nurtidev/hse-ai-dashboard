@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сводка</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#0F5F73;text-decoration:none}a:hover{color:#0B4756}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#111827;font-variant-numeric:tabular-nums">
+
+<nav aria-label="Разделы" style="flex:1 1 232px;max-width:232px;background:#111418;color:#C9CED6;display:flex;flex-direction:column;padding:20px 12px;gap:2px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 10px 22px">
+<div style="width:28px;height:28px;border-radius:7px;background:#0F4C5C;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+</div>
+<div>
+<div style="color:#fff;font-weight:600;font-size:14px;letter-spacing:-0.01em">HSE AI</div>
+<div style="font-size:11px;color:#8A93A0">Демо-предприятие</div>
+</div>
+</div>
+<a href="#" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;background:#23272E;color:#fff;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Сводка</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>Организации</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Происшествия</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span style="flex:1">Меры</span><span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#2A2F37;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">5</span></a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Отчёты</a>
+<div style="flex:1;min-height:24px"></div>
+<div style="margin:0 4px;padding:12px;border:1px solid #2A2F37;border-radius:9px;font-size:12px;line-height:1.5">
+<div style="color:#8A93A0">Данные: демо-набор · 600 происшествий</div>
+<a href="#" style="display:inline-block;margin-top:4px;color:#C9CED6">Настройки данных</a>
+</div>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+
+<header style="height:56px;background:#fff;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;box-sizing:border-box">
+<nav aria-label="Хлебные крошки" style="font-size:13px;color:#5B6472;display:flex;align-items:center;gap:6px;min-width:0"><span>Демо-предприятие</span><span aria-hidden="true">/</span><span style="color:#111827;font-weight:500">Сводка</span></nav>
+<div style="display:flex;align-items:center;gap:10px">
+<button type="button" style="width:280px;height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:8px;background:#F3F4F6;color:#5B6472;font-size:13px;text-align:left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg><span style="flex:1">Спросить ИИ…</span><span style="font-size:11px;color:#6B7280;border:1px solid #D7DBE0;border-radius:4px;padding:1px 5px;background:#fff">Ctrl K</span></button>
+<div role="group" aria-label="Язык" style="display:flex;border:1px solid #D7DBE0;border-radius:8px;overflow:hidden;font-size:12px;font-weight:500">
+<button type="button" aria-pressed="true" style="height:32px;padding:0 10px;border:0;background:#111827;color:#fff;font-size:12px;font-weight:500">RU</button>
+<button type="button" aria-pressed="false" style="height:32px;padding:0 10px;border:0;background:#fff;color:#5B6472;font-size:12px;font-weight:500">KK</button>
+</div>
+<button type="button" aria-label="Тёмная тема" style="width:34px;height:34px;border:1px solid #D7DBE0;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg></button>
+</div>
+</header>
+
+<main style="padding:28px 32px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+
+<section aria-label="Итог дня" style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div style="min-width:0;flex:1 1 560px">
+<h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.02em">Сводка на 10 декабря</h1>
+<p style="margin:6px 0 0;font-size:15px;line-height:1.5;color:#374151;max-width:760px">Одна организация требует внимания — <a href="#" style="font-weight:600">НефтеМонтаж</a>. За год происшествий стало больше на 12&nbsp;%, но последние три месяца их меньше, чем летом.</p>
+</div>
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<span style="font-size:12px;color:#5B6472">Данные на 10.12.2026</span>
+<button type="button" style="height:36px;padding:0 14px;border:1px solid #D7DBE0;background:#fff;border-radius:8px;font-size:13px;font-weight:500;color:#111827;display:flex;align-items:center;gap:8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg>Отправить сводку руководству</button>
+</div>
+</section>
+
+<section aria-labelledby="y12-h" style="display:flex;flex-direction:column;gap:8px">
+<h2 id="y12-h" style="margin:0;font-size:13px;font-weight:600;color:#374151">За 12 месяцев <span style="font-weight:400;color:#5B6472">· с 11.12.2025 по 10.12.2026</span></h2>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;display:flex;flex-wrap:wrap">
+<div style="flex:1 1 240px;padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-end">
+<div>
+<div style="font-size:12px;color:#5B6472">Происшествий</div>
+<div style="font-size:28px;font-weight:600;line-height:1.2;margin-top:6px;letter-spacing:-0.01em">219</div>
+<div style="font-size:12px;color:#374151;margin-top:4px">на 12&nbsp;% больше, чем годом ранее</div>
+</div>
+<svg width="96" height="34" viewBox="0 0 110 34" role="img" aria-label="Происшествия по месяцам: пик в июле–августе, к ноябрю снижение" style="flex-shrink:0"><polyline points="0,27.8 10,25.7 20,25.7 30,26.7 40,24.6 50,12.7 60,13.8 70,6.2 80,5.1 90,19.2 100,19.2 110,23.5" fill="none" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="110" cy="23.5" r="2.2" fill="#111827"/></svg>
+</div>
+<div style="flex:1 1 200px;padding:16px 20px;border-left:1px solid #EEF0F2">
+<div style="font-size:12px;color:#5B6472">Несчастных случаев (травм)</div>
+<div style="font-size:28px;font-weight:600;line-height:1.2;margin-top:6px;letter-spacing:-0.01em">13</div>
+<div style="font-size:12px;color:#374151;margin-top:4px">годом ранее было 6 — вдвое больше</div>
+</div>
+<div style="flex:1 1 200px;padding:16px 20px;border-left:1px solid #EEF0F2">
+<div style="font-size:12px;color:#5B6472">Замечаний не исправлено в срок</div>
+<div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span style="font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-0.01em">48</span><span style="font-size:14px;color:#5B6472">из 325</span></div>
+<div style="font-size:12px;color:#374151;margin-top:4px">каждое 7-е замечание на проверках</div>
+</div>
+<div style="flex:1 1 240px;padding:16px 20px;border-left:1px solid #EEF0F2">
+<div style="font-size:12px;color:#5B6472">Ожидаем в ближайшие 3 месяца</div>
+<div style="display:flex;align-items:baseline;gap:6px;margin-top:6px"><span style="font-size:14px;color:#5B6472">около</span><span style="font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-0.01em">45</span><span style="font-size:14px;color:#5B6472">происшествий</span></div>
+<div style="font-size:12px;color:#374151;margin-top:4px" title="Прогноз по данным за 36 месяцев">скорее всего от 34 до 56; за прошлые 3 мес. было 50</div>
+</div>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:1.55 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<section aria-labelledby="todo-h" style="background:#fff;border:1px solid #E5E7EB;border-radius:12px">
+<div style="padding:18px 20px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<h2 id="todo-h" style="margin:0;font-size:18px;font-weight:600;letter-spacing:-0.01em">Что сделать сегодня</h2>
+<span style="font-size:12px;color:#5B6472">4 дела: 1 сегодня, 3 на этой неделе</span>
+</div>
+
+<article style="display:flex;gap:20px;align-items:flex-start;padding:14px 20px;border-top:1px solid #EEF0F2">
+<div style="flex:1;min-width:0">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#FFF1E6;color:#A3400A"><span style="width:7px;height:7px;border-radius:50%;background:#E8590C"></span>Сегодня</span><div style="font-size:12px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.04em">НефтеМонтаж</div></div>
+<p style="margin:8px 0 0;font-size:15px;font-weight:500;line-height:1.45">Замечания по СИЗ повторились 4 раза за 30 дней, 3 из 4 до сих пор не исправлены.</p>
+<p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#4B5563">Предложение ИИ: провести целевой инструктаж по СИЗ до конца недели и проверить устранение.</p>
+</div>
+<div style="flex:0 0 128px;display:flex;flex-direction:column;gap:8px;padding-top:2px">
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:0;border-radius:8px;background:#0F4C5C;color:#fff;font-size:13px;font-weight:500">Создать меру</button>
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:1px solid #D7DBE0;border-radius:8px;background:#fff;color:#111827;font-size:13px;font-weight:500">Подробнее</button>
+</div>
+</article>
+
+<article style="display:flex;gap:20px;align-items:flex-start;padding:14px 20px;border-top:1px solid #EEF0F2">
+<div style="flex:1;min-width:0">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#FEF6E0;color:#8A6A00;white-space:nowrap"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>На этой неделе</span><div style="font-size:12px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.04em">ТрансНефть</div></div>
+<p style="margin:8px 0 0;font-size:14px;font-weight:500;line-height:1.45">Замечаний в 2,5 раза больше, чем в это же время год назад: 5 против 2.</p>
+<p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#4B5563">Предложение ИИ: ближайшие 30 дней проводить проверки на объектах чаще.</p>
+</div>
+<div style="flex:0 0 128px;display:flex;flex-direction:column;gap:8px;padding-top:2px">
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:0;border-radius:8px;background:#0F4C5C;color:#fff;font-size:13px;font-weight:500">Создать меру</button>
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:1px solid #D7DBE0;border-radius:8px;background:#fff;color:#111827;font-size:13px;font-weight:500">Подробнее</button>
+</div>
+</article>
+
+<article style="display:flex;gap:20px;align-items:flex-start;padding:14px 20px;border-top:1px solid #EEF0F2">
+<div style="flex:1;min-width:0">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#FEF6E0;color:#8A6A00;white-space:nowrap"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>На этой неделе</span><div style="font-size:12px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.04em">КазТехСтрой</div></div>
+<p style="margin:8px 0 0;font-size:14px;font-weight:500;line-height:1.45">Экологическое нарушение от 02.12 на нефтесборном пункте открыто уже 8 дней: отходы размещены вне площадки накопления.</p>
+<p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#4B5563">Предложение ИИ: назначить ответственного за разбор и срок вывоза отходов.</p>
+</div>
+<div style="flex:0 0 128px;display:flex;flex-direction:column;gap:8px;padding-top:2px">
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:0;border-radius:8px;background:#0F4C5C;color:#fff;font-size:13px;font-weight:500">Создать меру</button>
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:1px solid #D7DBE0;border-radius:8px;background:#fff;color:#111827;font-size:13px;font-weight:500">Подробнее</button>
+</div>
+</article>
+
+<article style="display:flex;gap:20px;align-items:flex-start;padding:14px 20px;border-top:1px solid #EEF0F2">
+<div style="flex:1;min-width:0">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#FEF6E0;color:#8A6A00;white-space:nowrap"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>На этой неделе</span><div style="font-size:12px;font-weight:600;color:#5B6472;text-transform:uppercase;letter-spacing:.04em">БурСервис</div></div>
+<p style="margin:8px 0 0;font-size:14px;font-weight:500;line-height:1.45">Больше всего происшествий за год — 47, и они тяжелее, чем у типичной организации, на 27&nbsp;%.</p>
+<p style="margin:6px 0 0;font-size:13px;line-height:1.5;color:#4B5563">Предложение ИИ: разобрать причины с руководителем подрядчика.</p>
+</div>
+<div style="flex:0 0 128px;display:flex;flex-direction:column;gap:8px;padding-top:2px">
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:0;border-radius:8px;background:#0F4C5C;color:#fff;font-size:13px;font-weight:500">Создать меру</button>
+<button type="button" style="height:32px;width:100%;padding:0 12px;border:1px solid #D7DBE0;border-radius:8px;background:#fff;color:#111827;font-size:13px;font-weight:500">Подробнее</button>
+</div>
+</article>
+
+<div style="display:flex;gap:10px;align-items:flex-start;padding:14px 20px;border-top:1px solid #EEF0F2;background:#FAFAFB;border-radius:0 0 12px 12px">
+<div style="flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#0F4C5C;line-height:1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>Хорошие новости:</div>
+<p style="flex:1;min-width:0;margin:0;font-size:13px;line-height:1.5;color:#374151"><b style="font-weight:600">Основное производство</b> и <b style="font-weight:600">КазТехСтрой</b>: замечаний меньше, чем в это же время год назад, — на 33&nbsp;% и 40&nbsp;%.</p>
+</div>
+</section>
+
+<section aria-labelledby="sig-h" style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px 16px">
+<h2 id="sig-h" style="margin:0;font-size:15px;font-weight:600">Ранний сигнал</h2>
+<p style="margin:6px 0 0;font-size:13px;line-height:1.55;color:#374151;max-width:680px">Когда замечаний на проверках становится больше, примерно через 3 месяца растёт число происшествий. В ваших данных так было уже несколько раз: в феврале–марте 2025 замечаний стало больше на 94&nbsp;%, а в мае–июне 2025 происшествий было на 28 больше обычного.</p>
+<svg viewBox="0 0 620 176" style="display:block;width:100%;height:auto;margin-top:12px" role="img" aria-label="Замечания и происшествия по месяцам с декабря 2025 по ноябрь 2026: замечаний больше в феврале–марте, происшествий больше в мае–июне">
+<rect x="118" y="20" width="94" height="120" fill="#E6F0F2"/>
+<rect x="268" y="20" width="94" height="120" fill="#F1F2F4"/>
+<g stroke="#EEF0F2" stroke-width="1"><path d="M32 20H600M32 80H600"/></g>
+<path d="M32 140H600" stroke="#D7DBE0" stroke-width="1"/>
+<g font-family="Inter,sans-serif" font-size="10" fill="#6B7280" text-anchor="end"><text x="26" y="23">50</text><text x="26" y="83">25</text><text x="26" y="143">0</text></g>
+<path d="M216 32H262" stroke="#5B6472" stroke-width="1.2"/><path d="M257 28l5 4-5 4" fill="none" stroke="#5B6472" stroke-width="1.2"/>
+<text x="239" y="26" font-family="Inter,sans-serif" font-size="10" fill="#5B6472" text-anchor="middle">≈&nbsp;3 мес.</text>
+<polyline points="40,101.6 90,87.2 140,63.2 190,51.2 240,89.6 290,32 340,75.2 390,99.2 440,84.8 490,70.4 540,89.6 590,68" fill="none" stroke="#0F4C5C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="40,116 90,111.2 140,111.2 190,113.6 240,108.8 290,82.4 340,84.8 390,68 440,65.6 490,96.8 540,96.8 590,106.4" fill="none" stroke="#111827" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<g font-family="Inter,sans-serif" font-size="10" fill="#6B7280" text-anchor="middle"><text x="40" y="158">дек</text><text x="90" y="158">янв</text><text x="140" y="158">фев</text><text x="190" y="158">мар</text><text x="240" y="158">апр</text><text x="290" y="158">май</text><text x="340" y="158">июн</text><text x="390" y="158">июл</text><text x="440" y="158">авг</text><text x="490" y="158">сен</text><text x="540" y="158">окт</text><text x="590" y="158">ноя</text></g>
+<g font-family="Inter,sans-serif" font-size="10" fill="#9CA3AF" text-anchor="middle"><text x="40" y="172">2025</text><text x="90" y="172">2026</text></g>
+</svg>
+<div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:#4B5563;margin-top:6px">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:2px;background:#0F4C5C"></span>Замечания на проверках, в месяц</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:2px;background:#111827"></span>Происшествия, в месяц</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:#E6F0F2"></span>замечаний больше</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:#F1F2F4;border:1px solid #E5E7EB;box-sizing:border-box"></span>через 3 месяца — происшествий больше</span>
+</div>
+<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:#F3F4F6;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<p style="margin:0;font-size:13px;line-height:1.5;color:#111827;flex:1 1 320px">Сейчас замечания быстрее всего растут у <b style="font-weight:600">НефтеМонтажа</b> (+90&nbsp;% за 3 месяца).</p>
+<a href="#" style="font-size:13px;font-weight:500;white-space:nowrap">Открыть НефтеМонтаж →</a>
+</div>
+</section>
+
+</div>
+
+<div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<section aria-labelledby="org-h" style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden">
+<div style="padding:18px 20px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+<h2 id="org-h" style="margin:0;font-size:15px;font-weight:600">Организации</h2>
+<a href="#" style="font-size:12px">Все организации →</a>
+</div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;padding:0 20px 12px;font-size:12px;color:#5B6472">
+<span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#E8590C"></span>1 требует внимания</span>
+<span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>5 под наблюдением</span>
+<span style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:#5B6472"></span>1 спокойно</span>
+</div>
+
+<a href="#" style="display:grid;grid-template-columns:minmax(0,1fr) 136px 14px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="min-width:0"><div style="font-size:13px;font-weight:600">НефтеМонтаж</div><div style="font-size:12px;color:#5B6472;margin-top:2px">Замечаний за 3 мес. +90&nbsp;%</div></div>
+<div title="Уровень опасности 60 из 100"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#A3400A"><span style="width:7px;height:7px;border-radius:50%;background:#E8590C"></span>Требует внимания</div><div style="height:4px;border-radius:2px;background:#F1F2F4;margin-top:7px"><div style="width:60%;height:4px;border-radius:2px;background:#E8590C"></div></div></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+<a href="#" style="display:grid;grid-template-columns:minmax(0,1fr) 136px 14px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="min-width:0"><div style="font-size:13px;font-weight:600">БурСервис</div><div style="font-size:12px;color:#5B6472;margin-top:2px">Больше всех происшествий — 47</div></div>
+<div title="Уровень опасности 55 из 100"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#8A6A00"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>Под наблюдением</div><div style="height:4px;border-radius:2px;background:#F1F2F4;margin-top:7px"><div style="width:55%;height:4px;border-radius:2px;background:#D9A400"></div></div></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+<a href="#" style="display:grid;grid-template-columns:minmax(0,1fr) 136px 14px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="min-width:0"><div style="font-size:13px;font-weight:600">АзимутДриллинг</div><div style="font-size:12px;color:#5B6472;margin-top:2px">Каждое 6-е замечание не исправлено в срок</div></div>
+<div title="Уровень опасности 51 из 100"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#8A6A00"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>Под наблюдением</div><div style="height:4px;border-radius:2px;background:#F1F2F4;margin-top:7px"><div style="width:51%;height:4px;border-radius:2px;background:#D9A400"></div></div></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+<a href="#" style="display:grid;grid-template-columns:minmax(0,1fr) 136px 14px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="min-width:0"><div style="font-size:13px;font-weight:600">СтройПодряд</div><div style="font-size:12px;color:#5B6472;margin-top:2px">Замечаний за 3 мес. +50&nbsp;%</div></div>
+<div title="Уровень опасности 45 из 100"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#8A6A00"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>Под наблюдением</div><div style="height:4px;border-radius:2px;background:#F1F2F4;margin-top:7px"><div style="width:45%;height:4px;border-radius:2px;background:#D9A400"></div></div></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+<a href="#" style="display:grid;grid-template-columns:minmax(0,1fr) 136px 14px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="min-width:0"><div style="font-size:13px;font-weight:600">Основное производство</div><div style="font-size:12px;color:#5B6472;margin-top:2px">35 происшествий за год, хотя замечаний −31&nbsp;%</div></div>
+<div title="Уровень опасности 44 из 100"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#8A6A00"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>Под наблюдением</div><div style="height:4px;border-radius:2px;background:#F1F2F4;margin-top:7px"><div style="width:44%;height:4px;border-radius:2px;background:#D9A400"></div></div></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+<a href="#" style="display:grid;grid-template-columns:minmax(0,1fr) 136px 14px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="min-width:0"><div style="font-size:13px;font-weight:600">КазТехСтрой</div><div style="font-size:12px;color:#5B6472;margin-top:2px">Замечаний за 3 мес. +60&nbsp;%</div></div>
+<div title="Уровень опасности 43 из 100"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#8A6A00"><span style="width:7px;height:7px;border-radius:50%;background:#D9A400"></span>Под наблюдением</div><div style="height:4px;border-radius:2px;background:#F1F2F4;margin-top:7px"><div style="width:43%;height:4px;border-radius:2px;background:#D9A400"></div></div></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+<a href="#" style="display:grid;grid-template-columns:minmax(0,1fr) 136px 14px;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="min-width:0"><div style="font-size:13px;font-weight:600">ТрансНефть</div><div style="font-size:12px;color:#5B6472;margin-top:2px">Меньше всех происшествий — 9 за год</div></div>
+<div title="Уровень опасности 29 из 100"><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#5B6472"><span style="width:7px;height:7px;border-radius:50%;background:#5B6472"></span>Спокойно</div><div style="height:4px;border-radius:2px;background:#F1F2F4;margin-top:7px"><div style="width:29%;height:4px;border-radius:2px;background:#9CA3AF"></div></div></div>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+</a>
+</section>
+
+<section aria-labelledby="mery-h" style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+<h2 id="mery-h" style="margin:0;font-size:15px;font-weight:600">Меры</h2>
+<a href="#" style="font-size:12px">Все меры →</a>
+</div>
+<div style="display:flex;align-items:baseline;gap:18px;margin-top:10px;flex-wrap:wrap">
+<span style="font-size:13px;color:#374151"><b style="font-size:22px;font-weight:600;color:#111827">5</b> открытых</span>
+<span style="font-size:13px;color:#A3400A;display:flex;align-items:baseline;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:#E8590C;align-self:center"></span><b style="font-size:22px;font-weight:600">1</b> просрочена</span>
+</div>
+<div style="display:flex;gap:3px;margin-top:10px" aria-hidden="true">
+<span style="flex:1;height:4px;border-radius:2px;background:#E8590C"></span><span style="flex:1;height:4px;border-radius:2px;background:#D7DBE0"></span><span style="flex:1;height:4px;border-radius:2px;background:#D7DBE0"></span><span style="flex:1;height:4px;border-radius:2px;background:#D7DBE0"></span><span style="flex:1;height:4px;border-radius:2px;background:#D7DBE0"></span>
+</div>
+<a href="#" style="display:block;margin-top:14px;padding-top:12px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="font-size:13px;font-weight:500;line-height:1.45">Ограждение открытых проёмов, Буровая №3</div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">Мастер участка · срок был 08.12 · <span style="color:#A3400A;font-weight:500">просрочена на 2 дня</span></div>
+</a>
+<a href="#" style="display:block;margin-top:10px;padding-top:10px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="font-size:13px;font-weight:500;line-height:1.45">Проверка газоанализаторов у компрессора К-2, электроподстанция</div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">Инженер по ОТ · до 15.12</div>
+</a>
+</section>
+
+<section aria-labelledby="new-h" style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+<h2 id="new-h" style="margin:0;font-size:15px;font-weight:600">Новые происшествия в декабре</h2>
+<a href="#" style="font-size:12px">Все →</a>
+</div>
+<a href="#" style="display:block;margin-top:12px;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5B6472"><span>04.12 · АзимутДриллинг</span><span>Закрыто</span></div>
+<div style="font-size:13px;line-height:1.45;margin-top:2px">Опасная ситуация: захламлён эвакуационный проход, доступ к огнетушителю перекрыт</div>
+</a>
+<a href="#" style="display:block;margin-top:10px;padding-top:10px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5B6472"><span>04.12 · Основное производство</span><span>Закрыто</span></div>
+<div style="font-size:13px;line-height:1.45;margin-top:2px"><span title="Потенциально опасное происшествие">Чуть не случилось</span>: спецтехника задним ходом не заметила пешехода, наезд предотвращён сигналом</div>
+</a>
+<a href="#" style="display:block;margin-top:10px;padding-top:10px;border-top:1px solid #EEF0F2;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5B6472"><span>02.12 · КазТехСтрой</span><span style="color:#A3400A;font-weight:500">Открыто</span></div>
+<div style="font-size:13px;line-height:1.45;margin-top:2px">Экологическое нарушение: отходы размещены вне площадки накопления</div>
+</a>
+</section>
+
+</div>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

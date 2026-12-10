@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Спросить ИИ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#0F5F73;text-decoration:none}a:hover{color:#0B4756}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="position:relative;display:flex;flex-wrap:wrap;min-height:max(100vh,1040px);font-family:Inter,system-ui,sans-serif;color:#111827;font-variant-numeric:tabular-nums;overflow:hidden">
+
+<nav aria-label="Разделы" style="flex:1 1 232px;max-width:232px;background:#111418;color:#C9CED6;display:flex;flex-direction:column;padding:20px 12px;gap:4px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+<div style="width:28px;height:28px;border-radius:7px;background:#0F4C5C;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+<div><div style="color:#fff;font-weight:600;font-size:14px">HSE AI</div><div style="font-size:11px;color:#8A93A0">Демо-предприятие</div></div>
+</div>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Сводка</a>
+<a href="#" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;background:#23272E;color:#fff;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Организации</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Происшествия</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span style="flex:1">Меры</span><span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#2A2F37;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center">5</span></a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 13h7M9 17h5"/></svg>Отчёты</a>
+<div style="flex:1;min-height:24px"></div>
+<div style="margin:0 4px;padding:12px;border-top:1px solid #2A2F37;font-size:12px;line-height:1.5">
+<div style="color:#8A93A0">Данные: демо-набор · 600 происшествий</div>
+<a href="#" style="color:#C9CED6">Настройки данных</a>
+</div>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<div style="height:56px;background:#fff;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 32px;box-sizing:border-box">
+<div style="font-size:13px;color:#5B6472;white-space:nowrap">Организации <span style="color:#C2C7CF;margin:0 6px">/</span> <span style="color:#111827;font-weight:500">НефтеМонтаж</span></div>
+<div style="display:flex;align-items:center;gap:12px">
+<button type="button" style="width:280px;height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #0F4C5C;background:#E6F0F2;border-radius:8px;font-size:13px;color:#0B3A47;text-align:left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg><span style="flex:1">Спросить ИИ…</span><span style="font-size:11px;color:#5B6472;border:1px solid #C9D9DD;border-radius:4px;padding:1px 5px;background:#fff">Ctrl K</span></button>
+<div style="display:flex;border:1px solid #E5E7EB;border-radius:8px;overflow:hidden;font-size:12px;font-weight:500"><span style="padding:7px 10px;background:#111418;color:#fff">RU</span><span style="padding:7px 10px;color:#5B6472">KK</span></div>
+<button type="button" aria-label="Тема" style="width:34px;height:34px;border:1px solid #E5E7EB;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5B6472"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div>
+</div>
+
+<main aria-hidden="true" style="padding:28px 32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<header>
+<div style="font-size:12px;color:#5B6472">Подрядная организация · данные за 12 месяцев</div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:4px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:24px;font-weight:600">НефтеМонтаж</h1>
+<span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#FFF1E6;color:#A3400A">Требует внимания</span>
+</div>
+</header>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:16px 18px"><div style="font-size:12px;color:#5B6472">Происшествия</div><div style="font-size:26px;font-weight:600;margin-top:6px">39</div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:16px 18px"><div style="font-size:12px;color:#5B6472">Замечания на проверках</div><div style="font-size:26px;font-weight:600;margin-top:6px">60</div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:16px 18px"><div style="font-size:12px;color:#5B6472">Не исправлено в срок</div><div style="font-size:26px;font-weight:600;margin-top:6px">12</div></div>
+<div style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:16px 18px"><div style="font-size:12px;color:#5B6472">Замечаний за 3 мес.</div><div style="font-size:26px;font-weight:600;margin-top:6px">+90 %</div></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:15px;font-weight:600">Почему так</h2>
+<div style="height:10px;width:92%;background:#EEF0F2;border-radius:5px"></div>
+<div style="height:10px;width:78%;background:#EEF0F2;border-radius:5px"></div>
+<div style="height:10px;width:86%;background:#EEF0F2;border-radius:5px"></div>
+<div style="height:10px;width:64%;background:#EEF0F2;border-radius:5px"></div>
+</section>
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:15px;font-weight:600">Что требует внимания</h2>
+<div style="height:10px;width:88%;background:#EEF0F2;border-radius:5px"></div>
+<div style="height:10px;width:70%;background:#EEF0F2;border-radius:5px"></div>
+<div style="height:10px;width:80%;background:#EEF0F2;border-radius:5px"></div>
+</section>
+</div>
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:15px;font-weight:600">Замечания и происшествия по месяцам</h2>
+<div style="height:180px;background:#F6F7F8;border-radius:8px"></div>
+</section>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:15px;font-weight:600">Меры по организации</h2>
+<div style="height:10px;width:84%;background:#EEF0F2;border-radius:5px"></div>
+<div style="height:10px;width:66%;background:#EEF0F2;border-radius:5px"></div>
+</section>
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:15px;font-weight:600">Последние происшествия</h2>
+<div style="height:10px;width:90%;background:#EEF0F2;border-radius:5px"></div>
+<div style="height:10px;width:74%;background:#EEF0F2;border-radius:5px"></div>
+</section>
+</div>
+</main>
+</div>
+
+<div aria-hidden="true" style="position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(17,20,24,.35)"></div>
+
+<aside role="dialog" aria-label="Спросить ИИ" style="position:absolute;top:0;right:0;bottom:0;width:440px;max-width:100%;background:#fff;border-left:1px solid #E5E7EB;display:flex;flex-direction:column;box-sizing:border-box">
+
+<div style="padding:16px 20px 14px;border-bottom:1px solid #E5E7EB;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>Спросить ИИ</h2>
+<button type="button" aria-label="Закрыть" style="width:30px;height:30px;border:0;background:transparent;border-radius:6px;color:#5B6472;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 6px 3px 10px;border-radius:999px;background:#E6F0F2;color:#0B3A47;font-weight:500">Контекст: НефтеМонтаж<button type="button" aria-label="Убрать контекст" style="border:0;background:transparent;padding:0 2px;color:#0B3A47;display:flex"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+<span style="font-size:12px;color:#5B6472">ИИ видит, на какой вы странице</span>
+</div>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:16px">
+
+<div>
+<div style="font-size:12px;color:#5B6472;margin-bottom:8px">Частые вопросы на этой странице</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<button type="button" style="font-size:12px;padding:6px 10px;border:1px solid #D7DBE0;background:#fff;border-radius:999px;color:#111827;text-align:left">Почему НефтеМонтаж требует внимания?</button>
+<button type="button" style="font-size:12px;padding:6px 10px;border:1px solid #D7DBE0;background:#fff;border-radius:999px;color:#111827;text-align:left">Что сделать в первую очередь?</button>
+<button type="button" style="font-size:12px;padding:6px 10px;border:1px solid #D7DBE0;background:#fff;border-radius:999px;color:#111827;text-align:left">Сравни с БурСервисом</button>
+</div>
+</div>
+
+<div style="align-self:flex-end;max-width:85%;background:#F3F4F6;border-radius:12px 12px 4px 12px;padding:10px 12px;font-size:14px;line-height:1.45">Почему НефтеМонтаж требует внимания?</div>
+
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.55;color:#1F2937">
+<p style="margin:0">Замечания на проверках быстро растут и не исправляются вовремя. Из 7 организаций только у НефтеМонтажа уровень «Требует внимания».</p>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">
+<li><b style="font-weight:600">За 3 месяца замечаний стало почти вдвое больше — +90 %.</b> Это самый быстрый рост среди организаций, у следующей (КазТехСтрой) +60 %.</li>
+<li><b style="font-weight:600">12 замечаний не исправлены в срок</b> — каждое 5-е. Это на 40 % больше, чем у типичной организации.</li>
+<li><b style="font-weight:600">Повторяются нарушения по СИЗ:</b> 4 раза за 30 дней, <b style="font-weight:600">3 из 4</b> до сих пор не исправлены. Последние — 07.12 и 08.12.</li>
+<li>За 12 месяцев — <b style="font-weight:600">39 происшествий</b> и <b style="font-weight:600">60 замечаний</b>: замечаний на 22 % больше, чем у типичной организации.</li>
+</ol>
+<p style="margin:0">Почему важно сейчас: в ваших данных, когда замечаний становилось больше, примерно через 3 месяца росло число происшествий.</p>
+<div style="font-size:13px;line-height:1.5;padding:10px 12px;border:1px solid #E5E7EB;border-radius:8px;color:#374151">По организации уже открыты 2 меры, <span style="color:#C8102E;font-weight:500">одна просрочена на 2 дня</span>. <a href="#">Открыть меры</a></div>
+<div style="font-size:12px;color:#5B6472">Основано на проверках и происшествиях за 12 месяцев, данные на 10.12.2026 · <a href="#">Показать данные</a></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:4px 6px">
+<button type="button" style="height:32px;padding:0 12px;border:0;background:#0F4C5C;border-radius:8px;font-size:13px;font-weight:500;color:#fff;display:flex;align-items:center;gap:6px">Создать меру из ответа</button>
+<button type="button" style="height:32px;padding:0 8px;border:0;background:transparent;border-radius:8px;font-size:13px;font-weight:500;color:#374151;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Копировать</button>
+<button type="button" style="height:32px;padding:0 8px;border:0;background:transparent;border-radius:8px;font-size:13px;font-weight:500;color:#374151;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M12 11v6M9 14h6"/></svg>В отчёт</button>
+</div>
+</div>
+
+<div style="padding:12px 20px 14px;border-top:1px solid #E5E7EB;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:flex-end;gap:8px;border:1px solid #D7DBE0;border-radius:10px;padding:8px 8px 8px 12px">
+<div style="flex:1;font-size:14px;color:#8A93A0;line-height:1.4;padding:5px 0">Спросите о данных…</div>
+<button type="button" aria-label="Отправить" style="width:32px;height:32px;border:0;border-radius:8px;background:#0F4C5C;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+</div>
+<div style="font-size:11px;color:#5B6472">ИИ отвечает по данным системы. Проверяйте важные решения.</div>
+</div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

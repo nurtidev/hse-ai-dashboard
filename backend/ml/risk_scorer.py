@@ -92,7 +92,7 @@ def org_ratings() -> list[dict]:
     зашкаливает у всех сразу, как при нормировке на худшую.
     """
     inc, korgau = _load()
-    end = max(inc["date"].max(), korgau["date"].max()) if len(korgau) else inc["date"].max()
+    end = data_loader.data_end(inc, korgau)
     c12 = end - pd.DateOffset(months=12)
     c3 = end - pd.DateOffset(months=3)
     c6 = end - pd.DateOffset(months=6)

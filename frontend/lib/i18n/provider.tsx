@@ -74,7 +74,7 @@ export type ScopedTFunction<N extends Namespace> = (key: NsKey<N>, vars?: TVars)
 
 /**
  * Функция перевода.
- *   const t = useT();            t("common.nav.overview")
+ *   const t = useT();            t("common.nav.summary")
  *   const t = useT("overview");  t("title")  // ключи только своего неймспейса
  * Подстановка: t("common.count.incidents", { count: 5 }) → «5 происшествий».
  */

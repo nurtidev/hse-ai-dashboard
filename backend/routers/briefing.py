@@ -13,7 +13,8 @@ from ml.alerts import get_alerts
 from ml.risk_scorer import org_ratings
 import config_store
 import data_loader
-from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule
+from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule, level_word
+from insights import signal_sentence
 from anthropic_client import get_client
 
 router = APIRouter(prefix="/api/briefing", tags=["briefing"])
@@ -56,7 +57,7 @@ def _build_briefing_context() -> dict:
 
     # Топ-3 организации по риску
     ratings = org_ratings()[:3]
-    top_orgs = [{"org": r["org_name"], "risk": r["risk_index"], "level": r["risk_level"]} for r in ratings]
+    top_orgs = [{"org": r["org_name"], "risk": r["risk_index"], "level": level_word(r["level"])} for r in ratings]
 
     return {
         "report_date": ref_date.strftime("%d.%m.%Y"),
@@ -69,8 +70,8 @@ def _build_briefing_context() -> dict:
         "violations_prev_week": len(viol_prev),
         "violations_delta": viol_delta,
         "violation_categories": viol_cats,
-        "critical_alerts": [{"org": a["org_name"], "msg": a["message"]} for a in critical],
-        "high_alerts": [{"org": a["org_name"], "msg": a["message"]} for a in high[:5]],
+        "critical_alerts": [{"org": a["org_name"], "msg": signal_sentence(a)} for a in critical],
+        "high_alerts": [{"org": a["org_name"], "msg": signal_sentence(a)} for a in high[:5]],
         "top_risk_orgs": top_orgs,
     }
 
@@ -84,20 +85,19 @@ def _generate_with_claude(ctx: dict, lang: str = "ru") -> str:
 
 Данные за период {ctx['period']}:
 
-ИНЦИДЕНТЫ:
+ПРОИСШЕСТВИЯ:
 - Зафиксировано за неделю: {ctx['incidents_this_week']} (прошлая неделя: {ctx['incidents_prev_week']}, изменение: {delta_str})
 - Типы: {fmt_counts(ctx['incident_types'], lang, is_type=True) if ctx['incident_types'] else 'за период нет'}
 
-НАРУШЕНИЯ ПО ПОВЕДЕНЧЕСКИМ АУДИТАМ:
+ЗАМЕЧАНИЯ НА ПРОВЕРКАХ НА ОБЪЕКТАХ:
 - Зафиксировано за неделю: {ctx['violations_this_week']} (прошлая неделя: {ctx['violations_prev_week']}, изменение: {viol_delta_str})
 - Категории: {fmt_counts(ctx['violation_categories']) if ctx['violation_categories'] else 'за период нет'}
 
-АКТИВНЫЕ СИГНАЛЫ (приоритет — организация — суть):
-- Критических: {len(ctx['critical_alerts'])}{': ' + '; '.join(a['org'] + ' — ' + a['msg'] for a in ctx['critical_alerts']) if ctx['critical_alerts'] else ''}
-- Высоких: {len(ctx['high_alerts'])}{': ' + '; '.join(a['org'] + ' — ' + a['msg'] for a in ctx['high_alerts']) if ctx['high_alerts'] else ''}
+ЧТО ТРЕБУЕТ ВНИМАНИЯ СЕГОДНЯ (организация — суть):
+{chr(10).join(f"- {a['org']} — {a['msg']}" for a in ctx['critical_alerts'] + ctx['high_alerts']) or '- нет'}
 
-ТОП-3 ОРГАНИЗАЦИИ ПО РИСКУ:
-{chr(10).join(f"  {i+1}. {o['org']} — индекс риска {o['risk']} из 100 ({o['level'].lower()})" for i, o in enumerate(ctx['top_risk_orgs']))}
+ТРИ САМЫЕ ОПАСНЫЕ ОРГАНИЗАЦИИ (уровень опасности):
+{chr(10).join(f"  {i+1}. {o['org']} — «{o['level']}»" for i, o in enumerate(ctx['top_risk_orgs']))}
 
 Требования к брифингу:
 1. Без обращения и приветствия — сразу к сути.

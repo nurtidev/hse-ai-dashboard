@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from ml.predictor import predict
 from ml.risk_scorer import top_risk_zones
 import data_loader
+from insights import SERIOUS_TYPES
 from ai_text import MODEL_FAST, MODEL_SMART, STYLE_RULES, lang_rule, type_label
 from anthropic_client import get_client
 
@@ -108,30 +109,9 @@ def get_stats(
     }
 
 
-@router.get("/list")
-def list_incidents(
-    limit: int = Query(50, ge=1, le=500),
-    date_from: str = Query(None, description="YYYY-MM-DD"),
-    date_to: str = Query(None, description="YYYY-MM-DD"),
-    org_id: str = Query(None),
-    incident_type: str = Query(None),
-    serious_only: bool = Query(False),
-):
-    """Последние происшествия (новые сверху) со статусом — для таблиц."""
-    df = _load()
-    if date_from:
-        df = df[df["date"] >= pd.to_datetime(date_from)]
-    if date_to:
-        df = df[df["date"] <= pd.to_datetime(date_to)]
-    if org_id:
-        df = df[df["org_id"] == org_id]
-    if incident_type:
-        df = df[df["type"] == incident_type]
-    if serious_only:
-        df = df[df["type"].isin(_SERIOUS_TYPES)]
-    total = len(df)
-    df = df.sort_values(["date", "time"] if "time" in df else ["date"], ascending=False).head(limit)
-    items = [{
+def incident_item(r) -> dict:
+    """Строка происшествия для списков (/list, сводка, страница организации)."""
+    return {
         "id": r["id"],
         "date": r["date"].strftime("%Y-%m-%d"),
         "time": str(r.get("time", "") or ""),
@@ -143,8 +123,47 @@ def list_incidents(
         "description": str(r.get("description", "") or ""),
         "cause": str(r.get("cause", "") or ""),
         "status": str(r.get("status", "") or ""),
-    } for _, r in df.iterrows()]
-    return {"total": total, "items": items}
+    }
+
+
+def query_incidents(limit: int = 50, offset: int = 0, date_from: str | None = None, date_to: str | None = None,
+                    org_id: str | None = None, incident_type: str | None = None, serious_only: bool = False,
+                    q: str | None = None) -> dict:
+    """Происшествия новые сверху с фильтрами; q — подстрока в описании или месте (без учёта регистра)."""
+    df = _load()
+    if date_from:
+        df = df[df["date"] >= pd.to_datetime(date_from)]
+    if date_to:
+        df = df[df["date"] <= pd.to_datetime(date_to)]
+    if org_id:
+        df = df[df["org_id"] == org_id]
+    if incident_type:
+        df = df[df["type"] == incident_type]
+    if serious_only:
+        df = df[df["type"].isin(_SERIOUS_TYPES)]
+    if q and q.strip():
+        needle = q.strip().lower()
+        hay = (df["description"].fillna("").astype(str) + " " + df["location"].fillna("").astype(str)).str.lower()
+        df = df[hay.str.contains(needle, regex=False)]
+    total = len(df)
+    df = df.sort_values(["date", "time"] if "time" in df else ["date"], ascending=False).iloc[offset:offset + limit]
+    return {"total": total, "offset": offset, "items": [incident_item(r) for _, r in df.iterrows()]}
+
+
+@router.get("/list")
+def list_incidents(
+    limit: int = Query(50, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    date_from: str = Query(None, description="YYYY-MM-DD"),
+    date_to: str = Query(None, description="YYYY-MM-DD"),
+    org_id: str = Query(None),
+    incident_type: str = Query(None),
+    serious_only: bool = Query(False),
+    q: str = Query(None, max_length=200, description="Поиск по описанию и месту"),
+):
+    """Последние происшествия (новые сверху) со статусом — для таблиц."""
+    return query_incidents(limit=limit, offset=offset, date_from=date_from, date_to=date_to, org_id=org_id,
+                           incident_type=incident_type, serious_only=serious_only, q=q)
 
 
 @router.get("/predict")
@@ -180,11 +199,8 @@ def get_organizations():
     return {"organizations": orgs}
 
 
-# Типы инцидентов которые стоит расследовать (тяжёлые)
-_SERIOUS_TYPES = {
-    "НС (несчастный случай)", "Авария оборудования",
-    "Пожар/Возгорание", "ДТП", "Экологическое нарушение",
-}
+# Типы происшествий, которые стоит расследовать (тяжёлые)
+_SERIOUS_TYPES = SERIOUS_TYPES
 
 
 _DEMO_IDS = {

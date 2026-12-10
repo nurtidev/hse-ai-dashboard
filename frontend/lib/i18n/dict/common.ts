@@ -3,22 +3,17 @@ import { defineDict } from "../types";
 /** Общие строки: навигация, общие слова, уровни риска, статусы, ошибки, пустые состояния. */
 export default defineDict({
   ru: {
-    // Навигация: группы
-    "navGroup.monitoring": "Мониторинг",
-    "navGroup.analysis": "Анализ",
-    "navGroup.reporting": "Отчётность",
-    "navGroup.settings": "Настройки",
-    // Навигация: пункты (и заголовки страниц в верхней панели)
-    "nav.overview": "Обзор",
+    // Навигация: 5 разделов (и хлебные крошки в верхней панели) + ссылка внизу сайдбара
+    "nav.summary": "Сводка",
+    "nav.orgs": "Организации",
     "nav.incidents": "Происшествия",
-    "nav.audits": "Поведенческие аудиты",
-    "nav.investigate": "ИИ-следователь",
-    "nav.recommendations": "Рекомендации",
-    "nav.chat": "ИИ-аналитик",
-    "nav.kpi": "Эффект от внедрения",
-    "nav.report": "Отчёт PDF",
-    "nav.telegram": "Telegram-рассылка",
-    "nav.data": "Данные",
+    "nav.measures": "Меры",
+    "nav.reports": "Отчёты",
+    "nav.data": "Настройки данных",
+
+    // Заглушка раздела, который ещё переносится на новый интерфейс
+    "stub.title": "Раздел в разработке",
+    "stub.description": "Скоро здесь появится содержимое раздела. Остальные разделы доступны в меню слева.",
 
     // Общие слова и действия
     "action.retry": "Повторить",
@@ -204,20 +199,15 @@ export default defineDict({
     "empty.uploadHint": "Загрузите выгрузку в разделе «Данные».",
   },
   kk: {
-    "navGroup.monitoring": "Мониторинг",
-    "navGroup.analysis": "Талдау",
-    "navGroup.reporting": "Есептілік",
-    "navGroup.settings": "Баптаулар",
-    "nav.overview": "Шолу",
+    "nav.summary": "Шолу",
+    "nav.orgs": "Ұйымдар",
     "nav.incidents": "Оқиғалар",
-    "nav.audits": "Мінез-құлық аудиттері",
-    "nav.investigate": "ЖИ-тергеуші",
-    "nav.recommendations": "Ұсынымдар",
-    "nav.chat": "ЖИ-талдаушы",
-    "nav.kpi": "Енгізу тиімділігі",
-    "nav.report": "PDF есеп",
-    "nav.telegram": "Telegram-тарату",
-    "nav.data": "Деректер",
+    "nav.measures": "Шаралар",
+    "nav.reports": "Есептер",
+    "nav.data": "Деректер баптаулары",
+
+    "stub.title": "Бөлім әзірленуде",
+    "stub.description": "Бөлімнің мазмұны жақында пайда болады. Қалған бөлімдер сол жақтағы мәзірде қолжетімді.",
 
     "action.retry": "Қайталау",
     "action.refresh": "Жаңарту",

@@ -14,6 +14,9 @@ Always use Context7 (`use context7`) when referencing documentation for any libr
 cd backend && .venv/bin/uvicorn main:app --reload
 # → http://localhost:8000/docs
 
+# Tests (unittest + FastAPI TestClient, no AI calls; measures go to a temp dir)
+cd backend && .venv/bin/python -m unittest discover -s tests -v
+
 # Setup (first time)
 cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 ```
@@ -46,14 +49,21 @@ Key modules:
 - `ml/alerts.py` — alert urgency CRITICAL/HIGH/MEDIUM/LOW (`level_code` lowercase); each alert also carries the org's risk level from the rating (`org_risk_level`, `org_risk_label`, `org_risk_index`) — UI shows both, never contradicts the rating
 - `ml/risk_scorer.py` — risk index 0-100 over the last 12 months, each factor relative to the median org (median org = 50): severity 0.45, violations 0.25, overdue share 0.15, 3-month violation trend 0.15. Levels: ≥80 critical, ≥60 high, ≥40 medium, else low; `level` code + `risk_level` label + `factors[]` for explanation
 - `routers/kpi.py` — scenario economics on the last 12 months of real data: `?reduction_pct=20`, `scenarios[]` (10/20/30%), `assumptions[]`. No ROI, USD or fixed hackathon constants
-- `ai_text.py` — shared AI rules: `MODEL_SMART`/`MODEL_FAST` (env `LLM_MODEL`, `LLM_MODEL_FAST`), `lang_rule(lang)` for RU/KK, `STYLE_RULES` (no org ids / English field names / «Коргау»), human type labels
+- `ai_text.py` — shared AI rules: `MODEL_SMART`/`MODEL_FAST` (env `LLM_MODEL`, `LLM_MODEL_FAST`), `lang_rule(lang)` for RU/KK, `STYLE_RULES` with the plain-language dictionary from `docs/NEW_IA.md` §2 (levels Опасно/Требует внимания/Под наблюдением/Спокойно, «замечание на проверке», no «индекс/медиана/корреляция/алерт/инцидент/Коргау»), `LEVEL_WORDS`, `URGENCY_WORDS`, `OWNER_ROLES`, human type labels
+- `data_loader.data_end()` — end of the shared 12-month window (max date of incidents and audits): rating, KPI, summary and org pages use the same window
+- `insights.py` — shared glue over `ml/`: stable signal id `rule:org_id[:category]`, urgency (CRITICAL/HIGH → today, MEDIUM → week, LOW → watch), `todo_items()` (signals without improvement + `measure_id`), plain RU/KK actions, «почему так» sentences and rating lines for prompts, `match_org()` (org name in free text, tolerant to case endings)
+- `measures_store.py` — measures in `data/uploaded/measures_<dataset>.json` (atomic tmp+replace under a lock); demo dataset gets 6 seeded measures built from current signals/rating/serious incidents (`demo: true`), uploaded has none; `overdue` is computed (status != done and due < today)
+- `routers/measures.py` — `GET/POST /api/measures`, `PATCH/DELETE /api/measures/{id}`, `POST /api/measures/reset-demo`; signal measures keep the signal id in `source.ref`
+- `routers/summary.py` — `GET /api/summary?lang=`: one call for the home page (12-month totals vs previous 12, last 3 full months vs previous 3, 3-month forecast from `ml/predictor`, org levels, `todo`, `good_news` only for orgs with `violations_trend_pct <= 0`, 5 latest incidents, open/overdue measures)
+- `routers/orgs.py` — `GET /api/orgs` (rating + `rank` + `measures_open`), `GET /api/orgs/{org_id}?lang=` (rating, 12 months, events for 90 days, top categories, signals, incidents by type); 404 for unknown org
 
 **Claude usage** (models from `ai_text.py`; every AI endpoint takes `lang=ru|kk`):
-- `routers/recommendations.py` — 5 AI safety recommendations, `?lang=&refresh=`, 1-hour cache per (dataset, lang)
-- `routers/chat.py` — AI analyst chatbot (`{message, history, lang}`), data context incl. risk factors, alerts, leading indicator; replies may use light Markdown
+- `routers/recommendations.py` — 5 AI safety recommendations, `?lang=&refresh=`, 1-hour cache per (dataset, lang); each gets `org_id`/`org_name` matched by org name on every response (so cached entries too)
+- `routers/chat.py` — AI analyst chatbot (`{message, history, lang, context}`), data context incl. plain-language rating, signals, early signal, measures; `context: {page, org_id?, incident_id?}` adds a «ПОЛЬЗОВАТЕЛЬ СЕЙЧАС СМОТРИТ» block with that org/incident/measures; a trailing `MEASURE: {json}` line from the model is cut out and returned as `suggested_measure: {title, org_id, org_name, owner, due_days}` (null if absent or unparsable); replies may use light Markdown
 - `routers/briefing.py` — `POST /api/briefing/generate?lang=` weekly director briefing (Markdown list for actions)
 - `routers/incidents.py` — `GET /api/incidents/investigate/{id}?lang=` investigator; empty `ai_analysis` means AI unavailable
 - `routers/incidents.py` — NLP incident classification (`POST /api/incidents/classify`)
+- `routers/incidents.py` — `GET /api/incidents/list` with filters, `q` (substring in description/location) and `offset`; `query_incidents()`/`incident_item()` are reused by summary
 
 ### Frontend (`Next.js app router + TypeScript`)
 

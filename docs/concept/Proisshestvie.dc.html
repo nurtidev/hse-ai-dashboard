@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Происшествия</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#0F5F73;text-decoration:none}a:hover{color:#0B4756}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#111827;font-variant-numeric:tabular-nums">
+
+<nav aria-label="Разделы" style="flex:1 1 232px;max-width:232px;background:#111418;color:#C9CED6;display:flex;flex-direction:column;padding:20px 12px;gap:2px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:10px;padding:4px 10px 20px">
+<div style="width:28px;height:28px;border-radius:7px;background:#0F4C5C;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+<div><div style="color:#fff;font-weight:600;font-size:14px">HSE AI</div><div style="font-size:11px;color:#8A93A0">Демо-предприятие</div></div>
+</div>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M8 15h2l1.5-2.5L13 17l1.5-2H16"/></svg>Сводка</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/></svg>Организации</a>
+<a href="#" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;background:#23272E;color:#fff;font-size:13px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Происшествия</a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg><span style="flex:1">Меры</span><span style="font-size:11px;font-weight:600;color:#fff;background:#2A2F37;border-radius:999px;padding:1px 7px">5</span></a>
+<a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;color:#C9CED6;font-size:13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Отчёты</a>
+<div style="flex:1;min-height:24px"></div>
+<div style="margin:12px 4px 0;padding:12px;border:1px solid #2A2F37;border-radius:9px;font-size:12px;line-height:1.5">
+<div style="color:#8A93A0">Данные: демо-набор · 600 происшествий</div>
+<a href="#" style="color:#C9CED6;display:inline-block;margin-top:4px">Настройки данных</a>
+</div>
+</nav>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+
+<header style="height:56px;background:#fff;border-bottom:1px solid #E5E7EB;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;box-sizing:border-box">
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5B6472;min-width:0;white-space:nowrap;overflow:hidden">
+<a href="#" style="color:#5B6472">Происшествия</a><span aria-hidden="true">/</span><span style="color:#111827;font-weight:500;overflow:hidden;text-overflow:ellipsis">Экологическое нарушение, 02.12.2026</span>
+</div>
+<div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+<button type="button" style="width:280px;height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border:0;border-radius:8px;background:#F3F4F6;font:400 13px Inter,sans-serif;color:#5B6472;text-align:left">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+<span style="flex:1">Спросить ИИ…</span><span style="font-size:11px;color:#8A93A0;border:1px solid #D7DBE0;border-radius:4px;padding:1px 5px;background:#fff">Ctrl K</span>
+</button>
+<div role="group" aria-label="Язык" style="display:flex;border:1px solid #E5E7EB;border-radius:7px;overflow:hidden;font-size:12px;font-weight:500">
+<button type="button" style="border:0;background:#111827;color:#fff;padding:6px 9px;font:500 12px Inter,sans-serif">RU</button>
+<button type="button" style="border:0;background:#fff;color:#5B6472;padding:6px 9px;font:500 12px Inter,sans-serif">KK</button>
+</div>
+<button type="button" aria-label="Тёмная тема" style="width:32px;height:32px;border:1px solid #E5E7EB;border-radius:7px;background:#fff;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6472" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg></button>
+</div>
+</header>
+
+<main style="padding:24px 28px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+
+<div>
+<h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-0.01em">Происшествия</h1>
+<div style="font-size:13px;color:#5B6472;margin-top:4px">Что произошло и что к этому привело · данные на 10.12.2026</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<!-- Лента -->
+<section aria-label="Лента происшествий" style="flex:0 1 360px;min-width:300px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden">
+<div style="padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #EEF0F2">
+<div style="font-size:13px;line-height:1.45;color:#111827">За 12 месяцев <b style="font-weight:600">219 происшествий</b>, <span style="color:#C8102E;font-weight:500">на 12 % больше</span>, чем годом ранее</div>
+<label style="display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid #D7DBE0;border-radius:8px">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A93A0" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+<input type="search" placeholder="Место, организация, описание" style="flex:1;min-width:0;border:0;outline:0;font:400 13px Inter,sans-serif;color:#111827;background:transparent">
+</label>
+<div role="group" aria-label="Фильтр" style="display:flex;flex-wrap:wrap;gap:6px">
+<button type="button" style="height:28px;padding:0 11px;border:1px solid #D7DBE0;border-radius:999px;background:#fff;font:500 12px Inter,sans-serif;color:#374151">Все</button>
+<button type="button" aria-pressed="true" style="height:28px;padding:0 11px;border:1px solid #0F4C5C;border-radius:999px;background:#0F4C5C;font:500 12px Inter,sans-serif;color:#fff">Тяжёлые</button>
+<button type="button" title="Потенциально опасное происшествие" style="height:28px;padding:0 11px;border:1px solid #D7DBE0;border-radius:999px;background:#fff;font:500 12px Inter,sans-serif;color:#374151">Чуть не случилось</button>
+<button type="button" style="height:28px;padding:0 11px;border:1px solid #D7DBE0;border-radius:999px;background:#fff;font:500 12px Inter,sans-serif;color:#374151">Открытые</button>
+</div>
+<div style="font-size:12px;color:#5B6472">Сначала новые · всего 174 тяжёлых</div>
+</div>
+
+<ul style="list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:2px">
+<li><a href="#" aria-current="true" style="display:block;padding:10px 12px;border-radius:8px;background:#E6F0F2;border:1px solid #0F4C5C;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Экологическое нарушение</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">02.12</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">КазТехСтрой · Нефтесборный пункт</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Отходы размещены вне оборудованной площадки накопления</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#fff;color:#0B3A47;border:1px solid #B9D3D9">Открыто</span>
+</a></li>
+<li><a href="#" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid transparent;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Авария оборудования</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">30.11</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">СтройПодряд · Буровая №2</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Выход из строя компрессора К-2 из-за износа подшипникового узла</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Закрыто</span>
+</a></li>
+<li><a href="#" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid transparent;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Экологическое нарушение</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">27.11</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">БурСервис · Нефтесборный пункт</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Нарушение режима работы факельной установки, превышение выбросов</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Закрыто</span>
+</a></li>
+<li><a href="#" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid transparent;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Экологическое нарушение</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">27.11</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">СтройПодряд · Буровая №2</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Нарушение режима работы факельной установки, превышение выбросов</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Закрыто</span>
+</a></li>
+<li><a href="#" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid transparent;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Экологическое нарушение</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">07.11</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">КазТехСтрой · Трубопровод Б-12</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Несанкционированный слив буровых отходов вне шламового амбара</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#E6F0F2;color:#0B3A47">Открыто</span>
+</a></li>
+<li><a href="#" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid transparent;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Несчастный случай (травма)</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">03.11</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">СтройПодряд · Склад ГСМ</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Работник бригады №3 получил травму ноги при перемещении груза краном</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#FEF6E0;color:#8A6A00">Расследуется</span>
+</a></li>
+<li><a href="#" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid transparent;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Авария оборудования</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">31.10</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">КазТехСтрой · Буровая №2</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Разгерметизация фланцевого соединения линии подачи реагента</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Закрыто</span>
+</a></li>
+<li><a href="#" style="display:block;padding:10px 12px;border-radius:8px;border:1px solid transparent;color:#111827">
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">Авария оборудования</span><span style="color:#5B6472;font-size:12px;flex-shrink:0">28.10</span></div>
+<div style="font-size:12px;color:#5B6472;margin-top:2px">НефтеМонтаж · Склад ГСМ</div>
+<div style="font-size:12px;color:#374151;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Перегрев и остановка сепаратора при работе с превышением нагрузки</div>
+<span style="display:inline-block;margin-top:6px;font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Закрыто</span>
+</a></li>
+</ul>
+<div style="padding:12px 16px;border-top:1px solid #EEF0F2;text-align:center"><a href="#" style="font-size:13px;font-weight:500">Показать ещё</a></div>
+</section>
+
+<!-- История происшествия -->
+<article aria-label="История происшествия" style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px">
+<div style="min-width:0;flex:1 1 320px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:12px;font-weight:600;color:#5B6472">История происшествия · Экологическое нарушение</span>
+<span style="font-size:12px;font-weight:500;padding:2px 8px;border-radius:999px;background:#E6F0F2;color:#0B3A47">Открыто</span>
+</div>
+<h2 style="margin:6px 0 0;font-size:20px;line-height:1.3;font-weight:600">Отходы размещены вне оборудованной площадки накопления</h2>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" style="height:36px;padding:0 12px;border:1px solid #D7DBE0;background:#fff;border-radius:8px;font:500 13px Inter,sans-serif;color:#111827;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg>Спросить ИИ</button>
+<button type="button" style="height:36px;padding:0 14px;border:0;background:#0F4C5C;border-radius:8px;font:500 13px Inter,sans-serif;color:#fff;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Создать меру</button>
+</div>
+</div>
+<dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;font-size:13px">
+<div><dt style="font-size:12px;color:#5B6472">Организация</dt><dd style="margin:3px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><a href="#" style="font-weight:500">КазТехСтрой</a><span title="Уровень опасности организации за 12 месяцев" style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#FEF6E0;color:#8A6A00">Под наблюдением</span></dd></div>
+<div><dt style="font-size:12px;color:#5B6472">Место</dt><dd style="margin:3px 0 0;font-weight:500">Нефтесборный пункт</dd></div>
+<div><dt style="font-size:12px;color:#5B6472">Когда</dt><dd style="margin:3px 0 0;font-weight:500">02.12.2026, 07:00 · ночная смена</dd></div>
+<div><dt style="font-size:12px;color:#5B6472">Причина по карточке</dt><dd style="margin:3px 0 0;font-weight:500">Нарушение обращения с отходами</dd></div>
+</dl>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#1F2937;padding-top:12px;border-top:1px solid #EEF0F2">Нефтесборный пункт, ночная смена: отходы размещены вне оборудованной площадки накопления.</p>
+</section>
+
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 24px 20px">
+<h3 style="margin:0;font-size:15px;font-weight:600">Что было до этого</h3>
+<p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:#1F2937;max-width:680px">За 90 дней до происшествия на проверках было <b style="font-weight:600">7 замечаний</b>, <b style="font-weight:600;color:#C2410C">2 так и не исправили</b>. Чаще всего — СИЗ (3 раза).</p>
+<svg viewBox="0 0 724 104" style="width:100%;height:auto;display:block;margin-top:14px" role="img" aria-label="Шкала 90 дней до происшествия: 7 замечаний, 2 не исправлены">
+<g stroke="#EEF0F2"><path d="M243.3 18V70M476.7 18V70"/></g>
+<path d="M10 62H710" stroke="#D7DBE0" stroke-width="2"/>
+<g fill="#0F4C5C">
+<circle cx="95.6" cy="62" r="6"><title>14.09 · СИЗ · устранено</title></circle>
+<circle cx="305.6" cy="62" r="6"><title>11.10 · СИЗ · устранено</title></circle>
+<circle cx="554.4" cy="62" r="6"><title>12.11 · СИЗ · устранено</title></circle>
+<circle cx="671.1" cy="62" r="6"><title>27.11 · Электробезопасность · устранено</title></circle>
+<circle cx="671.1" cy="46" r="6"><title>27.11 · Блокировка (LOTO) · устранено</title></circle>
+</g>
+<g fill="#fff" stroke="#E8590C" stroke-width="2.4">
+<circle cx="103.3" cy="44" r="6"><title>15.09 · Блокировка (LOTO) · не исправлено</title></circle>
+<circle cx="227.8" cy="62" r="6"><title>01.10 · Работа на высоте · не исправлено</title></circle>
+</g>
+<path d="M103.3 50V58" stroke="#E8590C" stroke-width="1.5"/>
+<path d="M710 53l9 9-9 9-9-9z" fill="#111827"/>
+<g font-family="Inter,sans-serif" font-size="11" fill="#C2410C" font-weight="500">
+<text x="112" y="30">LOTO, 15.09</text>
+<text x="227.8" y="44" text-anchor="middle">Высота, 01.10</text>
+</g>
+<g font-family="Inter,sans-serif" font-size="11" fill="#5B6472">
+<text x="10" y="92">90 дней до</text>
+<text x="243.3" y="92" text-anchor="middle">60 дней</text>
+<text x="476.7" y="92" text-anchor="middle">30 дней</text>
+<text x="719" y="92" text-anchor="end" fill="#111827" font-weight="600">02.12 происшествие</text>
+<text x="10" y="14">03.09</text>
+</g>
+</svg>
+<div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:12px;color:#5B6472">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#0F4C5C"></span>Замечание исправлено</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;border:2px solid #E8590C"></span>Не исправлено</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;background:#111827;transform:rotate(45deg)"></span>Происшествие</span>
+<span style="flex:1"></span>
+<span>СИЗ 3 · Блокировка (LOTO) 2 · Работа на высоте 1 · Электробезопасность 1</span>
+</div>
+</section>
+
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 24px 20px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
+<h3 style="margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F4C5C" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Вывод ИИ</h3>
+<span style="font-size:12px;color:#5B6472">По замечаниям за 90 дней · проверьте перед решением</span>
+</div>
+<div style="margin-top:12px;display:flex;flex-direction:column">
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 0;border-top:1px solid #EEF0F2">
+<div style="flex:0 0 140px;font-size:13px;font-weight:600;color:#111827">Сигналы</div>
+<p style="flex:1 1 360px;margin:0;font-size:14px;line-height:1.55;color:#1F2937">Риск копился заранее: за 90 дней на нефтесборном пункте нашли 7 замечаний. Одни и те же темы повторялись — СИЗ (3 раза) и блокировка оборудования (2 раза).</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 0;border-top:1px solid #EEF0F2">
+<div style="flex:0 0 140px;font-size:13px;font-weight:600;color:#111827">Что упустили</div>
+<p style="flex:1 1 360px;margin:0;font-size:14px;line-height:1.55;color:#1F2937">2 из 7 замечаний так и не закрыли. Лестницу без фиксации нашли 01.10 — за 62 дня до происшествия, но так и не исправили. Значит, за исправлением замечаний никто не следил.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 0 0;border-top:1px solid #EEF0F2">
+<div style="flex:0 0 140px;font-size:13px;font-weight:600;color:#111827">Что сделать</div>
+<div style="flex:1 1 360px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+<p style="margin:0;font-size:14px;line-height:1.55;color:#1F2937">Следить за сроками исправления замечаний по работе на высоте и СИЗ. Если замечание не закрыто за 7 дней — сообщать руководителю подрядчика.</p>
+<button type="button" style="height:32px;padding:0 12px;border:1px solid #0F4C5C;background:#fff;border-radius:8px;font:500 13px Inter,sans-serif;color:#0F4C5C;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Добавить в меры</button>
+</div>
+</div>
+</div>
+</section>
+
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 24px 20px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+<h3 style="margin:0;font-size:15px;font-weight:600">Замечания по порядку</h3>
+<span style="font-size:12px;color:#5B6472">КазТехСтрой · проверки на объектах</span>
+</div>
+<ol style="list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column">
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:1px"><div style="font-size:13px;font-weight:500">14.09</div><div style="font-size:12px;color:#5B6472">за 79 дн.</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#0F4C5C;margin-top:4px"></span><span style="flex:1;width:2px;background:#E5E7EB"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">СИЗ</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Устранено</span></div><div style="font-size:13px;color:#374151;margin-top:2px;line-height:1.45">Работа с химическими реагентами без защитных очков и перчаток.</div></div>
+</li>
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:1px"><div style="font-size:13px;font-weight:500">15.09</div><div style="font-size:12px;color:#5B6472">за 78 дн.</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center"><span style="width:6px;height:6px;border-radius:50%;border:2px solid #E8590C;background:#fff;margin-top:4px"></span><span style="flex:1;width:2px;background:#E5E7EB"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">Блокировка оборудования (LOTO)</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#FFF1E6;color:#C2410C">Не исправлено</span></div><div style="font-size:13px;color:#374151;margin-top:2px;line-height:1.45">Работы на электрооборудовании без оформления наряда-допуска.</div></div>
+</li>
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:1px"><div style="font-size:13px;font-weight:500">01.10</div><div style="font-size:12px;color:#5B6472">за 62 дн.</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center"><span style="width:6px;height:6px;border-radius:50%;border:2px solid #E8590C;background:#fff;margin-top:4px"></span><span style="flex:1;width:2px;background:#E5E7EB"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">Работа на высоте</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#FFF1E6;color:#C2410C">Не исправлено</span></div><div style="font-size:13px;color:#374151;margin-top:2px;line-height:1.45">Использование приставной лестницы без фиксации верхней части.</div></div>
+</li>
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:1px"><div style="font-size:13px;font-weight:500">11.10</div><div style="font-size:12px;color:#5B6472">за 52 дн.</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#0F4C5C;margin-top:4px"></span><span style="flex:1;width:2px;background:#E5E7EB"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">СИЗ</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Устранено</span></div><div style="font-size:13px;color:#374151;margin-top:2px;line-height:1.45">Отсутствие каски у работника в зоне обязательного ношения СИЗ.</div></div>
+</li>
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:1px"><div style="font-size:13px;font-weight:500">12.11</div><div style="font-size:12px;color:#5B6472">за 20 дн.</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#0F4C5C;margin-top:4px"></span><span style="flex:1;width:2px;background:#E5E7EB"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">СИЗ</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Устранено</span><span style="font-size:12px;color:#5B6472">3-й раз за 90 дней</span></div><div style="font-size:13px;color:#374151;margin-top:2px;line-height:1.45">Отсутствие каски у работника в зоне обязательного ношения СИЗ.</div></div>
+</li>
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:1px"><div style="font-size:13px;font-weight:500">27.11</div><div style="font-size:12px;color:#5B6472">за 5 дн.</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#0F4C5C;margin-top:4px"></span><span style="flex:1;width:2px;background:#E5E7EB"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">Электробезопасность</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Устранено</span></div><div style="font-size:13px;color:#374151;margin-top:2px;line-height:1.45">Распределительный щит оставлен открытым и без обозначений.</div></div>
+</li>
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:1px"><div style="font-size:13px;font-weight:500">27.11</div><div style="font-size:12px;color:#5B6472">за 5 дн.</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#0F4C5C;margin-top:4px"></span><span style="flex:1;width:2px;background:#E5E7EB"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:16px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">Блокировка оборудования (LOTO)</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Устранено</span></div><div style="font-size:13px;color:#374151;margin-top:2px;line-height:1.45">Снятие замка блокировки без уведомления ответственного лица.</div></div>
+</li>
+<li style="display:flex;gap:14px">
+<div style="flex:0 0 76px;text-align:right;padding-top:11px"><div style="font-size:13px;font-weight:600">02.12</div><div style="font-size:12px;color:#5B6472">07:00</div></div>
+<div style="flex:0 0 12px;display:flex;flex-direction:column;align-items:center;padding-top:14px"><span style="width:10px;height:10px;background:#111827;transform:rotate(45deg)"></span></div>
+<div style="flex:1;min-width:0;background:#F3F4F6;border:1px solid #D7DBE0;border-radius:8px;padding:10px 12px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><span style="font-size:13px;font-weight:600">Происшествие: экологическое нарушение</span><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#E6F0F2;color:#0B3A47">Открыто</span></div><div style="font-size:13px;color:#1F2937;margin-top:2px;line-height:1.45">Отходы размещены вне оборудованной площадки накопления.</div></div>
+</li>
+</ol>
+</section>
+
+<section style="background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:18px 24px 8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+<h3 style="margin:0;font-size:15px;font-weight:600">Похожие случаи</h3>
+<span style="font-size:12px;color:#5B6472">Та же организация, тот же тип или то же место</span>
+</div>
+<ul style="list-style:none;margin:10px 0 0;padding:0">
+<li style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:12px 0;border-top:1px solid #EEF0F2;align-items:flex-start">
+<div style="flex:0 0 52px;font-size:13px;font-weight:500">07.11</div>
+<div style="flex:1 1 300px;min-width:0"><a href="#" style="font-size:13px;font-weight:600;color:#111827">Экологическое нарушение · КазТехСтрой · Трубопровод Б-12</a><div style="font-size:13px;color:#374151;margin-top:2px">Несанкционированный слив буровых отходов вне шламового амбара.</div></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#E6F0F2;color:#0B3A47">Открыто</span><span style="font-size:12px;color:#5B6472">та же организация и тот же тип</span></div>
+</li>
+<li style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:12px 0;border-top:1px solid #EEF0F2;align-items:flex-start">
+<div style="flex:0 0 52px;font-size:13px;font-weight:500">27.11</div>
+<div style="flex:1 1 300px;min-width:0"><a href="#" style="font-size:13px;font-weight:600;color:#111827">Экологическое нарушение · БурСервис · Нефтесборный пункт</a><div style="font-size:13px;color:#374151;margin-top:2px">Нарушение режима работы факельной установки, превышение выбросов.</div></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Закрыто</span><span style="font-size:12px;color:#5B6472">то же место и тот же тип</span></div>
+</li>
+<li style="display:flex;flex-wrap:wrap;gap:4px 16px;padding:12px 0;border-top:1px solid #EEF0F2;align-items:flex-start">
+<div style="flex:0 0 52px;font-size:13px;font-weight:500">31.10</div>
+<div style="flex:1 1 300px;min-width:0"><a href="#" style="font-size:13px;font-weight:600;color:#111827">Авария оборудования · КазТехСтрой · Буровая №2</a><div style="font-size:13px;color:#374151;margin-top:2px">Разгерметизация фланцевого соединения линии подачи реагента, аварийная остановка.</div></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font-size:11px;font-weight:500;padding:1px 7px;border-radius:999px;background:#EAF4EE;color:#2F855A">Закрыто</span><span style="font-size:12px;color:#5B6472">та же организация</span></div>
+</li>
+</ul>
+</section>
+
+</article>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -80,15 +80,20 @@
   /* ===== Форма ===== */
   --radius: 0.5rem; /* 8px */
 
-  /* ===== Сайдбар ===== */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #374151;
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: var(--brand-foreground);
-  --sidebar-accent: #f3f4f6;
-  --sidebar-accent-foreground: #111827;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: var(--brand);
+  /* ===== Сайдбар: тёмный в обеих темах (палитра 1, утверждена 11.12.2026) =====
+     Контраст на #111418: текст #c9ced6 — 11,6:1, подписи #8a93a0 — 5,9:1,
+     активный пункт: белый на #23272e — 15:1, кольцо фокуса #8cc8d6 — 10:1. */
+  --sidebar: #111418;
+  --sidebar-foreground: #c9ced6;
+  --sidebar-muted-foreground: #8a93a0;
+  --sidebar-primary: #0f4c5c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #23272e; /* активный пункт */
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-hover: #1b1f25;
+  --sidebar-divider: #2a2f37; /* разделители и счётчик внутри сайдбара */
+  --sidebar-border: #07090b; /* внешняя граница — темнее фона сайдбара */
+  --sidebar-ring: #8cc8d6;
 }
 
 /* Тёмные токены — только для экрана: печать и PDF всегда в светлой теме. */
@@ -144,11 +149,8 @@
     --chart-band: color-mix(in oklab, var(--brand) 22%, transparent);
     --chart-hatch: #3a414c;
 
-    --sidebar: #12161b;
-    --sidebar-foreground: #c9ced6;
-    --sidebar-accent: #1f242c;
-    --sidebar-accent-foreground: #e5e7eb;
-    --sidebar-border: #232931;
+    /* сайдбар тёмный в обеих темах: токены из :root, в тёмной теме — только граница */
+    --sidebar-border: #05070a;
   }
 }
 
@@ -188,6 +190,9 @@
   --color-chart-band: var(--chart-band);
 
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-divider: var(--sidebar-divider);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-accent: var(--sidebar-accent);

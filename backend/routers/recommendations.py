@@ -14,6 +14,7 @@ from fastapi import APIRouter, HTTPException, Query
 from ml.risk_scorer import top_risk_zones
 import data_loader
 import config_store
+from insights import match_org
 from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule, norm_lang
 from anthropic_client import get_client
 
@@ -43,8 +44,8 @@ def _build_context() -> str:
 - Главные причины: {fmt_counts(top_causes)}
 - Места: {fmt_counts(top_locations)}
 
-Нарушения по поведенческим аудитам ({len(recent_viol)} шт.):
-- Главные категории нарушений: {fmt_counts(top_viol_cats)}
+Замечания на проверках на объектах ({len(recent_viol)} шт.):
+- Главные категории замечаний: {fmt_counts(top_viol_cats)}
 
 Места с наибольшей тяжестью происшествий (организация / место / число за год):
 {chr(10).join(f"- {z['org_name']} / {z['location']} / {z['incident_count']}" for z in top_risk_zones(3))}""".strip()
@@ -72,7 +73,7 @@ def _fetch_from_claude(context: str, lang: str = "ru") -> list:
     "priority": "Высокий" | "Средний" | "Низкий",
     "title": "Краткое название меры",
     "description": "Конкретное описание действия (2-3 предложения)",
-    "target": "На кого направлено (организация/локация/тип работ)",
+    "target": "На кого направлено: название организации точно как в данных, место или вид работ",
     "expected_effect": "Ожидаемый результат"
   }}
 ]
@@ -92,6 +93,20 @@ def _fetch_from_claude(context: str, lang: str = "ru") -> list:
         raise HTTPException(status_code=502, detail=f"Не удалось разобрать ответ модели: {e}")
 
 
+def _with_orgs(recommendations: list) -> list:
+    """Каждой рекомендации — org_id/org_name, если организация узнаётся по названию в target,
+    затем в title/description; иначе null. Считается при каждой выдаче, поэтому работает и для кэша."""
+    orgs = [{"org_id": k, "org_name": v} for k, v in data_loader.org_names().items()]
+    out = []
+    for rec in recommendations:
+        if not isinstance(rec, dict):
+            continue
+        found = match_org([rec.get("target"), rec.get("title"), rec.get("description")], orgs)
+        out.append({**rec, "org_id": found["org_id"] if found else None,
+                    "org_name": found["org_name"] if found else None})
+    return out
+
+
 @router.get("/")
 def get_recommendations(
     refresh: bool = Query(False, description="Принудительно обновить (игнорировать кэш)"),
@@ -102,9 +117,11 @@ def get_recommendations(
     key = (config_store.data_key(), lang)
     entry = _cache.get(key)
     if entry and (now - entry["ts"]) < CACHE_TTL and not refresh:
-        return {**entry["data"], "cached": True, "generated_at": entry["ts"]}
+        return {**entry["data"], "recommendations": _with_orgs(entry["data"]["recommendations"]),
+                "cached": True, "generated_at": entry["ts"]}
 
     context = _build_context()
     recommendations = _fetch_from_claude(context, lang)
     _cache[key] = {"data": {"recommendations": recommendations, "context_summary": context}, "ts": now}
-    return {**_cache[key]["data"], "cached": False, "generated_at": now}
+    return {**_cache[key]["data"], "recommendations": _with_orgs(recommendations),
+            "cached": False, "generated_at": now}

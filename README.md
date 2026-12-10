@@ -153,6 +153,11 @@ HSE AI Dashboard превращает накопленные данные об �
 | POST | `/api/telegram/send-digest` | Отправить ежедневный дайджест |
 | GET | `/api/telegram/schedule` | Статус и время следующей отправки |
 | POST | `/api/briefing/generate` | AI-брифинг для PDF-отчёта (Claude) |
+| GET | `/api/summary?lang=` | Сводка для главной: итоги 12 мес., прогноз на 3 мес., что сделать сегодня, хорошие новости |
+| GET | `/api/orgs`, `/api/orgs/{org_id}?lang=` | Организации по уровню опасности; страница организации (12 мес., события 90 дней, сигналы) |
+| GET/POST | `/api/measures` | Меры: список с фильтрами `org_id`, `status` и создание |
+| PATCH/DELETE | `/api/measures/{id}` | Изменить (статус, срок, результат) / удалить меру |
+| POST | `/api/measures/reset-demo` | Пересоздать демо-меры из текущих данных |
 
 ---
 

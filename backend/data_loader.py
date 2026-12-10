@@ -61,3 +61,20 @@ def organizations() -> list[dict]:
     df = load_incidents(with_simulated=False)
     orgs = df[["org_id", "org_name"]].dropna().drop_duplicates().sort_values("org_name")
     return orgs.to_dict("records")
+
+
+def data_end(inc: pd.DataFrame, aud: pd.DataFrame) -> pd.Timestamp:
+    """Конец окна «последние 12 месяцев»: последняя дата в любых данных (происшествия или проверки).
+    Одно правило для рейтинга, эффекта и сводки — чтобы цифры на страницах совпадали."""
+    if len(aud) and pd.notna(aud["date"].max()):
+        return max(inc["date"].max(), aud["date"].max())
+    return inc["date"].max()
+
+
+def org_names() -> dict[str, str]:
+    """org_id → название по происшествиям и проверкам текущего набора (без симуляции)."""
+    inc = load_incidents(with_simulated=False)
+    aud = load_korgau()
+    both = pd.concat([inc[["org_id", "org_name"]], aud[["org_id", "org_name"]]]).dropna()
+    both = both[both["org_name"].astype(str).str.len() >= 2].drop_duplicates("org_id")
+    return dict(zip(both["org_id"].astype(str), both["org_name"].astype(str)))
