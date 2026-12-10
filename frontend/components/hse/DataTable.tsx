@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -16,7 +16,7 @@ import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Search }
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { EmptyState, TableSkeleton } from "./States";
@@ -75,12 +75,16 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   const t = useT();
+  const { locale } = useLocale();
   const [sorting, setSorting] = useState<SortingState>(initialSort);
+  // TanStack кэширует значения accessorFn в строках и пересобирает их только при смене data.
+  // Колонки с переводом (тип происшествия и т.п.) иначе остаются на прежнем языке после RU/KK.
+  const tableData = useMemo(() => (locale ? data.slice() : data), [data, locale]);
   const [globalFilter, setGlobalFilter] = useState("");
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table v8 не мемоизируется компилятором
   const table = useReactTable({
-    data,
+    data: tableData,
     columns,
     state: { sorting, globalFilter },
     onSortingChange: setSorting,

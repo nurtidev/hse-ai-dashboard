@@ -28,7 +28,7 @@ export default defineDict({
     "kpi.violationsHint": "по картам наблюдений",
     "kpi.overdue": "Просроченные устранения",
     "kpi.overdueHint": "нарушения не устранены в срок",
-    "kpi.forecast": "Прогноз на 12 мес.",
+    "kpi.forecast": "Прогноз на 12\u00a0мес.",
     "kpi.forecastHint": "происшествий при текущей динамике",
     "kpi.signals": "Сигналы высокого приоритета",
     "kpi.signalsHint": "критический и высокий",
@@ -39,7 +39,7 @@ export default defineDict({
     "rating.incidents": "Происшествия",
     "rating.violations": "Нарушения",
     "rating.overdue": "Просрочено",
-    "rating.trend": "Нарушения, 3 мес.",
+    "rating.trend": "Нарушения, 3\u00a0мес.",
     "rating.empty": "Нет организаций с данными за последние 12 месяцев.",
 
     "alerts.title": "Сигналы",
@@ -101,7 +101,7 @@ export default defineDict({
     "rating.incidents": "Оқиғалар",
     "rating.violations": "Бұзушылықтар",
     "rating.overdue": "Мерзімі өткен",
-    "rating.trend": "Бұзушылықтар, 3 ай",
+    "rating.trend": "Бұзушылықтар, 3\u00a0ай",
     "rating.empty": "Соңғы 12 айда деректері бар ұйымдар жоқ.",
 
     "alerts.title": "Ескертулер",

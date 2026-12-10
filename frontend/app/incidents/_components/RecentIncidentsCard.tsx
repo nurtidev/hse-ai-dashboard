@@ -95,7 +95,7 @@ export function RecentIncidentsCard({ data, loading, error, onRetry }: Props) {
         id: "type",
         accessorFn: (r) => tc(`common.incidentType.${incidentTypeKey(r.type)}`),
         header: tc("common.word.type"),
-        cell: (c) => <span className="whitespace-nowrap">{c.getValue<string>()}</span>,
+        cell: (c) => <span className="block min-w-32 max-w-48">{c.getValue<string>()}</span>,
       },
       {
         id: "status",
@@ -114,7 +114,7 @@ export function RecentIncidentsCard({ data, loading, error, onRetry }: Props) {
       {
         accessorKey: "location",
         header: tc("common.word.location"),
-        cell: (c) => <span className="whitespace-nowrap">{c.getValue<string>() || "—"}</span>,
+        cell: (c) => <span className="block min-w-32 max-w-48">{c.getValue<string>() || "—"}</span>,
       },
       {
         accessorKey: "description",

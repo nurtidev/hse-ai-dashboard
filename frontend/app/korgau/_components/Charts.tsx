@@ -285,8 +285,8 @@ export function LeadingIndicatorChart({
   const lastMonth = rows[rows.length - 1]?.month;
 
   const config = {
-    violations: { label: t("leading.violations"), color: CHART.muted },
-    incidents: { label: t("leading.incidentsShifted", { lag: lagText }), color: CHART.brand },
+    violations: { label: t("leading.violations"), color: CHART.brand },
+    incidents: { label: t("leading.incidentsShifted", { lag: lagText }), color: CHART.muted },
   } satisfies ChartConfig;
 
   const strengthKey = available ? leadingStrength(indicator) : "weak";
@@ -322,8 +322,8 @@ export function LeadingIndicatorChart({
       ariaLabel={t("leading.aria")}
       legend={
         <>
-          <LegendItem color={CHART.muted} label={t("leading.violations")} />
-          <LegendItem color={CHART.brand} label={t("leading.incidentsShifted", { lag: lagText })} />
+          <LegendItem color={CHART.brand} label={t("leading.violations")} />
+          <LegendItem color={CHART.muted} label={t("leading.incidentsShifted", { lag: lagText })} />
           {firstSignal ? <LegendItem color={CHART.band} area label={t("leading.signalZone", { lag: lagText })} /> : null}
           <span className="basis-full text-subtle-foreground">{t("leading.note", { lag: lagText })}</span>
         </>
@@ -345,8 +345,8 @@ export function LeadingIndicatorChart({
           yAxisId="v"
           dataKey="violations"
           type="monotone"
-          stroke={CHART.muted}
-          strokeWidth={2}
+          stroke={CHART.brand}
+          strokeWidth={2.25}
           dot={false}
           activeDot={{ r: 3 }}
           {...noAnimation}
@@ -355,7 +355,7 @@ export function LeadingIndicatorChart({
           yAxisId="i"
           dataKey="incidents"
           type="monotone"
-          stroke={CHART.brand}
+          stroke={CHART.muted}
           strokeWidth={2}
           dot={false}
           activeDot={{ r: 3 }}

@@ -90,7 +90,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-3 group-data-[collapsible=icon]:hidden">
         <DataSourceCard onNavigate={closeOnMobile} />
       </SidebarFooter>
-      <SidebarRail />
+      <SidebarRail aria-label={t("shell.sidebar.toggle")} title={t("shell.sidebar.toggle")} />
     </Sidebar>
   );
 }
