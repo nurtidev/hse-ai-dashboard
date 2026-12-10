@@ -12,6 +12,8 @@ from ml.predictor import predict
 from ml.risk_scorer import top_risk_zones
 import data_loader
 from insights import SERIOUS_TYPES
+import ai_guard
+import ai_journal
 from ai_text import MODEL_FAST, MODEL_SMART, STYLE_RULES, lang_rule, type_label
 from anthropic_client import get_client
 
@@ -34,7 +36,8 @@ _CLASSIFY_PROMPT = """Ты — AI-система классификации пр
 
 Верни ТОЛЬКО валидный JSON без пояснений.
 
-Текст инцидента: {text}"""
+Текст происшествия:
+{text}"""
 
 
 @router.post("/classify")
@@ -42,14 +45,21 @@ def classify_incident(req: ClassifyRequest):
     if not req.text.strip():
         raise HTTPException(status_code=422, detail="text не может быть пустым")
 
-    try:
-        response = get_client().messages.create(
-            model=MODEL_FAST,
-            max_tokens=512,
-            messages=[{"role": "user", "content": _CLASSIFY_PROMPT.format(text=req.text)}],
-        )
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
+    guard = ai_guard.GuardLog()
+    text = ai_guard.DATA_RULE + "\n\n" + ai_guard.wrap_data(req.text, "classify", guard)
+    with ai_journal.track("classify", model=MODEL_FAST, lang="ru", question=req.text) as rec:
+        rec.set(model_reason="классификация — быстрая модель")
+        try:
+            response = get_client().messages.create(
+                model=MODEL_FAST,
+                max_tokens=2048,
+                messages=[{"role": "user", "content": _CLASSIFY_PROMPT.format(text=text)}],
+            )
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
+        finally:
+            rec.set_injection(guard.as_dict())
+        rec.add_usage(response)
 
     raw = response.content[0].text.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
@@ -338,34 +348,39 @@ def _generate_investigation_analysis(
 ) -> str:
     if preceding_count == 0:
         if lang == "kk":
-            return "Оқиғаға дейінгі 90 күнде бұл ұйымда мінез-құлық аудиттерінде бұзушылықтар тіркелмеген."
-        return "За 90 дней до происшествия в этой организации на поведенческих аудитах нарушений не зафиксировано."
+            return "Оқиғаға дейінгі 90 күнде бұл ұйымда нысандардағы тексерулерде ескертулер тіркелмеген."
+        return "За 90 дней до происшествия в этой организации на проверках на объектах замечаний не зафиксировано."
 
     top_events = timeline_events[-5:] if len(timeline_events) >= 5 else timeline_events
     events_text = "\n".join(
-        f"  {e['date']} ({e['days_before']} дн. до): {e['category']} — {'не устранено' if not e['resolved'] else 'устранено'}"
+        f"  {e['date']} ({e['days_before']} дн. до): {e['category']} — {'не исправлено' if not e['resolved'] else 'исправлено'}"
         for e in top_events
     )
+
+    guard = ai_guard.GuardLog()
+    data = f"""Происшествие: {type_label(inc['type'])}, организация «{inc['org_name']}»
+Дата: {inc['date'].strftime('%d.%m.%Y')}
+Место: {inc.get('location', 'не указано')}
+
+За 90 дней до происшествия в этой организации зафиксировано замечаний на проверках на объектах: {preceding_count}.
+Не исправлено из них: {unresolved}
+Повторяющиеся категории замечаний: {", ".join(f"{k} — {v}" for k, v in repeat_cats.items())}
+
+Последние замечания перед происшествием:
+{events_text}"""
 
     h = (("Алдын ала белгілер", "Назардан тыс қалғаны", "Не істеу керек") if lang == "kk"
          else ("Сигналы", "Что упустили", "Что сделать"))
     prompt = f"""Ты — эксперт по расследованию происшествий в промышленности.
 
-Происшествие: {type_label(inc['type'])}, организация «{inc['org_name']}»
-Дата: {inc['date'].strftime('%d.%m.%Y')}
-Место: {inc.get('location', 'не указано')}
+{ai_guard.DATA_RULE}
 
-За 90 дней до инцидента в этой организации зафиксировано {preceding_count} нарушений по поведенческим аудитам.
-Не устранено из них: {unresolved}
-Повторяющиеся категории: {", ".join(f"{k} — {v}" for k, v in repeat_cats.items())}
-
-Последние нарушения перед инцидентом:
-{events_text}
+{ai_guard.wrap_data(data, "investigate", guard)}
 
 Напиши краткий разбор. {lang_rule(lang)}
 Ровно три пункта Markdown-списком («- »), каждый — одно-два предложения, начни пункт с жирного заголовка:
-- **{h[0]}:** какие нарушения на аудитах предупреждали о происшествии;
-- **{h[1]}:** какие из них не устранили или устраняли слишком долго;
+- **{h[0]}:** какие замечания на проверках предупреждали о происшествии;
+- **{h[1]}:** какие из них не исправили или исправляли слишком долго;
 - **{h[2]}:** одна конкретная мера профилактики.
 Заголовки пунктов пиши ровно так, как указано выше.
 
@@ -374,11 +389,17 @@ def _generate_investigation_analysis(
 Тон: экспертный, конкретный. Без вступления и заключения, без заголовков."""
 
     try:
-        message = get_client().messages.create(
-            model=MODEL_SMART,
-            max_tokens=512,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        with ai_journal.track("investigate", model=MODEL_SMART, lang=lang) as rec:
+            rec.set(model_reason="разбор происшествия — всегда умная модель", incident_id=str(inc["id"]))
+            try:
+                message = get_client().messages.create(
+                    model=MODEL_SMART,
+                    max_tokens=2048,
+                    messages=[{"role": "user", "content": prompt}],
+                )
+            finally:
+                rec.set_injection(guard.as_dict())
+            rec.add_usage(message)
     except Exception:
         return ""  # интерфейс покажет «анализ ИИ недоступен»
     return message.content[0].text.strip()

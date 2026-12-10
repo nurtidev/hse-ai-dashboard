@@ -63,3 +63,6 @@ htmlcov/
 # Playwright
 .playwright-mcp/
 backend/data/uploaded/
+
+# прогоны evals
+backend/evals/last_run.json

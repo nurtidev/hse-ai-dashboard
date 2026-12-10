@@ -15,13 +15,17 @@ from ml.risk_scorer import top_risk_zones
 import data_loader
 import config_store
 from insights import match_org
-from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule, norm_lang
+import ai_guard
+import ai_journal
+from ai_text import MODEL_SMART, PROMPT_VERSION, STYLE_RULES, fmt_counts, lang_rule, norm_lang
 from anthropic_client import get_client
 
 router = APIRouter(prefix="/api/recommendations", tags=["recommendations"])
 
 CACHE_TTL = 3600  # секунды (1 час)
-_cache: dict = {}  # ключ (набор данных, язык) → {"data": ..., "ts": ...}
+# ключ (набор данных, язык, версия промптов) → {"data": ..., "ts": ...}. PROMPT_VERSION в ключе: после смены
+# правил текста (например, KK-словаря) старые предложения не отдаются из кэша.
+_cache: dict = {}
 
 
 def _build_context() -> str:
@@ -52,20 +56,16 @@ def _build_context() -> str:
 
 
 def _fetch_from_claude(context: str, lang: str = "ru") -> list:
-    try:
-        message = get_client().messages.create(
-            model=MODEL_SMART,
-            max_tokens=2048,
-            messages=[
-                {
-                    "role": "user",
-                    "content": f"""Ты эксперт по охране труда и промышленной безопасности (отрасль предприятия: {config_store.get_profile()["industry"]}).
+    guard = ai_guard.GuardLog()
+    prompt = f"""Ты эксперт по охране труда и промышленной безопасности (отрасль предприятия: {guard.clean(config_store.get_profile()["industry"], "profile")}).
 На основе следующих данных HSE-системы сформируй ровно 5 конкретных рекомендаций по улучшению безопасности.
 {lang_rule(lang)} Ключи JSON и значения поля priority оставь как в формате ниже, остальные поля — на языке ответа.
 
 {STYLE_RULES}
 
-{context}
+{ai_guard.DATA_RULE}
+
+{ai_guard.wrap_data(context, "recommendations", guard)}
 
 Формат ответа — JSON-массив объектов:
 [
@@ -78,19 +78,27 @@ def _fetch_from_claude(context: str, lang: str = "ru") -> list:
   }}
 ]
 
-Отвечай только JSON, без markdown-обёртки.""",
-                }
-            ],
-        )
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
-    raw = message.content[0].text.strip()
-    raw = re.sub(r"^```(?:json)?\s*", "", raw)
-    raw = re.sub(r"\s*```$", "", raw)
-    try:
-        return json.loads(raw)
-    except json.JSONDecodeError as e:
-        raise HTTPException(status_code=502, detail=f"Не удалось разобрать ответ модели: {e}")
+Отвечай только JSON, без markdown-обёртки."""
+    with ai_journal.track("recommendations", model=MODEL_SMART, lang=lang) as rec:
+        rec.set(model_reason="предложения ИИ — всегда умная модель")
+        try:
+            message = get_client().messages.create(
+                model=MODEL_SMART,
+                max_tokens=4096,
+                messages=[{"role": "user", "content": prompt}],
+            )
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
+        finally:
+            rec.set_injection(guard.as_dict())
+        rec.add_usage(message)
+        raw = message.content[0].text.strip()
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError as e:
+            raise HTTPException(status_code=502, detail=f"Не удалось разобрать ответ модели: {e}")
 
 
 def _with_orgs(recommendations: list) -> list:
@@ -114,7 +122,7 @@ def get_recommendations(
 ):
     lang = norm_lang(lang)
     now = time.time()
-    key = (config_store.data_key(), lang)
+    key = (config_store.data_key(), lang, PROMPT_VERSION)
     entry = _cache.get(key)
     if entry and (now - entry["ts"]) < CACHE_TTL and not refresh:
         return {**entry["data"], "recommendations": _with_orgs(entry["data"]["recommendations"]),

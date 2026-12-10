@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from routers import incidents, korgau, recommendations, kpi, chat, simulate, config, briefing, telegram, data_import
-from routers import measures, summary, orgs
+from routers import measures, summary, orgs, ai
 import scheduler
 
 @asynccontextmanager
@@ -47,6 +47,7 @@ app.include_router(data_import.router)
 app.include_router(measures.router)
 app.include_router(summary.router)
 app.include_router(orgs.router)
+app.include_router(ai.router)
 
 
 @app.get("/")

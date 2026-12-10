@@ -13,7 +13,9 @@ from ml.alerts import get_alerts
 from ml.risk_scorer import org_ratings
 import config_store
 import data_loader
-from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule, level_word
+import ai_guard
+import ai_journal
+from ai_text import MODEL_SMART, STYLE_RULES, fmt_counts, lang_rule, level_word, norm_lang
 from insights import signal_sentence
 from anthropic_client import get_client
 
@@ -80,10 +82,8 @@ def _generate_with_claude(ctx: dict, lang: str = "ru") -> str:
     delta_str = f"+{ctx['incidents_delta']}" if ctx['incidents_delta'] > 0 else str(ctx['incidents_delta'])
     viol_delta_str = f"+{ctx['violations_delta']}" if ctx['violations_delta'] > 0 else str(ctx['violations_delta'])
 
-    prompt = f"""Ты — ИИ-аналитик системы охраны труда предприятия «{config_store.company_name()}».
-Составь краткий еженедельный брифинг для директора по охране труда и промышленной безопасности. {lang_rule(lang)}
-
-Данные за период {ctx['period']}:
+    guard = ai_guard.GuardLog()
+    data = f"""Данные за период {ctx['period']}:
 
 ПРОИСШЕСТВИЯ:
 - Зафиксировано за неделю: {ctx['incidents_this_week']} (прошлая неделя: {ctx['incidents_prev_week']}, изменение: {delta_str})
@@ -97,7 +97,14 @@ def _generate_with_claude(ctx: dict, lang: str = "ru") -> str:
 {chr(10).join(f"- {a['org']} — {a['msg']}" for a in ctx['critical_alerts'] + ctx['high_alerts']) or '- нет'}
 
 ТРИ САМЫЕ ОПАСНЫЕ ОРГАНИЗАЦИИ (уровень опасности):
-{chr(10).join(f"  {i+1}. {o['org']} — «{o['level']}»" for i, o in enumerate(ctx['top_risk_orgs']))}
+{chr(10).join(f"  {i+1}. {o['org']} — «{o['level']}»" for i, o in enumerate(ctx['top_risk_orgs']))}"""
+
+    prompt = f"""Ты — ИИ-аналитик системы охраны труда предприятия «{guard.clean(config_store.company_name(), "profile")}».
+Составь краткий еженедельный брифинг для директора по охране труда и промышленной безопасности. {lang_rule(lang)}
+
+{ai_guard.DATA_RULE}
+
+{ai_guard.wrap_data(data, "briefing", guard)}
 
 Требования к брифингу:
 1. Без обращения и приветствия — сразу к сути.
@@ -110,14 +117,19 @@ def _generate_with_claude(ctx: dict, lang: str = "ru") -> str:
 
 Тон: деловой, конкретный, без воды. Максимум 180 слов."""
 
-    try:
-        message = get_client().messages.create(
-            model=MODEL_SMART,
-            max_tokens=1024,
-            messages=[{"role": "user", "content": prompt}],
-        )
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
+    with ai_journal.track("briefing", model=MODEL_SMART, lang=norm_lang(lang)) as rec:
+        rec.set(model_reason="брифинг — всегда умная модель")
+        try:
+            message = get_client().messages.create(
+                model=MODEL_SMART,
+                max_tokens=2048,
+                messages=[{"role": "user", "content": prompt}],
+            )
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"ИИ временно недоступен: {e}")
+        finally:
+            rec.set_injection(guard.as_dict())
+        rec.add_usage(message)
     return message.content[0].text.strip()
 
 

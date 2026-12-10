@@ -98,6 +98,10 @@ class _CLIMessages:
 
 
 class _CLIClient:
+    # Режим для роутеров: в CLI нет tool use и usage (токены/стоимость в журнале ИИ — null).
+    # Чат в этом режиме сам выполняет инструменты и кладёт результаты в промпт (routers/chat.py).
+    backend = "cli"
+
     def __init__(self, exe: str, timeout: int = 180):
         self.messages = _CLIMessages(exe, timeout)
 
@@ -123,6 +127,7 @@ def get_client():
             if not key:
                 raise RuntimeError("LLM_BACKEND=api, но ANTHROPIC_API_KEY не задан")
             _client = anthropic.Anthropic(api_key=key)
+            _client.backend = "api"  # чат: настоящий tool use (ai_tools.api_tool_loop)
         elif mode == "cli":
             exe = shutil.which("claude")
             if not exe:
