@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // индикатор dev-режима Next не должен попадать в видеодемо и скриншоты
+  devIndicators: false,
 };
 
 export default nextConfig;

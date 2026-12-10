@@ -41,7 +41,9 @@ interface Summary {
   breakdown: Breakdown;
 }
 
-function fmt(n: number) {
+// фаза 1: /api/kpi сменил схему — не падаем на отсутствующих полях (страница переделывается в фазе 2)
+function fmt(n?: number) {
+  if (n == null) return "—";
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(0)} млн ₸`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(0)} тыс ₸`;
   return `${n} ₸`;
@@ -281,8 +283,8 @@ export default function KpiPage() {
               {byType.map((t, i) => (
                 <tr key={i} className="border-b border-slate-700/50 hover:bg-slate-700/30">
                   <td className="py-3 pr-4 text-slate-200">{t.type}</td>
-                  <td className="py-3 pr-4 text-right text-slate-300">{t.avg_per_year.toFixed(1)}</td>
-                  <td className="py-3 pr-4 text-right text-green-400">{t.predicted_after_ai.toFixed(1)}</td>
+                  <td className="py-3 pr-4 text-right text-slate-300">{t.avg_per_year?.toFixed(1) ?? "—"}</td>
+                  <td className="py-3 pr-4 text-right text-green-400">{t.predicted_after_ai?.toFixed(1) ?? "—"}</td>
                   <td className="py-3 pr-4 text-right">
                     <span className="text-green-400 font-medium">↓ {t.reduction_pct}%</span>
                   </td>

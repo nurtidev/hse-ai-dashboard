@@ -249,8 +249,9 @@ export default function OverviewPage() {
     loadData();
   };
 
-  const formatTenge = (n: number) =>
-    n >= 1_000_000 ? `${(n / 1_000_000).toFixed(0)} млн ₸` : `${n.toLocaleString()} ₸`;
+  // фаза 1: /api/kpi сменил схему — не падаем на отсутствующих полях (страница переделывается в фазе 2)
+  const formatTenge = (n?: number) =>
+    n == null ? "—" : n >= 1_000_000 ? `${(n / 1_000_000).toFixed(0)} млн ₸` : `${n.toLocaleString()} ₸`;
 
   return (
     <div className="space-y-6">

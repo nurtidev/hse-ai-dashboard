@@ -1,16 +1,240 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * HSE AI Dashboard — дизайн-токены.
+ * Это ЕДИНСТВЕННОЕ место в коде, где допустимы hex-цвета.
+ * Страницы и компоненты используют только классы (bg-brand, text-risk-critical, …)
+ * или var(--…) — см. frontend/DESIGN.md.
+ */
 
 :root {
-  --background: #0f172a;
-  --foreground: #f1f5f9;
+  /* ===== Фирменный цвет (смена палитры = правка этих 4 строк и 4 строк в .dark) ===== */
+  --brand: #0f4c5c;
+  --brand-foreground: #ffffff;
+  --brand-muted: #e5eef0;
+  --brand-strong: #0a3540;
+
+  /* ===== Нейтральные ===== */
+  --background: #f3f4f6;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: #eef0f3;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #5b6472;
+  --subtle-foreground: #6b7280;
+  --accent: #eef0f3;
+  --accent-foreground: #111827;
+  --destructive: #b42318;
+  --border: #e5e7eb;
+  --border-subtle: #eef0f2;
+  --input: #d7dbe0;
+  --ring: var(--brand);
+
+  /* ===== Уровни риска — ТОЛЬКО для уровней риска ===== */
+  --risk-critical: #c8102e;
+  --risk-critical-foreground: #a50e26;
+  --risk-critical-muted: #fbe8eb;
+  --risk-high: #e8590c;
+  --risk-high-foreground: #b1440a;
+  --risk-high-muted: #fdeee4;
+  --risk-medium: #d9a400;
+  --risk-medium-foreground: #8a6a00;
+  --risk-medium-muted: #fbf3d9;
+  --risk-low: #5b6472;
+  --risk-low-foreground: #4b5563;
+  --risk-low-muted: #eef0f3;
+
+  /* ===== «Устранено» — ТОЛЬКО для этого статуса ===== */
+  --status-resolved: #2f855a;
+  --status-resolved-foreground: #276749;
+  --status-resolved-muted: #e6f2eb;
+
+  /* ===== Графики (без красного и оранжевого) ===== */
+  --chart-1: #374151; /* нейтральная основная серия: факт */
+  --chart-2: var(--brand); /* бренд: второй ряд, прогноз */
+  --chart-3: color-mix(in oklab, var(--brand) 45%, #ffffff);
+  --chart-4: #9ca3af;
+  --chart-5: #5b7aa6;
+  --chart-grid: #eef0f2;
+  --chart-axis: #6b7280;
+  --chart-band: color-mix(in oklab, var(--brand) 12%, transparent);
+  --chart-hatch: #c3c8d0;
+
+  /* ===== Форма ===== */
+  --radius: 0.5rem; /* 8px */
+
+  /* ===== Сайдбар ===== */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #374151;
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: #f3f4f6;
+  --sidebar-accent-foreground: #111827;
+  --sidebar-border: #e5e7eb;
+  --sidebar-ring: var(--brand);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, sans-serif;
+.dark {
+  /* ===== Фирменный цвет (тёмная тема) ===== */
+  --brand: #4a9bae;
+  --brand-foreground: #0b1a1e;
+  --brand-muted: #13303a;
+  --brand-strong: #8cc8d6;
+
+  --background: #0e1116;
+  --foreground: #e5e7eb;
+  --card: #161a20;
+  --card-foreground: #e5e7eb;
+  --popover: #1a1f26;
+  --popover-foreground: #e5e7eb;
+  --secondary: #1f242c;
+  --secondary-foreground: #e5e7eb;
+  --muted: #1f242c;
+  --muted-foreground: #9aa3af;
+  --subtle-foreground: #8b94a1;
+  --accent: #232931;
+  --accent-foreground: #e5e7eb;
+  --destructive: #f2667a;
+  --border: #262c35;
+  --border-subtle: #20252d;
+  --input: #2f3640;
+
+  --risk-critical: #f0506a;
+  --risk-critical-foreground: #f58a9b;
+  --risk-critical-muted: #3a1a20;
+  --risk-high: #f27a3a;
+  --risk-high-foreground: #f59e6b;
+  --risk-high-muted: #3a2416;
+  --risk-medium: #e3b341;
+  --risk-medium-foreground: #e9c46a;
+  --risk-medium-muted: #352c12;
+  --risk-low: #9aa3af;
+  --risk-low-foreground: #b3bac4;
+  --risk-low-muted: #252a31;
+
+  --status-resolved: #4fb37e;
+  --status-resolved-foreground: #7acb9c;
+  --status-resolved-muted: #15301f;
+
+  --chart-1: #d1d5db;
+  --chart-3: color-mix(in oklab, var(--brand) 55%, #0e1116);
+  --chart-4: #6b7280;
+  --chart-5: #8fa7cc;
+  --chart-grid: #232931;
+  --chart-axis: #8b94a1;
+  --chart-band: color-mix(in oklab, var(--brand) 22%, transparent);
+  --chart-hatch: #3a414c;
+
+  --sidebar: #12161b;
+  --sidebar-foreground: #c9ced6;
+  --sidebar-accent: #1f242c;
+  --sidebar-accent-foreground: #e5e7eb;
+  --sidebar-border: #232931;
 }
 
-* {
-  box-sizing: border-box;
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-muted: var(--brand-muted);
+  --color-brand-strong: var(--brand-strong);
+
+  --color-risk-critical: var(--risk-critical);
+  --color-risk-critical-foreground: var(--risk-critical-foreground);
+  --color-risk-critical-muted: var(--risk-critical-muted);
+  --color-risk-high: var(--risk-high);
+  --color-risk-high-foreground: var(--risk-high-foreground);
+  --color-risk-high-muted: var(--risk-high-muted);
+  --color-risk-medium: var(--risk-medium);
+  --color-risk-medium-foreground: var(--risk-medium-foreground);
+  --color-risk-medium-muted: var(--risk-medium-muted);
+  --color-risk-low: var(--risk-low);
+  --color-risk-low-foreground: var(--risk-low-foreground);
+  --color-risk-low-muted: var(--risk-low-muted);
+
+  --color-status-resolved: var(--status-resolved);
+  --color-status-resolved-foreground: var(--status-resolved-foreground);
+  --color-status-resolved-muted: var(--status-resolved-muted);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-band: var(--chart-band);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* Радиус 8px — для карточек, полей, кнопок */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+  --radius-4xl: 20px;
+
+  /* Минимальные тени */
+  --shadow-xs: 0 1px 1px 0 rgb(17 24 39 / 0.03);
+  --shadow-sm: 0 1px 2px 0 rgb(17 24 39 / 0.05);
+  --shadow-md: 0 2px 6px -1px rgb(17 24 39 / 0.08);
+  --shadow-lg: 0 6px 16px -4px rgb(17 24 39 / 0.12);
+  --shadow-xl: 0 8px 24px -6px rgb(17 24 39 / 0.14);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* tabular-nums не глобально: в Inter он расширяет и дефис («ИИ - аналитик»).
+       Числа размечаются классом tabular-nums (KpiStat, DataTable, графики уже так делают). */
+  }
 }
